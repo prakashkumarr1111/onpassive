@@ -15,7 +15,7 @@ const TotalSystemUsers = ({
   );
 
   // Keep the existing display calculation unchanged.
-  const displayCount = 89 + realUsers + demoUsers;
+  const displayCount = 0 + realUsers + demoUsers;
 
   return (
     <section className="w-full mb-5" aria-label="Total community members">

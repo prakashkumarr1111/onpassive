@@ -810,6 +810,7 @@ router.post('/reset-password/:token', async (req, res) => {
   const { newPassword } = req.body;
 
   try {
+    
     if (!token || !newPassword) {
       return res.status(400).json({
         message: 'Reset token and new password are required.'
@@ -848,6 +849,16 @@ router.post('/reset-password/:token', async (req, res) => {
 
     // Send confirmation email
     try {
+      const safeName = String(user.name || 'Member').replace(
+  /[&<>"']/g,
+  char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]
+);
      
 await sendEmail({
   email: user.email,
@@ -959,6 +970,16 @@ router.post('/reset-transaction-password/:token', async (req, res) => {
 
     // Send confirmation email
     try {
+      const safeName = String(user.name || 'Member').replace(
+  /[&<>"']/g,
+  char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]
+);
     
 await sendEmail({
   email: user.email,
