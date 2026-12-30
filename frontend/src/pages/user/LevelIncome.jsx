@@ -616,7 +616,6 @@
 
 // export default LevelIncome;
 
-
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import { getUserId } from "../../utils/authUtils";
@@ -707,61 +706,61 @@ const LevelIncome = () => {
 
   const Pagination = () => (
     <div className="flex items-center justify-center gap-2">
-      <button type="button" onClick={handlePrev} disabled={currentPage === 1} aria-label="Previous page" className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#554638] bg-[#241e19] text-[#c2a98f] transition hover:bg-[#30251f] disabled:cursor-not-allowed disabled:opacity-35">
+      <button type="button" onClick={handlePrev} disabled={currentPage === 1} aria-label="Previous page" className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#35577C] bg-[#0B1426] text-[#E0B84F] transition hover:bg-[#142744] disabled:cursor-not-allowed disabled:opacity-35">
         <ChevronLeft size={17} />
       </button>
-      <span className="min-w-[76px] rounded-lg border border-[#554638] bg-[#30251f] px-3 py-2 text-center text-xs font-extrabold text-[#d6c1aa]">{currentPage} / {totalPages}</span>
-      <button type="button" onClick={handleNext} disabled={currentPage === totalPages} aria-label="Next page" className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#554638] bg-[#241e19] text-[#c2a98f] transition hover:bg-[#30251f] disabled:cursor-not-allowed disabled:opacity-35">
+      <span className="min-w-[76px] rounded-lg border border-[#35577C] bg-[#142744] px-3 py-2 text-center text-xs font-extrabold text-[#E8C96A]">{currentPage} / {totalPages}</span>
+      <button type="button" onClick={handleNext} disabled={currentPage === totalPages} aria-label="Next page" className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#35577C] bg-[#0B1426] text-[#E0B84F] transition hover:bg-[#142744] disabled:cursor-not-allowed disabled:opacity-35">
         <ChevronRight size={17} />
       </button>
     </div>
   );
 
   return (
-    <div className="level-income-page mx-auto w-full max-w-7xl pb-8 text-[#eee5dc]">
+    <div className="level-income-page mx-auto w-full max-w-7xl pb-8 text-[#F4F7FC]">
       <style>{`
         .level-income-page * { box-sizing: border-box; }
         .level-income-page .li-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
-        .level-income-page .li-scroll::-webkit-scrollbar-track { background: #191614; border-radius: 20px; }
-        .level-income-page .li-scroll::-webkit-scrollbar-thumb { background: #705b48; border-radius: 20px; }
+        .level-income-page .li-scroll::-webkit-scrollbar-track { background: #07101F; border-radius: 20px; }
+        .level-income-page .li-scroll::-webkit-scrollbar-thumb { background: #7898B8; border-radius: 20px; }
         .level-income-page .li-row { transition: background .18s ease; }
-        .level-income-page .li-row:hover { background: #30251f; }
-        .level-income-page .li-input:focus { outline: none; border-color: #c2a98f; box-shadow: 0 0 0 3px rgba(194,169,143,.12); }
+        .level-income-page .li-row:hover { background: #142744; }
+        .level-income-page .li-input:focus { outline: none; border-color: #E0B84F; box-shadow: 0 0 0 3px rgba(214,169,58,.16); }
       `}</style>
 
       {/* Compact summary */}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="relative overflow-hidden rounded-xl border border-[#493a2e] bg-[#241e19] p-3.5 sm:p-4">
-          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#a99580]">Total Level Income</p><Wallet size={17} className="text-[#c2a98f]" /></div>
-          <p className="mt-3 break-all text-xl font-black text-[#d7bd9e] sm:text-2xl">${formatAmount(totalIncome)}</p>
-          <p className="mt-1 text-[10px] text-[#938170]">Based on filtered records</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#c2a98f] to-[#705b48]" />
+        <div className="relative overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Total Level Income</p><Wallet size={17} className="text-[#E0B84F]" /></div>
+          <p className="mt-3 break-all text-xl font-black text-[#F2CC61] sm:text-2xl">${formatAmount(totalIncome)}</p>
+          <p className="mt-1 text-[10px] text-[#A9B9CC]">Based on filtered records</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#E0B84F] to-[#7898B8]" />
         </div>
-        <div className="relative overflow-hidden rounded-xl border border-[#493a2e] bg-[#241e19] p-3.5 sm:p-4">
-          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#a99580]">Total Transactions</p><FileText size={17} className="text-[#c2a98f]" /></div>
-          <p className="mt-3 text-xl font-black text-[#eee5dc] sm:text-2xl">{filtered.length.toLocaleString("en-IN")}</p>
-          <p className="mt-1 text-[10px] text-[#938170]">Matching records</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#987b61] to-[#c2a98f]" />
+        <div className="relative overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Total Transactions</p><FileText size={17} className="text-[#E0B84F]" /></div>
+          <p className="mt-3 text-xl font-black text-[#F4F7FC] sm:text-2xl">{filtered.length.toLocaleString("en-IN")}</p>
+          <p className="mt-1 text-[10px] text-[#A9B9CC]">Matching records</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#987b61] to-[#E0B84F]" />
         </div>
-        <div className="relative col-span-2 overflow-hidden rounded-xl border border-[#493a2e] bg-[#241e19] p-3.5 sm:col-span-1 sm:p-4">
-          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#a99580]">Team Contributors</p><Users size={17} className="text-[#c2a98f]" /></div>
-          <p className="mt-3 text-xl font-black text-[#eee5dc] sm:text-2xl">{new Set(filtered.map((txn) => txn.fromUserId)).size.toLocaleString("en-IN")}</p>
-          <p className="mt-1 text-[10px] text-[#938170]">Unique contributing users</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#705b48] to-[#c2a98f]" />
+        <div className="relative col-span-2 overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5 sm:col-span-1 sm:p-4">
+          <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Team Contributors</p><Users size={17} className="text-[#E0B84F]" /></div>
+          <p className="mt-3 text-xl font-black text-[#F4F7FC] sm:text-2xl">{new Set(filtered.map((txn) => txn.fromUserId)).size.toLocaleString("en-IN")}</p>
+          <p className="mt-1 text-[10px] text-[#A9B9CC]">Unique contributing users</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#7898B8] to-[#E0B84F]" />
         </div>
       </div>
 
       {/* Search */}
-      <div className="mb-4 rounded-xl border border-[#493a2e] bg-[#241e19] p-3 sm:p-4">
+      <div className="mb-4 rounded-xl border border-[#294568] bg-[#0B1426] p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a99580]" />
-            <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} placeholder="Search by User ID or details..." className="li-input w-full rounded-lg border border-[#554638] bg-[#191614] py-2.5 pl-10 pr-10 text-sm font-medium text-[#eee5dc] placeholder:text-[#857363]" />
-            {search && <button type="button" onClick={() => { setSearch(""); setCurrentPage(1); }} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a99580] hover:text-[#e6cdb0]"><X size={16} /></button>}
+            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B3C2D4]" />
+            <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} placeholder="Search by User ID or details..." className="li-input w-full rounded-lg border border-[#35577C] bg-[#07101F] py-2.5 pl-10 pr-10 text-sm font-medium text-[#F4F7FC] placeholder:text-[#91A6BF]" />
+            {search && <button type="button" onClick={() => { setSearch(""); setCurrentPage(1); }} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3C2D4] hover:text-[#F4D477]"><X size={16} /></button>}
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[#a99580]">Show entries</label>
-            <select value={entriesPerPage} onChange={(e) => { setEntriesPerPage(Number(e.target.value)); setCurrentPage(1); }} className="rounded-lg border border-[#554638] bg-[#191614] px-3 py-2.5 text-sm font-semibold text-[#d7bd9e] outline-none focus:border-[#c2a98f]">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Show entries</label>
+            <select value={entriesPerPage} onChange={(e) => { setEntriesPerPage(Number(e.target.value)); setCurrentPage(1); }} className="rounded-lg border border-[#35577C] bg-[#07101F] px-3 py-2.5 text-sm font-semibold text-[#F2CC61] outline-none focus:border-[#E0B84F]">
               <option value={10}>10</option><option value={20}>20</option><option value={50}>50</option>
             </select>
           </div>
@@ -769,15 +768,15 @@ const LevelIncome = () => {
       </div>
 
       {/* One responsive row-table for desktop and mobile */}
-      <div className="overflow-hidden rounded-xl border border-[#493a2e] bg-[#241e19]">
-        <div className="flex items-center justify-between gap-3 border-b border-[#493a2e] px-4 py-3">
-          <div className="flex items-center gap-2"><Users size={16} className="text-[#c2a98f]" /><h3 className="text-xs font-black uppercase tracking-wider text-[#d7bd9e]">Level Income History</h3></div>
-          <span className="whitespace-nowrap rounded-md border border-[#554638] bg-[#30251f] px-2.5 py-1.5 text-[10px] font-bold text-[#bca58c]">{filtered.length} Records</span>
+      <div className="overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#294568] px-4 py-3">
+          <div className="flex items-center gap-2"><Users size={16} className="text-[#E0B84F]" /><h3 className="text-xs font-black uppercase tracking-wider text-[#F2CC61]">Level Income History</h3></div>
+          <span className="whitespace-nowrap rounded-md border border-[#35577C] bg-[#142744] px-2.5 py-1.5 text-[10px] font-bold text-[#D7C08A]">{filtered.length} Records</span>
         </div>
 
         <div className="li-scroll w-full overflow-x-auto">
           <table className="w-full min-w-[850px] border-collapse text-left text-xs">
-            <thead className="bg-[#30251f] text-[10px] uppercase tracking-wider text-[#bba58e]">
+            <thead className="bg-[#142744] text-[10px] uppercase tracking-wider text-[#D7C08A]">
               <tr>
                 <th className="px-4 py-4 text-center font-extrabold">Sr.</th>
                 <th className="px-4 py-4 font-extrabold">Date &amp; Time</th>
@@ -787,22 +786,22 @@ const LevelIncome = () => {
                 <th className="px-4 py-4 font-extrabold">Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#403329]">
+            <tbody className="divide-y divide-[#203653]">
               {loading ? (
-                <tr><td colSpan="6" className="py-14 text-center"><RefreshCw size={24} className="mx-auto mb-3 animate-spin text-[#c2a98f]" /><p className="text-xs font-semibold text-[#a99580]">Loading level income records...</p></td></tr>
+                <tr><td colSpan="6" className="py-14 text-center"><RefreshCw size={24} className="mx-auto mb-3 animate-spin text-[#E0B84F]" /><p className="text-xs font-semibold text-[#B3C2D4]">Loading level income records...</p></td></tr>
               ) : paginated.length === 0 ? (
-                <tr><td colSpan="6" className="py-14 text-center"><FileText size={25} className="mx-auto mb-3 text-[#806b57]" /><p className="text-sm font-bold text-[#d7bd9e]">No Level Income Records Found</p><p className="mt-1 text-xs text-[#938170]">Try another search term.</p></td></tr>
+                <tr><td colSpan="6" className="py-14 text-center"><FileText size={25} className="mx-auto mb-3 text-[#91A6BF]" /><p className="text-sm font-bold text-[#F2CC61]">No Level Income Records Found</p><p className="mt-1 text-xs text-[#A9B9CC]">Try another search term.</p></td></tr>
               ) : paginated.map((txn, idx) => {
                 const date = formatDate(txn.createdAt);
                 const packageAmount = getPackageAmount(txn);
                 return (
                   <tr key={txn._id || idx} className="li-row">
-                    <td className="px-4 py-4 text-center text-xs font-bold text-[#887563]">{indexOfFirst + idx + 1}</td>
-                    <td className="whitespace-nowrap px-4 py-4"><div className="flex flex-col gap-1"><span className="text-xs font-bold text-[#eee5dc]">{date.date}</span><span className="text-[10px] text-[#938170]">{date.time}</span></div></td>
-                    <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#554638] bg-[#30251f]"><UserCircle size={16} className="text-[#c2a98f]" /></div><span className="text-xs font-bold text-[#e4d5c4]">{txn.fromUserId || "N/A"}</span></div></td>
-                    <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#665039] bg-[#35291e] px-2.5 py-1.5 text-[10px] font-extrabold text-[#d7bd9e]"><Package size={11} />${formatAmount(packageAmount)}</span></td>
-                    <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-black text-[#d6bd9e]"><ArrowUpRight size={14} />${formatAmount(txn.amount)}</span></td>
-                    <td className="max-w-[300px] px-4 py-4"><span className="break-words text-xs font-medium text-[#b9aa9b]">{getDescription(txn.description)}</span></td>
+                    <td className="px-4 py-4 text-center text-xs font-bold text-[#9AAFC8]">{indexOfFirst + idx + 1}</td>
+                    <td className="whitespace-nowrap px-4 py-4"><div className="flex flex-col gap-1"><span className="text-xs font-bold text-[#F4F7FC]">{date.date}</span><span className="text-[10px] text-[#A9B9CC]">{date.time}</span></div></td>
+                    <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#35577C] bg-[#142744]"><UserCircle size={16} className="text-[#E0B84F]" /></div><span className="text-xs font-bold text-[#EAF0F8]">{txn.fromUserId || "N/A"}</span></div></td>
+                    <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#45688D] bg-[#1A3152] px-2.5 py-1.5 text-[10px] font-extrabold text-[#F2CC61]"><Package size={11} />${formatAmount(packageAmount)}</span></td>
+                    <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-black text-[#F2CC61]"><ArrowUpRight size={14} />${formatAmount(txn.amount)}</span></td>
+                    <td className="max-w-[300px] px-4 py-4"><span className="break-words text-xs font-medium text-[#C1CCDA]">{getDescription(txn.description)}</span></td>
                   </tr>
                 );
               })}
@@ -811,17 +810,17 @@ const LevelIncome = () => {
         </div>
 
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-[#493a2e] bg-[#201a16] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-center text-[10px] font-semibold text-[#a99580] sm:text-left">Showing <span className="font-black text-[#e4d5c4]">{firstEntry}</span> to <span className="font-black text-[#e4d5c4]">{lastEntry}</span> of <span className="font-black text-[#e4d5c4]">{filtered.length}</span> entries</p>
+          <div className="flex flex-col gap-3 border-t border-[#294568] bg-[#101D33] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-center text-[10px] font-semibold text-[#B3C2D4] sm:text-left">Showing <span className="font-black text-[#EAF0F8]">{firstEntry}</span> to <span className="font-black text-[#EAF0F8]">{lastEntry}</span> of <span className="font-black text-[#EAF0F8]">{filtered.length}</span> entries</p>
             <Pagination />
           </div>
         )}
       </div>
 
       {!loading && filtered.length > 0 && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#554638] bg-[#241e19] px-4 py-3">
-          <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#a99580]">Filtered Income Total</p><p className="mt-0.5 text-[10px] text-[#938170]">Total of matching level income records</p></div>
-          <p className="whitespace-nowrap text-lg font-black text-[#d7bd9e] sm:text-xl">${formatAmount(totalIncome)}</p>
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#35577C] bg-[#0B1426] px-4 py-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Filtered Income Total</p><p className="mt-0.5 text-[10px] text-[#A9B9CC]">Total of matching level income records</p></div>
+          <p className="whitespace-nowrap text-lg font-black text-[#F2CC61] sm:text-xl">${formatAmount(totalIncome)}</p>
         </div>
       )}
     </div>

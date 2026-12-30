@@ -1884,6 +1884,7 @@
 
 
 
+ 
 
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 
@@ -2508,45 +2509,45 @@ const TransactionDetails = () => {
   return (
     <div className="usdt-ledger-page w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 pb-8">
       <style>{`
-        .usdt-ledger-page{color:#eee3d7}
+        .usdt-ledger-page{color:#eaf2ff}
         .usdt-ledger-page *{box-sizing:border-box}
-        .ledger-panel{border:1px solid #5c4939;background:linear-gradient(145deg,#30251f,#211b17);border-radius:17px;overflow:hidden}
-        .ledger-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 20px;border-bottom:1px solid #49392d}
-        .ledger-kicker{color:#b69a7e;font:900 9px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase}
+        .ledger-panel{border:1px solid #d9ad3c88;background:linear-gradient(145deg,#103b70,#0a2d57);border-radius:17px;overflow:hidden}
+        .ledger-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 20px;border-bottom:1px solid #ffffff17}
+        .ledger-kicker{color:#ffda75;font:900 9px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase}
         .ledger-title{margin:5px 0 0;color:#f1e6da;font-size:21px;font-weight:950;letter-spacing:-.5px}
-        .ledger-subtitle{margin-top:4px;color:#a99582;font-size:10px}
+        .ledger-subtitle{margin-top:4px;color:#9eb4cf;font-size:10px}
         .ledger-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-        .ledger-stat{position:relative;overflow:hidden;padding:14px 15px;border:1px solid #514235;border-radius:13px;background:linear-gradient(135deg,#30251f,#241e19)}
-        .ledger-stat-label{color:#a99582;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+        .ledger-stat{position:relative;overflow:hidden;padding:14px 15px;border:1px solid #32608b;border-radius:13px;background:linear-gradient(135deg,#103b70,#082b58)}
+        .ledger-stat-label{color:#9eb4cf;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
         .ledger-stat-value{margin-top:7px;color:#ead7c4;font:950 clamp(17px,2vw,23px) ui-monospace,monospace;overflow-wrap:anywhere}
-        .ledger-stat-value.credit{color:#c2a98f}
-        .ledger-stat-value.debit{color:#d58c78}
-        .ledger-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #49392d}
-        .ledger-control{height:40px;border:1px solid #514235;border-radius:9px;background:#191614;color:#e8d9ca;font-size:11px;outline:none}
-        .ledger-control:focus{border-color:#b69a7e;box-shadow:0 0 0 2px #b69a7e20}
+        .ledger-stat-value.credit{color:#ffda75}
+        .ledger-stat-value.debit{color:#ffb4a8}
+        .ledger-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #ffffff17}
+        .ledger-control{height:40px;border:1px solid #32608b;border-radius:9px;background:#061a39;color:#eaf2ff;font-size:11px;outline:none}
+        .ledger-control:focus{border-color:#ffda75;box-shadow:0 0 0 2px #ffda7520}
         .ledger-search{width:min(100%,390px);padding:0 12px 0 36px}
         .ledger-select{padding:0 11px;min-width:120px}
-        .ledger-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #191614}
+        .ledger-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #061a39}
         .ledger-table-scroll::-webkit-scrollbar{height:7px}
-        .ledger-table-scroll::-webkit-scrollbar-track{background:#191614}
+        .ledger-table-scroll::-webkit-scrollbar-track{background:#061a39}
         .ledger-table-scroll::-webkit-scrollbar-thumb{background:#806b56;border-radius:20px}
         .ledger-table{width:100%;min-width:690px;border-collapse:separate;border-spacing:0;text-align:left}
-        .ledger-table thead th{padding:13px 14px;background:#191614;color:#c2a98f;border-bottom:1px solid #6a5542;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
-        .ledger-table tbody td{padding:14px;border-bottom:1px solid #49392d;color:#d8c8b8;font-size:10px;vertical-align:middle}
+        .ledger-table thead th{padding:13px 14px;background:#061a39;color:#ffda75;border-bottom:1px solid #d9ad3c66;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+        .ledger-table tbody td{padding:14px;border-bottom:1px solid #ffffff17;color:#dce8f8;font-size:10px;vertical-align:middle}
         .ledger-table tbody tr:last-child td{border-bottom:0}
         .ledger-table tbody tr{background:rgba(25,22,20,.2);transition:background .15s}
         .ledger-table tbody tr:hover{background:rgba(194,169,143,.07)}
-        .ledger-date{color:#e6d7c8;font:800 10px ui-monospace,monospace;white-space:nowrap}
-        .ledger-time{display:block;margin-top:5px;color:#968474;font:9px ui-monospace,monospace}
-        .ledger-description{min-width:260px;max-width:510px;color:#d7c8b8;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
-        .ledger-meta{display:block;margin-top:4px;color:#978574;font-size:9px}
-        .ledger-category{display:inline-flex;padding:5px 8px;border:1px solid #6a5542;border-radius:6px;background:#30251f;color:#c2a98f;font:850 8px ui-monospace,monospace;text-transform:uppercase;white-space:normal}
+        .ledger-date{color:#eaf2ff;font:800 10px ui-monospace,monospace;white-space:nowrap}
+        .ledger-time{display:block;margin-top:5px;color:#8fa8c6;font:9px ui-monospace,monospace}
+        .ledger-description{min-width:260px;max-width:510px;color:#dce8f8;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+        .ledger-meta{display:block;margin-top:4px;color:#8fa8c6;font-size:9px}
+        .ledger-category{display:inline-flex;padding:5px 8px;border:1px solid #d9ad3c66;border-radius:6px;background:#103b70;color:#ffda75;font:850 8px ui-monospace,monospace;text-transform:uppercase;white-space:normal}
         .ledger-flow{font:950 12px ui-monospace,monospace;text-align:right;white-space:nowrap}
-        .ledger-flow.credit{color:#c2a98f}
-        .ledger-flow.debit{color:#d58c78}
-        .ledger-empty{padding:42px 15px!important;text-align:center;color:#a99582!important}
-        .ledger-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #49392d;background:#211b17}
-        .ledger-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #514235;border-radius:8px;background:#30251f;color:#d8c8b8}
+        .ledger-flow.credit{color:#ffda75}
+        .ledger-flow.debit{color:#ffb4a8}
+        .ledger-empty{padding:42px 15px!important;text-align:center;color:#9eb4cf!important}
+        .ledger-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #ffffff17;background:#0a2d57}
+        .ledger-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #32608b;border-radius:8px;background:#103b70;color:#dce8f8}
         .ledger-page-btn:disabled{opacity:.35;cursor:not-allowed}
         @media(max-width:640px){
           .ledger-heading{padding:15px 13px}
@@ -2570,7 +2571,7 @@ const TransactionDetails = () => {
       <header className="ledger-panel">
         <div className="ledger-heading">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{background:"#44352c",color:"#c2a98f"}}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{background:"#0755c8",color:"#ffda75"}}>
               <Receipt size={20}/>
             </div>
             <div className="min-w-0">
@@ -2579,7 +2580,7 @@ const TransactionDetails = () => {
               <p className="ledger-subtitle">Complete record of your wallet activity</p>
             </div>
           </div>
-          <button type="button" onClick={fetchTransactions} disabled={loading} className="h-9 px-3 inline-flex items-center gap-2 rounded-lg border text-[9px] font-extrabold uppercase tracking-wider shrink-0" style={{borderColor:"#6a5542",background:"#241e19",color:"#c2a98f"}}>
+          <button type="button" onClick={fetchTransactions} disabled={loading} className="h-9 px-3 inline-flex items-center gap-2 rounded-lg border text-[9px] font-extrabold uppercase tracking-wider shrink-0" style={{borderColor:"#d9ad3c66",background:"#082b58",color:"#ffda75"}}>
             <RefreshCw size={13} className={loading ? "animate-spin" : ""}/> Refresh
           </button>
         </div>
@@ -2603,7 +2604,7 @@ const TransactionDetails = () => {
       <section className="ledger-panel">
         <div className="ledger-toolbar">
           <div className="relative flex-1 min-w-0">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#a99582"}}/>
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#9eb4cf"}}/>
             <input
               type="text"
               placeholder="Search description, type or member ID..."
@@ -2611,7 +2612,7 @@ const TransactionDetails = () => {
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               className="ledger-control ledger-search"
             />
-            {search && <button type="button" onClick={() => {setSearch("");setCurrentPage(1);}} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#b69a7e"}} aria-label="Clear search"><X size={14}/></button>}
+            {search && <button type="button" onClick={() => {setSearch("");setCurrentPage(1);}} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#ffda75"}} aria-label="Clear search"><X size={14}/></button>}
           </div>
           <div className="ledger-toolbar-controls flex items-center gap-2 shrink-0">
             <select value={filterType} onChange={(e) => {setFilterType(e.target.value);setCurrentPage(1);}} className="ledger-control ledger-select">
@@ -2628,9 +2629,9 @@ const TransactionDetails = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{borderBottom:"1px solid #49392d"}}>
-          <span className="text-[9px] font-bold" style={{color:"#a99582"}}>{filtered.length} records found</span>
-          {hasActiveFilters && <button type="button" onClick={clearFilters} className="text-[9px] font-extrabold uppercase tracking-wider" style={{color:"#c2a98f"}}>Clear filters</button>}
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{borderBottom:"1px solid #ffffff17"}}>
+          <span className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>{filtered.length} records found</span>
+          {hasActiveFilters && <button type="button" onClick={clearFilters} className="text-[9px] font-extrabold uppercase tracking-wider" style={{color:"#ffda75"}}>Clear filters</button>}
         </div>
 
         <div className="ledger-table-scroll">
@@ -2645,9 +2646,9 @@ const TransactionDetails = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="4" className="ledger-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#c2a98f"}}/>Loading transactions...</td></tr>
+                <tr><td colSpan="4" className="ledger-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#ffda75"}}/>Loading transactions...</td></tr>
               ) : error ? (
-                <tr><td colSpan="4" className="ledger-empty"><span style={{color:"#d58c78"}}>{error}</span><br/><button type="button" onClick={fetchTransactions} className="mt-3 font-bold" style={{color:"#c2a98f"}}>Try again</button></td></tr>
+                <tr><td colSpan="4" className="ledger-empty"><span style={{color:"#ffb4a8"}}>{error}</span><br/><button type="button" onClick={fetchTransactions} className="mt-3 font-bold" style={{color:"#ffda75"}}>Try again</button></td></tr>
               ) : paginated.length === 0 ? (
                 <tr><td colSpan="4" className="ledger-empty">No transaction records found.</td></tr>
               ) : paginated.map((txn, idx) => {
@@ -2677,18 +2678,18 @@ const TransactionDetails = () => {
 
         {!loading && !error && filtered.length > 0 && (
           <footer className="ledger-pagination">
-            <div className="text-[9px] font-bold" style={{color:"#a99582"}}>
+            <div className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>
               Showing <span style={{color:"#ead7c4"}}>{indexOfFirst + 1}–{Math.min(indexOfLast, filtered.length)}</span> of {filtered.length}
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={handlePrev} disabled={currentPage === 1} className="ledger-page-btn" aria-label="Previous page"><ChevronLeft size={17}/></button>
-              <span className="min-w-[62px] text-center text-[10px] font-extrabold" style={{color:"#c2a98f"}}>{currentPage} / {totalPages}</span>
+              <span className="min-w-[62px] text-center text-[10px] font-extrabold" style={{color:"#ffda75"}}>{currentPage} / {totalPages}</span>
               <button type="button" onClick={handleNext} disabled={currentPage === totalPages} className="ledger-page-btn" aria-label="Next page"><ChevronRight size={17}/></button>
             </div>
           </footer>
         )}
       </section>
-      <p className="mt-3 px-1 text-[9px] leading-relaxed" style={{color:"#8e7d6d"}}>Transaction details are displayed according to the available account records.</p>
+      <p className="mt-3 px-1 text-[9px] leading-relaxed" style={{color:"#8fa8c6"}}>Transaction details are displayed according to the available account records.</p>
     </div>
   );
 };

@@ -823,506 +823,428 @@ function UserProfile() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#191614] px-4">
-        <div className="bg-[#241E19] border border-[#4A3A2E] rounded-2xl p-6 text-center shadow-sm">
-          <Shield size={32} className="mx-auto text-[#C2A98F] mb-3" />
-          <p className="text-sm font-bold text-[#D8C8B8]">
-            Please login first.
-          </p>
+      <div className="op-profile-page">
+        <div className="op-empty-card">
+          <Shield size={32} />
+          <p>Please login first.</p>
         </div>
       </div>
     );
   }
 
-  const inputStyle =
-    "w-full min-w-0 rounded-xl border border-[#4A3A2E] bg-[#30251F] px-4 py-3 text-sm font-semibold text-[#E8D8C6] outline-none transition-all placeholder:text-[#897766] focus:border-[#C2A98F] focus:bg-[#30251F] focus:ring-2 focus:ring-[#C2A98F]/20";
+  const profileValue = (value, fallback = 'Not Available') =>
+    value !== undefined && value !== null && String(value).trim() !== ''
+      ? value
+      : fallback;
 
-  const labelStyle =
-    "mb-1.5 ml-0.5 block text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#A89582]";
+  const joinDate = user.joinDate
+    ? new Date(user.joinDate).toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      })
+    : 'Not Available';
 
-  const tabButton = (tab, Icon, label) => (
-    <button
-      type="button"
-      onClick={() => setActiveTab(tab)}
-      className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs sm:text-sm font-extrabold transition-all duration-200 ${
-        activeTab === tab
-          ? 'bg-[#B69A7E] text-[#191614] shadow-md shadow-black/20'
-          : 'text-[#A89582] hover:bg-[#241E19] hover:text-[#C2A98F]'
-      }`}
-    >
-      <Icon size={17} />
-      <span>{label}</span>
-      {activeTab === tab && <ChevronRight size={14} />}
-    </button>
+  const activationStatus = profileValue(
+    user.activationStatus || user.status,
+    'INACTIVE'
   );
 
+  const detailItems = [
+    { label: 'Member ID', value: user.userId, icon: BadgeInfo, tone: 'blue' },
+    { label: 'Username', value: user.name, icon: User, tone: 'gold' },
+    { label: 'Email Address', value: user.email, icon: Mail, tone: 'blue' },
+    { label: 'Country', value: user.country ? `In ${user.country}` : 'Not Available', icon: History, tone: 'gold' },
+    { label: 'Mobile Number', value: user.mobile, icon: Send, tone: 'gold' },
+    { label: 'Timezone', value: user.timezone || 'Asia/Kolkata (IST)', icon: Clock, tone: 'blue' },
+    { label: 'ID Activation Source', value: user.activationSource || 'Not Activated Yet', icon: ShieldCheck, tone: 'blue' }
+  ];
+
+  const InfoTile = ({ item }) => {
+    const Icon = item.icon;
+    return (
+      <div className="op-info-tile">
+        <span className={`op-info-icon ${item.tone}`}><Icon size={17} /></span>
+        <div className="op-info-copy">
+          <span className="op-info-label">{item.label}</span>
+          <strong>{profileValue(item.value)}</strong>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#191614] px-3 pb-10 pt-4 text-[#E8D8C6] sm:px-5 sm:pt-6">
-
+    <div className="op-profile-page">
       <style>{`
-        .hp-profile-card {
-          background: #241E19;
-          border: 1px solid #4A3A2E;
-          border-radius: 18px;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        .op-profile-page {
+          --op-navy:#082d75;
+          --op-blue:#0755c8;
+          --op-blue2:#1768c9;
+          --op-gold:#e8ad16;
+          --op-gold2:#ffd45b;
+          --op-ink:#102e63;
+          --op-muted:#647894;
+          min-height:100vh;
+          padding:clamp(16px,3vw,34px);
+          color:#eaf2ff;
+          background:
+            radial-gradient(ellipse at 8% 5%,#1768c91c,transparent 32%),
+            radial-gradient(ellipse at 92% 92%,#e8ad1612,transparent 28%),
+            linear-gradient(145deg,#061a39,#082b61 55%,#04152f);
+          font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
         }
-
-        .hp-gold-line {
-          height: 3px;
-          width: 38px;
-          border-radius: 10px;
-          background: #C2A98F;
+        .op-profile-page * { box-sizing:border-box; }
+        .op-profile-page button,.op-profile-page input { font:inherit; }
+        .op-profile-wrap { width:min(1120px,100%);margin:0 auto; }
+        .op-panel {
+          position:relative;overflow:hidden;
+          border:1px solid #d9ad3c88;border-radius:20px;
+          background:linear-gradient(145deg,#103b70,#0a2d57 70%,#08264d);
+          box-shadow:0 15px 38px #0004,inset 0 1px 0 #ffffff16;
         }
-
-        .hp-input:disabled {
-          opacity: 1;
-          -webkit-text-fill-color: #A89582;
+        .op-panel:before {
+          content:"";position:absolute;top:0;left:8%;width:84%;height:1px;
+          background:linear-gradient(90deg,transparent,#ffdf7a,transparent);
+          pointer-events:none;
         }
-
-        .hp-action {
-          transition: all .2s ease;
+        .op-page-head {
+          padding:clamp(20px,3vw,30px);
+          display:flex;align-items:center;justify-content:space-between;gap:16px;
+          margin-bottom:20px;
         }
-
-        .hp-action:active {
-          transform: scale(.98);
+        .op-head-kicker {
+          display:inline-flex;align-items:center;gap:7px;
+          color:#ffda75;font-size:9px;font-weight:900;letter-spacing:1.5px;
+          text-transform:uppercase;margin-bottom:9px;
         }
-
-        @media (max-width: 480px) {
-          .hp-profile-card {
-            border-radius: 15px;
-          }
+        .op-page-title { margin:0;color:#fff;font-size:clamp(23px,3vw,31px);font-weight:950;letter-spacing:-.8px; }
+        .op-page-title span { color:var(--op-gold2); }
+        .op-page-sub { margin:7px 0 0;color:#b8cbe4;font-size:11px;letter-spacing:.35px; }
+        .op-status {
+          flex-shrink:0;display:flex;align-items:center;gap:8px;
+          padding:10px 13px;border:1px solid #d9ad3c70;border-radius:12px;
+          background:#061e3b;color:#ffdc79;font-size:9px;font-weight:900;letter-spacing:.7px;
+        }
+        .op-status-dot { width:7px;height:7px;border-radius:50%;background:#18c78a;box-shadow:0 0 9px #18c78a; }
+        .op-layout { display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;align-items:start; }
+        .op-identity { padding:22px 17px; }
+        .op-avatar-wrap { display:flex;justify-content:center;position:relative;margin:0 auto 13px; }
+        .op-avatar {
+          width:76px;height:76px;display:grid;place-items:center;
+          border:1px solid #ffdf7a;border-radius:19px;
+          background:linear-gradient(145deg,#fff1b5,#e8ad16 48%,#0755c8);
+          color:#082d75;font-size:31px;font-weight:950;
+          box-shadow:0 8px 22px #0004;
+        }
+        .op-avatar-check {
+          position:absolute;right:calc(50% - 43px);bottom:-4px;
+          width:23px;height:23px;display:grid;place-items:center;
+          border:2px solid #103b70;border-radius:8px;background:#18bd83;color:#052b4d;
+        }
+        .op-identity-name { margin:0;text-align:center;color:#fff;font-size:18px;font-weight:950;text-transform:uppercase; }
+        .op-id-chip {
+          width:max-content;max-width:100%;margin:10px auto 18px;padding:6px 11px;
+          border:1px solid #e8ad1670;border-radius:30px;background:#0755c833;
+          color:#ffdc79;font-family:ui-monospace,monospace;font-size:10px;font-weight:800;
+        }
+        .op-mini-list { display:grid;gap:8px; }
+        .op-mini-row {
+          min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
+          padding:10px;border:1px solid #ffffff12;border-radius:9px;background:#061e39;
+        }
+        .op-mini-label { color:#9db3cf;font-size:9px;font-weight:800;text-transform:uppercase; }
+        .op-mini-value { max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:9px;font-weight:850;text-align:right; }
+        .op-pill { padding:4px 7px;border-radius:5px;font-size:8px;font-weight:950;text-transform:uppercase; }
+        .op-pill.good { color:#7bf0c2;background:#0b755a55; }
+        .op-pill.warn { color:#ffd2a0;background:#99532866; }
+        .op-content { display:grid;gap:18px;min-width:0; }
+        .op-section-head {
+          display:flex;align-items:center;justify-content:space-between;gap:12px;
+          padding:15px 17px;border-bottom:1px solid #ffffff17;
+        }
+        .op-section-title {
+          display:flex;align-items:center;gap:9px;margin:0;
+          color:#f5f8ff;font-size:12px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;
+        }
+        .op-section-title svg { color:#ffda75; }
+        .op-section-body { padding:16px; }
+        .op-info-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px; }
+        .op-info-tile {
+          min-width:0;min-height:65px;display:flex;align-items:center;gap:11px;
+          padding:11px;border:1px solid #ffffff16;border-radius:11px;background:#061e39;
+        }
+        .op-info-icon {
+          width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;
+          border:1px solid #ffffff20;border-radius:9px;background:#0b385e;color:#dbeaff;
+        }
+        .op-info-icon.gold { color:#ffda75;border-color:#b68b2d55;background:#5b481d44; }
+        .op-info-icon.blue { color:#72c8ff;border-color:#2472aa66;background:#0755c833; }
+        .op-info-copy { min-width:0;display:grid;gap:4px; }
+        .op-info-label { color:#8fa8c6;font-size:8px;font-weight:900;letter-spacing:.8px;text-transform:uppercase; }
+        .op-info-copy strong { overflow-wrap:anywhere;color:#fff;font-size:11px;font-weight:850; }
+        .op-notice {
+          margin-bottom:14px;padding:13px 14px;border:1px solid #d5a72f66;
+          border-radius:10px;background:#8b6b1e2b;color:#ffdf8b;
+          font-size:10px;line-height:1.7;font-weight:650;
+        }
+        .op-network {
+          display:flex;align-items:center;justify-content:space-between;gap:12px;
+          margin-bottom:13px;padding:12px;border:1px solid #ffffff16;
+          border-radius:10px;background:#061e39;
+        }
+        .op-network small { display:block;margin-bottom:4px;color:#8fa8c6;font-size:8px;font-weight:900;letter-spacing:.8px; }
+        .op-network strong { color:#ffda75;font-size:11px; }
+        .op-network-badge { padding:5px 8px;border-radius:6px;background:#075c57;color:#7cf0d0;font-size:8px;font-weight:950; }
+        .op-field-label { display:block;margin:0 0 7px;color:#a9bed8;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase; }
+        .op-input {
+          width:100%;min-width:0;height:43px;padding:0 12px;
+          border:1px solid #28618a;border-radius:9px;outline:none;
+          background:#061e39;color:#fff;font-size:11px;
+        }
+        .op-input:focus { border-color:#e8ad16;box-shadow:0 0 0 3px #e8ad161c; }
+        .op-input:disabled { opacity:.75;color:#c2d1e4; }
+        .op-actions { display:flex;flex-wrap:wrap;gap:9px;margin-top:13px; }
+        .op-btn {
+          min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+          padding:10px 15px;border:1px solid #ffda75;border-radius:9px;
+          background:linear-gradient(105deg,#0755c8,#1768c9);color:#fff;
+          font-size:9px;font-weight:950;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;
+          transition:transform .18s,filter .18s;
+        }
+        .op-btn:hover { transform:translateY(-1px);filter:brightness(1.1); }
+        .op-btn.secondary { border-color:#d5a72f66;background:#102f56;color:#ffda75; }
+        .op-tabs {
+          display:flex;gap:7px;padding:6px;margin-bottom:18px;
+          border:1px solid #d9ad3c55;border-radius:13px;background:#061e39;
+        }
+        .op-tab {
+          flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;
+          border:1px solid transparent;border-radius:9px;background:transparent;
+          color:#a9bed8;font-size:10px;font-weight:900;cursor:pointer;
+        }
+        .op-tab.active {
+          border-color:#e8ad1680;background:linear-gradient(105deg,#0755c8,#174f9a);
+          color:#fff;box-shadow:0 5px 14px #0003;
+        }
+        .op-security-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+        .op-security-card { padding:16px;border:1px solid #ffffff18;border-radius:13px;background:#08284e; }
+        .op-security-card h3 { margin:0;color:#fff;font-size:13px;font-weight:950; }
+        .op-security-card p { margin:5px 0 14px;color:#9eb4cf;font-size:10px;line-height:1.5; }
+        .op-security-card .op-field { margin-bottom:11px; }
+        .op-security-note {
+          margin-top:14px;padding:12px;border:1px solid #d9ad3c55;border-radius:10px;
+          background:#8b6b1e20;color:#dce8f8;font-size:10px;line-height:1.7;
+        }
+        .op-empty-card {
+          width:min(420px,100%);margin:15vh auto;padding:35px;text-align:center;
+          border:1px solid #d9ad3c77;border-radius:18px;background:#103b70;color:#fff;
+        }
+        .op-empty-card svg { color:#ffda75; }
+        @media(max-width:720px) {
+          .op-layout { grid-template-columns:1fr; }
+          .op-identity { display:grid;grid-template-columns:75px minmax(0,1fr);column-gap:14px;align-items:center; }
+          .op-avatar-wrap { grid-row:1 / span 3;margin:0; }
+          .op-identity-name,.op-id-chip { margin-left:0;margin-right:0;text-align:left; }
+          .op-id-chip { margin-top:5px;margin-bottom:0; }
+          .op-mini-list { grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px; }
+        }
+        @media(max-width:520px) {
+          .op-profile-page { padding:12px; }
+          .op-page-head { align-items:flex-start;flex-direction:column; }
+          .op-status { align-self:flex-start; }
+          .op-info-grid,.op-security-grid { grid-template-columns:1fr; }
+          .op-mini-list { grid-template-columns:1fr 1fr; }
+          .op-section-body { padding:12px; }
+          .op-tab { font-size:9px;gap:5px; }
+          .op-actions .op-btn { width:100%; }
         }
       `}</style>
 
-      <div className="mx-auto w-full max-w-4xl">
-
-        {/* Page Header */}
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard')}
-              className="hp-action flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4A3A2E] bg-[#241E19] text-[#C2A98F] shadow-sm hover:bg-[#C2A98F]/10"
-            >
-              <ArrowLeft size={19} />
-            </button>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="truncate text-lg font-black tracking-tight text-[#E8D8C6] sm:text-2xl">
-                  Account Settings
-                </h1>
-                <span className="hidden rounded-full border border-[#6B523D] bg-[#C2A98F]/10 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-[#C2A98F] sm:inline-flex">
-                  Secure
-                </span>
-              </div>
-              <p className="mt-0.5 text-[11px] font-medium text-[#A89582] sm:text-xs">
-                Manage your profile and account security
-              </p>
-            </div>
+      <div className="op-profile-wrap">
+        <header className="op-panel op-page-head">
+          <div>
+            <div className="op-head-kicker"><ShieldCheck size={13} /> Investor identity protocol</div>
+            <h1 className="op-page-title">INVESTOR <span>PROFILE &amp; SETTLEMENTS</span></h1>
+            <p className="op-page-sub">Manage your verified member identity, account status and security settings.</p>
           </div>
+          <div className="op-status"><span className="op-status-dot" /> VERIFIED MEMBER</div>
+        </header>
 
-          <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#6B523D] bg-[#C2A98F]/10 text-[#B69A7E] sm:flex">
-            <Settings size={19} />
-          </div>
-        </div>
-
-        {/* User Information */}
-        <div className="hp-profile-card relative mb-5 overflow-hidden p-4 sm:p-5">
-          <div className="absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-[#C2A98F]/10" />
-
-          <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-            <div className="relative flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#C2A98F] to-[#8E7258] text-2xl font-black text-[#191614] shadow-lg shadow-black/20">
-              {user.name?.charAt(0).toUpperCase() || "U"}
-              <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#4A3A2E] bg-[#d6a83e] text-[#191614]">
-                <CheckCircle2 size={11} />
-              </span>
+        <div className="op-layout">
+          <aside className="op-panel op-identity">
+            <div className="op-avatar-wrap">
+              <div className="op-avatar">{user.name?.charAt(0).toUpperCase() || 'U'}</div>
+              <span className="op-avatar-check"><CheckCircle2 size={14} /></span>
             </div>
+            <h2 className="op-identity-name">{user.name}</h2>
+            <div className="op-id-chip">ID: {user.userId}</div>
 
-            <div className="relative min-w-0 flex-1 text-center sm:text-left">
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <h2 className="break-words text-lg font-black text-[#E8D8C6] sm:text-xl">
-                  {user.name}
-                </h2>
-                <span className="rounded-full border border-[#4A3A2E] bg-[#C2A98F]/10 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#C2A98F]">
-                  Member
-                </span>
+            <div className="op-mini-list">
+              <div className="op-mini-row">
+                <span className="op-mini-label">Join Date</span>
+                <strong className="op-mini-value">{joinDate}</strong>
               </div>
-
-              <p className="mt-1 break-all text-xs font-medium text-[#A89582]">
-                {user.email}
-              </p>
-
-              <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
-                <div className="flex items-center gap-2 rounded-lg border border-[#4A3A2E] bg-[#30251F] px-3 py-2">
-                  <BadgeInfo size={14} className="shrink-0 text-[#C2A98F]" />
-                  <span className="text-[9px] font-bold uppercase text-[#A89582]">
-                    User ID
-                  </span>
-                  <span className="break-all text-xs font-black text-[#E8D8C6]">
-                    {user.userId}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-lg border border-[#51402F] bg-[#C2A98F]/10 px-3 py-2">
-                  <User size={14} className="shrink-0 text-[#B69A7E]" />
-                  <span className="text-[9px] font-bold uppercase text-[#A89582]">
-                    Sponsor
-                  </span>
-                  <span className="text-xs font-black text-[#E8D8C6]">
-                    {user.sponsorId || 'N/A'}
-                  </span>
-                </div>
+              <div className="op-mini-row">
+                <span className="op-mini-label">Activation</span>
+                <span className={`op-pill ${String(activationStatus).toLowerCase() === 'active' ? 'good' : 'warn'}`}>{activationStatus}</span>
+              </div>
+              <div className="op-mini-row">
+                <span className="op-mini-label">Activated By</span>
+                <strong className="op-mini-value">{profileValue(user.activatedBy, 'Not Activated')}</strong>
+              </div>
+              <div className="op-mini-row">
+                <span className="op-mini-label">Settlement</span>
+                <strong className="op-mini-value">{profileValue(user.settlementStatus, 'Not Set')}</strong>
               </div>
             </div>
-          </div>
-        </div>
+          </aside>
 
-        {/* Tabs */}
-        <div className="mb-5 flex gap-1.5 rounded-2xl border border-[#4A3A2E] bg-[#211B17] p-1.5">
-          {tabButton('profile', User, 'Profile Details')}
-          {tabButton('security', ShieldCheck, 'Security')}
-        </div>
-
-        {/* PROFILE TAB */}
-        {activeTab === 'profile' && (
-          <div className="hp-profile-card animate-in fade-in slide-in-from-bottom-2 duration-300 p-4 sm:p-5">
-
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C2A98F]/10 text-[#C2A98F]">
-                <User size={19} />
+          <div className="op-content">
+            <section className="op-panel">
+              <div className="op-section-head">
+                <h3 className="op-section-title"><ShieldCheck size={15} /> Account Verification Details</h3>
               </div>
-              <div>
-                <h3 className="text-sm font-black text-[#E8D8C6]">
-                  Personal Information
-                </h3>
-                <p className="text-[11px] font-medium text-[#A89582]">
-                  Your registered account details
-                </p>
-              </div>
-            </div>
-
-            <div className="hp-gold-line mb-5" />
-
-            {/* Personal Details */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="min-w-0">
-                <label className={labelStyle}>Full Name</label>
-                <div className="relative">
-                  <User
-                    size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]"
-                  />
-                  <input
-                    name="name"
-                    value={formData.name}
-                    readOnly
-                    disabled
-                    className={`${inputStyle} hp-input pl-10`}
-                  />
-                  <Lock
-                    size={13}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#897766]"
-                  />
+              <div className="op-section-body">
+                <div className="op-info-grid">
+                  {detailItems.map((item) => <InfoTile key={item.label} item={item} />)}
                 </div>
               </div>
+            </section>
 
-              <div className="min-w-0">
-                <label className={labelStyle}>Email Address</label>
-                <div className="relative">
-                  <Mail
-                    size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]"
-                  />
-                  <input
-                    name="email"
-                    value={formData.email}
-                    readOnly
-                    disabled
-                    className={`${inputStyle} hp-input pl-10`}
-                  />
-                  <Lock
-                    size={13}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#897766]"
-                  />
-                </div>
-              </div>
+            <div className="op-tabs">
+              <button type="button" className={`op-tab ${activeTab === 'profile' ? 'active' : ''}`} onClick={() => setActiveTab('profile')}>
+                <User size={15} /> Profile &amp; Wallet
+              </button>
+              <button type="button" className={`op-tab ${activeTab === 'security' ? 'active' : ''}`} onClick={() => setActiveTab('security')}>
+                <Lock size={15} /> Security
+              </button>
             </div>
 
-            {/* Wallet Address */}
-            <div className="mt-5 border-t border-[#3B2E25] pt-5">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <label className="text-[10px] font-black uppercase tracking-[1.2px] text-[#D8C0A8]">
-                  USDT Wallet Address (BEP20)
-                </label>
-                <span className="rounded-full border border-[#4A3A2E] bg-[#C2A98F]/10 px-2 py-1 text-[9px] font-extrabold text-[#C2A98F]">
-                  {formData.walletAddress ? 'ADDRESS ADDED' : 'NOT ADDED'}
-                </span>
-              </div>
-
-              <div className="relative">
-                <Wallet
-                  size={17}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]"
-                />
-                <input
-                  name="walletAddress"
-                  value={formData.walletAddress || ''}
-                  readOnly
-                  disabled
-                  placeholder="Not Updated Yet"
-                  className={`${inputStyle} hp-input pl-10 font-mono text-xs`}
-                />
-                <Lock
-                  size={13}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#897766]"
-                />
-              </div>
-
-              {/* Wallet Request */}
-              {!formData.walletAddress && (
-                <div className="mt-4 overflow-hidden rounded-xl border border-[#6B523D] bg-[#fffdf6]">
-                  <div className="flex items-center gap-2 border-b border-[#51402F] bg-[#C2A98F]/10 px-4 py-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#241E19] text-[#B69A7E] shadow-sm">
-                      <BadgeInfo size={17} />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black text-[#795516]">
-                        Wallet Update Request
-                      </h4>
-                      <p className="text-[10px] font-medium text-[#C2A98F]">
-                        Contact our support team
-                      </p>
-                    </div>
+            {activeTab === 'profile' && (
+              <>
+                <section className="op-panel">
+                  <div className="op-section-head">
+                    <h3 className="op-section-title"><Wallet size={15} /> Withdrawal Wallet (BEP-20 Only)</h3>
+                    <span className="op-pill warn">Required for withdrawal</span>
                   </div>
-
-                  <div className="p-4">
-                    <p className="text-xs font-medium leading-relaxed text-[#C8B7A6]">
-                      To update your USDT (BEP-20) wallet address, please send
-                      an email to our support team from your registered email ID.
-                      Your address will be updated within{' '}
-                      <strong className="font-black text-[#D8C0A8]">
-                        24 to 48 hours
-                      </strong>.
-                    </p>
-
-                    <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <a
-                        href={finalMailLink}
-                        target={!isMobile ? "_blank" : "_self"}
-                        rel="noopener noreferrer"
-                        className="hp-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B69A7E] px-4 py-3 text-xs font-black uppercase tracking-wide text-[#191614] shadow-sm hover:bg-[#9E8064]"
-                      >
-                        <Send size={15} />
-                        Open Mail App
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={handleCopyDetails}
-                        className="hp-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#6B523D] bg-[#241E19] px-4 py-3 text-xs font-black uppercase tracking-wide text-[#8a651c] hover:bg-[#C2A98F]/10"
-                      >
-                        <Copy size={15} />
-                        Copy Details
-                      </button>
+                  <div className="op-section-body">
+                    <div className="op-notice">
+                      <strong>IMPORTANT:</strong> Our platform settles via BEP-20 (BNB Smart Chain). To request a wallet update, contact support from your registered email address. Verify the address carefully before submitting.
                     </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Wallet History */}
-            {user.walletAddressHistory &&
-              user.walletAddressHistory.length > 0 && (
-                <div className="mt-5 border-t border-[#3B2E25] pt-5">
-                  <div className="mb-3 flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C2A98F]/10 text-[#B69A7E]">
-                      <History size={16} />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black text-[#E8D8C6]">
-                        Previous Wallet Addresses
-                      </h4>
-                      <p className="text-[10px] font-medium text-[#A89582]">
-                        Your wallet address change history
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    {[...user.walletAddressHistory].reverse().map((history, idx) => (
-                      <div
-                        key={idx}
-                        className="flex min-w-0 flex-col gap-2 rounded-xl border border-[#4A3A2E] bg-[#30251F] p-3 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <span className="break-all font-mono text-[11px] font-semibold text-[#C8B7A6]">
-                          {history.address}
-                        </span>
-                        <span className="flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#51402F] bg-[#C2A98F]/10 px-2.5 py-1.5 text-[10px] font-bold text-[#C2A98F] sm:self-center">
-                          <Clock size={12} />
-                          {new Date(history.changedAt).toLocaleDateString()}
-                        </span>
+                    <div className="op-network">
+                      <div>
+                        <small>REQUIRED NETWORK</small>
+                        <strong>BNB SMART CHAIN (BEP-20)</strong>
                       </div>
-                    ))}
+                      <span className="op-network-badge">BEP-20 ONLY</span>
+                    </div>
+
+                    <label className="op-field-label">BEP-20 USDT Withdrawal Address</label>
+                    <input
+                      className="op-input"
+                      value={formData.walletAddress || ''}
+                      readOnly
+                      placeholder="Wallet address not added"
+                    />
+
+                    {!formData.walletAddress && (
+                      <div className="op-actions">
+                        <a className="op-btn" href={finalMailLink} target={!isMobile ? '_blank' : '_self'} rel="noopener noreferrer">
+                          <Send size={14} /> Open Support Email
+                        </a>
+                        <button type="button" className="op-btn secondary" onClick={handleCopyDetails}>
+                          <Copy size={14} /> Copy Request Details
+                        </button>
+                      </div>
+                    )}
+
+                    {formData.walletAddress && (
+                      <div className="op-notice" style={{marginTop:13,marginBottom:0}}>
+                        Your registered withdrawal wallet is displayed above. Contact support if it needs to be changed.
+                      </div>
+                    )}
+
+                    {user.walletAddressHistory?.length > 0 && (
+                      <div style={{marginTop:18}}>
+                        <label className="op-field-label">Previous Wallet Addresses</label>
+                        <div style={{display:'grid',gap:8}}>
+                          {[...user.walletAddressHistory].reverse().map((history, idx) => (
+                            <div key={idx} className="op-mini-row">
+                              <span style={{overflowWrap:'anywhere',fontSize:10,color:'#dce8f8'}}>{history.address}</span>
+                              <strong className="op-mini-value">{new Date(history.changedAt).toLocaleDateString()}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                </section>
+
+                <section className="op-panel">
+                  <div className="op-section-head">
+                    <h3 className="op-section-title"><User size={15} /> Personal Information</h3>
+                  </div>
+                  <div className="op-section-body">
+                    <div className="op-info-grid">
+                      <InfoTile item={{label:'Full Name',value:formData.name,icon:User,tone:'gold'}} />
+                      <InfoTile item={{label:'Registered Email',value:formData.email,icon:Mail,tone:'blue'}} />
+                      <InfoTile item={{label:'Mobile Number',value:formData.mobile,icon:Send,tone:'gold'}} />
+                      <InfoTile item={{label:'Sponsor ID',value:user.sponsorId,icon:BadgeInfo,tone:'blue'}} />
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === 'security' && (
+              <>
+                <section className="op-panel">
+                  <div className="op-section-head">
+                    <h3 className="op-section-title"><Lock size={15} /> Security &amp; Change Password</h3>
+                  </div>
+                  <div className="op-section-body">
+                    <div className="op-security-grid">
+                      <div className="op-security-card">
+                        <h3>Change Login Password</h3>
+                        <p>Update your account login credentials.</p>
+                        <div className="op-field">
+                          <label className="op-field-label">Current Password</label>
+                          <input type="password" className="op-input" placeholder="Enter current password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} />
+                        </div>
+                        <div className="op-field">
+                          <label className="op-field-label">New Password</label>
+                          <input type="password" className="op-input" placeholder="Enter new password" value={newLoginPassword} onChange={e => setNewLoginPassword(e.target.value)} />
+                        </div>
+                        <button type="button" className="op-btn" onClick={() => handleChangePassword('login')}>
+                          <ShieldCheck size={14} /> Update Login Password
+                        </button>
+                      </div>
+
+                      <div className="op-security-card">
+                        <h3>Change Transaction Password</h3>
+                        <p>Protect your transaction activities.</p>
+                        <div className="op-field">
+                          <label className="op-field-label">Current Transaction Password</label>
+                          <input type="password" className="op-input" placeholder="Enter current transaction password" value={currentTxnPassword} onChange={e => setCurrentTxnPassword(e.target.value)} />
+                        </div>
+                        <div className="op-field">
+                          <label className="op-field-label">New Transaction Password</label>
+                          <input type="password" className="op-input" placeholder="Enter new transaction password" value={newTxnPassword} onChange={e => setNewTxnPassword(e.target.value)} />
+                        </div>
+                        <button type="button" className="op-btn secondary" onClick={() => handleChangePassword('txn')}>
+                          <Lock size={14} /> Update Transaction Password
+                        </button>
+                      </div>
+                    </div>
+                    <div className="op-security-note">
+                      <strong>Security Tip:</strong> Keep your login and transaction passwords private. Never share your account credentials with anyone.
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
           </div>
-        )}
-
-        {/* SECURITY TAB */}
-        {activeTab === 'security' && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-
-            {/* Login Password */}
-            <div className="hp-profile-card overflow-hidden p-4 sm:p-5">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C2A98F]/10 text-[#C2A98F]">
-                  <ShieldCheck size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-black text-[#E8D8C6]">
-                    Change Login Password
-                  </h3>
-                  <p className="text-[11px] font-medium text-[#A89582]">
-                    Update your account login credentials
-                  </p>
-                </div>
-                <span className="hidden rounded-lg bg-[#C2A98F]/10 px-2 py-1 text-[9px] font-black uppercase text-[#C2A98F] sm:block">
-                  Login
-                </span>
-              </div>
-
-              <div className="hp-gold-line mb-4" />
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className={labelStyle}>Current Password</label>
-                  <div className="relative">
-                    <KeyRound
-                      size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Enter current password"
-                      value={loginPassword}
-                      onChange={e => setLoginPassword(e.target.value)}
-                      className={`${inputStyle} pl-10`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={labelStyle}>New Password</label>
-                  <div className="relative">
-                    <Lock
-                      size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Enter new password"
-                      value={newLoginPassword}
-                      onChange={e => setNewLoginPassword(e.target.value)}
-                      className={`${inputStyle} pl-10`}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleChangePassword('login')}
-                className="hp-action mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#B69A7E] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#191614] shadow-sm shadow-black/20 hover:bg-[#9E8064]"
-              >
-                <ShieldCheck size={16} />
-                Update Login Password
-              </button>
-            </div>
-
-            {/* Transaction Password */}
-            <div className="hp-profile-card overflow-hidden p-4 sm:p-5">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C2A98F]/10 text-[#C2A98F]">
-                  <Lock size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-black text-[#E8D8C6]">
-                    Change Transaction Password
-                  </h3>
-                  <p className="text-[11px] font-medium text-[#A89582]">
-                    Protect your transaction activities
-                  </p>
-                </div>
-                <span className="hidden rounded-lg bg-[#C2A98F]/10 px-2 py-1 text-[9px] font-black uppercase text-[#C2A98F] sm:block">
-                  Transaction
-                </span>
-              </div>
-
-              <div className="hp-gold-line mb-4" />
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className={labelStyle}>Current Transaction Password</label>
-                  <div className="relative">
-                    <KeyRound
-                      size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B69A7E]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Enter current password"
-                      value={currentTxnPassword}
-                      onChange={e => setCurrentTxnPassword(e.target.value)}
-                      className={`${inputStyle} pl-10`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={labelStyle}>New Transaction Password</label>
-                  <div className="relative">
-                    <Lock
-                      size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B69A7E]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Enter new password"
-                      value={newTxnPassword}
-                      onChange={e => setNewTxnPassword(e.target.value)}
-                      className={`${inputStyle} pl-10`}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleChangePassword('txn')}
-                className="hp-action mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#6B523D] bg-[#30251F] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#C2A98F] hover:bg-[#C2A98F] hover:text-[#191614]"
-              >
-                <Lock size={16} />
-                Update Transaction Password
-              </button>
-            </div>
-
-            {/* Security Note */}
-            <div className="flex items-start gap-3 rounded-xl border border-[#4A3A2E] bg-[#C2A98F]/10 p-3.5">
-              <Shield size={17} className="mt-0.5 shrink-0 text-[#C2A98F]" />
-              <p className="text-[11px] font-medium leading-relaxed text-[#E8D8C6]">
-                <strong className="font-black">Security Tip:</strong> Keep your
-                login and transaction passwords private. Never share your
-                passwords or account credentials with anyone.
-              </p>
-            </div>
-          </div>
-        )}
-
+        </div>
       </div>
 
-      {/* Existing Message Modal */}
       <MessageModal
         isOpen={messageModal.open}
         onClose={() => setMessageModal({ ...messageModal, open: false })}
@@ -1331,7 +1253,6 @@ function UserProfile() {
         type={messageModal.type}
         zIndex={11000}
       />
-
     </div>
   );
 }

@@ -927,7 +927,6 @@
 
 // export default TopupDetails;
 
-
 import React, { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { useAuth } from "../../context/AuthContext";
@@ -1071,45 +1070,21 @@ const TopupDetails = () => {
       receiverId = descMatch?.[1] || "Team Member";
     }
 
-    let tagDetails = {
-      icon: <CheckCircle2 size={13} />,
-      text: "ACTIVATED",
-      style: "border-[#554536] bg-[#302820] text-[#D8C4A9]",
-    };
-    if (senderId === currentUserId && receiverId === currentUserId) {
-      tagDetails = {
-        icon: <ShieldCheck size={13} />,
-        text: "SELF ACTIVATION",
-        style: "border-[#79664B] bg-[#3A3025] text-[#E2C79D]",
-      };
-    } else if (senderId === currentUserId && receiverId !== currentUserId) {
-      tagDetails = {
-        icon: <ArrowUpRight size={13} />,
-        text: "ACTIVATED FOR TEAM",
-        style: "border-[#806443] bg-[#392D20] text-[#E2B978]",
-      };
-    } else if (receiverId === currentUserId && senderId !== currentUserId) {
-      tagDetails = {
-        icon: <ArrowDownLeft size={13} />,
-        text: "ACTIVATED BY UPLINE",
-        style: "border-[#625342] bg-[#302A24] text-[#C9B9A2]",
-      };
-    }
-    return { senderId, receiverId, tagDetails, currentUserId };
+    return { senderId, receiverId, currentUserId };
   };
 
   const UserIdentity = ({ id, currentUserId }) => {
     const isYou = id === currentUserId;
     return (
       <div className="flex min-w-[112px] items-center gap-2">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#554536] bg-[#302820] text-[#C2A98F]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#35577C] bg-[#142744] text-[#E0B84F]">
           <User size={14} />
         </span>
         <span className="min-w-0">
-          <span className={`block truncate text-xs font-bold ${isYou ? "text-[#E0C79F]" : "text-[#F1E9DF]"}`}>
+          <span className={`block truncate text-xs font-bold ${isYou ? "text-[#F2CC61]" : "text-[#F4F7FC]"}`}>
             {id?.includes("Team") ? id : `#${id}`}
           </span>
-          {isYou && <span className="text-[9px] font-bold uppercase tracking-wider text-[#B69A7E]">You</span>}
+          {isYou && <span className="text-[9px] font-bold uppercase tracking-wider text-[#D6A93A]">You</span>}
         </span>
       </div>
     );
@@ -1118,104 +1093,104 @@ const TopupDetails = () => {
   const Pagination = () => (
     <div className="flex items-center justify-center gap-2">
       <button type="button" onClick={handlePrev} disabled={currentPage === 1}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#514235] bg-[#302820] text-[#D9C5AA] transition hover:border-[#B69A7E] disabled:cursor-not-allowed disabled:opacity-30">
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#315174] bg-[#142744] text-[#E8C96A] transition hover:border-[#D6A93A] disabled:cursor-not-allowed disabled:opacity-30">
         <ChevronLeft size={17} />
       </button>
-      <span className="min-w-[82px] rounded-lg border border-[#6B5844] bg-[#352B22] px-3 py-2 text-center text-xs font-bold tabular-nums text-[#E0C79F]">
+      <span className="min-w-[82px] rounded-lg border border-[#52759A] bg-[#172B49] px-3 py-2 text-center text-xs font-bold tabular-nums text-[#F2CC61]">
         {currentPage} / {totalPages}
       </span>
       <button type="button" onClick={handleNext} disabled={currentPage === totalPages}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#514235] bg-[#302820] text-[#D9C5AA] transition hover:border-[#B69A7E] disabled:cursor-not-allowed disabled:opacity-30">
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#315174] bg-[#142744] text-[#E8C96A] transition hover:border-[#D6A93A] disabled:cursor-not-allowed disabled:opacity-30">
         <ChevronRight size={17} />
       </button>
     </div>
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl pb-8 text-[#F1E9DF]">
+    <div className="mx-auto w-full max-w-7xl pb-8 text-[#F4F7FC]">
       <style>{`
         .topup-table-scroll::-webkit-scrollbar{height:6px;width:6px}
-        .topup-table-scroll::-webkit-scrollbar-track{background:#241E19;border-radius:20px}
-        .topup-table-scroll::-webkit-scrollbar-thumb{background:#806B55;border-radius:20px}
-        .topup-search:focus{outline:none;border-color:#B69A7E;box-shadow:0 0 0 3px rgba(194,169,143,.12)}
-        .topup-row:hover{background:#302820}
+        .topup-table-scroll::-webkit-scrollbar-track{background:#0B1426;border-radius:20px}
+        .topup-table-scroll::-webkit-scrollbar-thumb{background:#7898B8;border-radius:20px}
+        .topup-search:focus{outline:none;border-color:#D6A93A;box-shadow:0 0 0 3px rgba(214,169,58,.16)}
+        .topup-row:hover{background:#142744}
       `}</style>
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="relative overflow-hidden rounded-xl border border-[#493A2E] bg-[#241E19] p-3.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#594735] bg-[#302820] text-[#C2A98F]"><Receipt size={17} /></div>
-          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#A99A89]">Total Records</p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-[#E9D9C5]">{topups.length.toLocaleString("en-IN")}</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#987B61] to-[#D6C0A5]" />
+        <div className="relative overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B5D82] bg-[#142744] text-[#E0B84F]"><Receipt size={17} /></div>
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#B3C2D4]">Total Records</p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-[#F3F6FB]">{topups.length.toLocaleString("en-IN")}</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#B78A32] to-[#F0CC65]" />
         </div>
-        <div className="relative overflow-hidden rounded-xl border border-[#493A2E] bg-[#241E19] p-3.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#594735] bg-[#302820] text-[#C2A98F]"><Activity size={17} /></div>
-          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#A99A89]">Matching Results</p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-[#E9D9C5]">{filteredTopups.length.toLocaleString("en-IN")}</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#806B55] to-[#C2A98F]" />
+        <div className="relative overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B5D82] bg-[#142744] text-[#E0B84F]"><Activity size={17} /></div>
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#B3C2D4]">Matching Results</p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-[#F3F6FB]">{filteredTopups.length.toLocaleString("en-IN")}</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#7898B8] to-[#E0B84F]" />
         </div>
-        <div className="relative col-span-2 overflow-hidden rounded-xl border border-[#493A2E] bg-[#241E19] p-3.5 sm:col-span-1">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#594735] bg-[#302820] text-[#C2A98F]"><Users size={17} /></div>
-          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#A99A89]">Current User</p>
-          <p className="mt-1 truncate text-lg font-black text-[#E9D9C5]">#{user?.userId || "-"}</p>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#6F5C49] to-[#B69A7E]" />
+        <div className="relative col-span-2 overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5 sm:col-span-1">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B5D82] bg-[#142744] text-[#E0B84F]"><Users size={17} /></div>
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#B3C2D4]">Current User</p>
+          <p className="mt-1 truncate text-lg font-black text-[#F3F6FB]">#{user?.userId || "-"}</p>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#5A7DA2] to-[#D6A93A]" />
         </div>
       </div>
 
-      <div className="mb-4 rounded-xl border border-[#493A2E] bg-[#241E19] p-3 sm:p-4">
+      <div className="mb-4 rounded-xl border border-[#294568] bg-[#0B1426] p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B69A7E]" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D6A93A]" />
             <input type="text" placeholder="Search ID, details or amount..." value={searchQuery} onChange={handleSearch}
-              className="topup-search w-full rounded-lg border border-[#514235] bg-[#191614] py-3 pl-10 pr-10 text-xs font-medium text-[#F1E9DF] placeholder:text-[#897B6B] sm:text-sm" />
+              className="topup-search w-full rounded-lg border border-[#315174] bg-[#07101F] py-3 pl-10 pr-10 text-xs font-medium text-[#F4F7FC] placeholder:text-[#91A6BF] sm:text-sm" />
             {searchQuery && <button type="button" onClick={() => { setSearchQuery(""); setCurrentPage(1); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A99A89] hover:text-[#E2C79D]"><X size={16} /></button>}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3C2D4] hover:text-[#F4D477]"><X size={16} /></button>}
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#A99A89]">
+            <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">
               Rows
               <select value={rowsPerPage} onChange={handleRowsPerPageChange}
-                className="rounded-lg border border-[#514235] bg-[#191614] px-2.5 py-2 text-xs font-bold text-[#E0C79F] outline-none focus:border-[#B69A7E]">
+                className="rounded-lg border border-[#315174] bg-[#07101F] px-2.5 py-2 text-xs font-bold text-[#F2CC61] outline-none focus:border-[#D6A93A]">
                 <option value={10}>10</option><option value={20}>20</option><option value={50}>50</option>
               </select>
             </label>
-            <span className="rounded-lg border border-[#594735] bg-[#302820] px-3 py-2 text-[10px] font-bold text-[#D9C5AA]">{filteredTopups.length} Results</span>
+            <span className="rounded-lg border border-[#3B5D82] bg-[#142744] px-3 py-2 text-[10px] font-bold text-[#E8C96A]">{filteredTopups.length} Results</span>
           </div>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#493A2E] bg-[#241E19]">
-        <div className="flex items-center justify-between border-b border-[#493A2E] px-4 py-3">
-          <div className="flex items-center gap-2"><Wallet size={16} className="text-[#C2A98F]" /><h3 className="text-xs font-extrabold uppercase tracking-wider text-[#E5D5C1]">Top-Up Records</h3></div>
-          <span className="text-[10px] font-medium text-[#A99A89]">Latest first</span>
+      <div className="overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426]">
+        <div className="flex items-center justify-between border-b border-[#294568] px-4 py-3">
+          <div className="flex items-center gap-2"><Wallet size={16} className="text-[#E0B84F]" /><h3 className="text-xs font-extrabold uppercase tracking-wider text-[#EAF0F8]">Top-Up Records</h3></div>
+          <span className="text-[10px] font-medium text-[#B3C2D4]">Latest first</span>
         </div>
         <div className="topup-table-scroll w-full overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left text-xs">
-            <thead><tr className="border-b border-[#514235] bg-[#302820] text-[10px] uppercase tracking-wider text-[#B9A58E]">
-              <th className="px-4 py-4 text-center font-bold">Sr.</th><th className="px-4 py-4 font-bold">Date &amp; Time</th><th className="px-4 py-4 font-bold">Action Type</th><th className="px-4 py-4 font-bold">Sender</th><th className="px-4 py-4 font-bold">Receiver</th><th className="px-4 py-4 text-center font-bold">Amount</th><th className="px-4 py-4 font-bold">Details</th>
+          <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+            <thead><tr className="border-b border-[#315174] bg-[#142744] text-[10px] uppercase tracking-wider text-[#D7C08A]">
+              <th className="px-4 py-4 text-center font-bold">Sr.</th><th className="px-4 py-4 font-bold">Date &amp; Time</th><th className="px-4 py-4 font-bold">Sender</th><th className="px-4 py-4 font-bold">Receiver</th><th className="px-4 py-4 text-center font-bold">Amount</th><th className="px-4 py-4 font-bold">Details</th>
             </tr></thead>
-            <tbody className="divide-y divide-[#3D3229]">
-              {loading ? <tr><td colSpan="7" className="py-16 text-center"><RefreshCcw size={25} className="mx-auto mb-3 animate-spin text-[#B69A7E]" /><p className="text-xs font-semibold text-[#B9AA99]">Loading transaction history...</p></td></tr>
-              : error ? <tr><td colSpan="7" className="py-16 text-center"><p className="mx-auto max-w-md rounded-lg border border-red-900/50 bg-red-950/30 px-4 py-3 text-xs font-semibold text-red-300">{error}</p></td></tr>
-              : currentRows.length === 0 ? <tr><td colSpan="7" className="py-16 text-center"><Receipt size={27} className="mx-auto mb-3 text-[#806B55]" /><p className="text-sm font-bold text-[#E5D5C1]">No Top-Up Records Found</p><p className="mt-1 text-xs text-[#988A7A]">Try searching with another ID or amount</p></td></tr>
+            <tbody className="divide-y divide-[#203653]">
+              {loading ? <tr><td colSpan="6" className="py-16 text-center"><RefreshCcw size={25} className="mx-auto mb-3 animate-spin text-[#D6A93A]" /><p className="text-xs font-semibold text-[#C1CCDA]">Loading transaction history...</p></td></tr>
+              : error ? <tr><td colSpan="6" className="py-16 text-center"><p className="mx-auto max-w-md rounded-lg border border-red-900/50 bg-red-950/30 px-4 py-3 text-xs font-semibold text-red-300">{error}</p></td></tr>
+              : currentRows.length === 0 ? <tr><td colSpan="6" className="py-16 text-center"><Receipt size={27} className="mx-auto mb-3 text-[#7898B8]" /><p className="text-sm font-bold text-[#EAF0F8]">No Top-Up Records Found</p><p className="mt-1 text-xs text-[#A9B9CC]">Try searching with another ID or amount</p></td></tr>
               : currentRows.map((t, idx) => {
-                const { senderId, receiverId, tagDetails, currentUserId } = getTransactionInfo(t);
+                const { senderId, receiverId, currentUserId } = getTransactionInfo(t);
                 const dateInfo = formatDate(t.createdAt || t.date);
                 return <tr key={`${t._id}-${t.createdAt}-${idx}`} className="topup-row transition-colors">
-                  <td className="px-4 py-4 text-center font-semibold text-[#8F8171]">{indexOfFirstRow + idx + 1}</td>
-                  <td className="whitespace-nowrap px-4 py-4"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#514235] bg-[#302820] text-[#B69A7E]"><CalendarDays size={14} /></span><span><span className="block font-bold text-[#E9DFD3]">{dateInfo.day}</span><span className="mt-1 block text-[10px] text-[#9D8E7D]">{dateInfo.time}</span></span></div></td>
-                  <td className="px-4 py-4"><span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-2 text-[9px] font-extrabold tracking-wide ${tagDetails.style}`}>{tagDetails.icon}{tagDetails.text}</span></td>
+                  <td className="px-4 py-4 text-center font-semibold text-[#9AAFC8]">{indexOfFirstRow + idx + 1}</td>
+                  <td className="whitespace-nowrap px-4 py-4"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#315174] bg-[#142744] text-[#D6A93A]"><CalendarDays size={14} /></span><span><span className="block font-bold text-[#EAF0F8]">{dateInfo.day}</span><span className="mt-1 block text-[10px] text-[#A9B9CC]">{dateInfo.time}</span></span></div></td>
+                  
                   <td className="px-4 py-4"><UserIdentity id={senderId} currentUserId={currentUserId} /></td>
                   <td className="px-4 py-4"><UserIdentity id={receiverId} currentUserId={currentUserId} /></td>
-                  <td className="px-4 py-4 text-center"><span className="inline-flex items-center rounded-lg border border-[#62513E] bg-[#342B21] px-3 py-2 text-sm font-extrabold tabular-nums text-[#E2C79D]">${formatAmount(t)}</span></td>
-                  <td className="max-w-[210px] truncate px-4 py-4 font-medium text-[#B9AA99]" title={cleanDescription(t.description)}>{cleanDescription(t.description)}</td>
+                  <td className="px-4 py-4 text-center"><span className="inline-flex items-center rounded-lg border border-[#45688D] bg-[#172B49] px-3 py-2 text-sm font-extrabold tabular-nums text-[#F4D477]">${formatAmount(t)}</span></td>
+                  <td className="max-w-[210px] truncate px-4 py-4 font-medium text-[#C1CCDA]" title={cleanDescription(t.description)}>{cleanDescription(t.description)}</td>
                 </tr>;
               })}
             </tbody>
           </table>
         </div>
-        {!loading && !error && filteredTopups.length > 0 && <div className="flex flex-col gap-3 border-t border-[#493A2E] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[10px] font-semibold text-[#A99A89]">Showing <span className="text-[#E0C79F]">{indexOfFirstRow + 1}</span> to <span className="text-[#E0C79F]">{Math.min(indexOfLastRow, filteredTopups.length)}</span> of <span className="text-[#E0C79F]">{filteredTopups.length}</span> records</p>
+        {!loading && !error && filteredTopups.length > 0 && <div className="flex flex-col gap-3 border-t border-[#294568] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[10px] font-semibold text-[#B3C2D4]">Showing <span className="text-[#F2CC61]">{indexOfFirstRow + 1}</span> to <span className="text-[#F2CC61]">{Math.min(indexOfLastRow, filteredTopups.length)}</span> of <span className="text-[#F2CC61]">{filteredTopups.length}</span> records</p>
           <Pagination />
         </div>}
       </div>

@@ -779,7 +779,6 @@
 
 
  
-
 import React, { useEffect, useState, useCallback } from "react";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -955,38 +954,38 @@ const MyTransfers = () => {
   return (
     <div className="usdt-transfer-history w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 pb-8">
       <style>{`
-        .usdt-transfer-history{color:#eee3d7}
+        .usdt-transfer-history{color:#eaf2ff}
         .usdt-transfer-history *{box-sizing:border-box}
-        .tr-panel{overflow:hidden;border:1px solid #5c4939;border-radius:16px;background:linear-gradient(145deg,#30251f,#211b17)}
-        .tr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #49392d}
-        .tr-control{height:40px;border:1px solid #514235;border-radius:9px;background:#191614;color:#e8d9ca;font-size:11px;outline:none}
-        .tr-control:focus{border-color:#b69a7e;box-shadow:0 0 0 2px #b69a7e20}
+        .tr-panel{overflow:hidden;border:1px solid #d9ad3c88;border-radius:16px;background:linear-gradient(145deg,#103b70,#0a2d57)}
+        .tr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #ffffff17}
+        .tr-control{height:40px;border:1px solid #32608b;border-radius:9px;background:#061a39;color:#eaf2ff;font-size:11px;outline:none}
+        .tr-control:focus{border-color:#ffda75;box-shadow:0 0 0 2px #ffda7520}
         .tr-search{width:min(100%,420px);padding:0 12px 0 36px}
-        .tr-stat{padding:13px 14px;border:1px solid #514235;border-radius:12px;background:linear-gradient(135deg,#30251f,#241e19)}
-        .tr-stat-label{color:#a99582;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+        .tr-stat{padding:13px 14px;border:1px solid #32608b;border-radius:12px;background:linear-gradient(135deg,#103b70,#241e19)}
+        .tr-stat-label{color:#9eb4cf;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
         .tr-stat-value{margin-top:6px;font:950 clamp(16px,2vw,22px) ui-monospace,monospace;overflow-wrap:anywhere}
-        .tr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border:1px solid #5c4939;border-radius:12px;background:#211b17}
-        .tr-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px;border:1px solid transparent;border-radius:8px;color:#a99582;font-size:10px;font-weight:900}
-        .tr-tab.active{background:linear-gradient(110deg,#c2a98f,#987b61);color:#191614}
-        .tr-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #191614}
+        .tr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border:1px solid #d9ad3c88;border-radius:12px;background:#0a2d57}
+        .tr-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px;border:1px solid transparent;border-radius:8px;color:#9eb4cf;font-size:10px;font-weight:900}
+        .tr-tab.active{background:linear-gradient(110deg,#ffda75,#987b61);color:#061a39}
+        .tr-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#47729e #061a39}
         .tr-table-scroll::-webkit-scrollbar{height:7px}
-        .tr-table-scroll::-webkit-scrollbar-track{background:#191614}
-        .tr-table-scroll::-webkit-scrollbar-thumb{background:#806b56;border-radius:20px}
+        .tr-table-scroll::-webkit-scrollbar-track{background:#061a39}
+        .tr-table-scroll::-webkit-scrollbar-thumb{background:#47729e;border-radius:20px}
         .tr-table{width:100%;min-width:680px;border-collapse:separate;border-spacing:0;text-align:left}
-        .tr-table thead th{padding:13px 12px;background:#191614;border-bottom:1px solid #6a5542;color:#c2a98f;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
-        .tr-table tbody td{padding:13px 12px;border-bottom:1px solid #49392d;color:#d8c8b8;font-size:10px;vertical-align:middle}
+        .tr-table thead th{padding:13px 12px;background:#061a39;border-bottom:1px solid #d9ad3c66;color:#ffda75;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+        .tr-table tbody td{padding:13px 12px;border-bottom:1px solid #ffffff17;color:#dce8f8;font-size:10px;vertical-align:middle}
         .tr-table tbody tr:last-child td{border-bottom:0}
         .tr-table tbody tr{background:rgba(25,22,20,.18);transition:background .15s}
         .tr-table tbody tr:hover{background:rgba(194,169,143,.07)}
-        .tr-date{color:#e6d7c8;font:800 10px ui-monospace,monospace;white-space:nowrap}
-        .tr-time{display:block;margin-top:4px;color:#968474;font:9px ui-monospace,monospace;white-space:nowrap}
-        .tr-type{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #6a5542;border-radius:6px;background:#30251f;font-size:8px;font-weight:950;white-space:nowrap}
-        .tr-party{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #514235;border-radius:7px;background:#191614;color:#d5bea5;font:800 9px ui-monospace,monospace;white-space:nowrap}
+        .tr-date{color:#eaf2ff;font:800 10px ui-monospace,monospace;white-space:nowrap}
+        .tr-time{display:block;margin-top:4px;color:#8fa8c6;font:9px ui-monospace,monospace;white-space:nowrap}
+        .tr-type{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #d9ad3c66;border-radius:6px;background:#103b70;font-size:8px;font-weight:950;white-space:nowrap}
+        .tr-party{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #32608b;border-radius:7px;background:#061a39;color:#dce8f8;font:800 9px ui-monospace,monospace;white-space:nowrap}
         .tr-amount{font:950 11px ui-monospace,monospace;white-space:nowrap}
-        .tr-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #49392d;background:#211b17}
-        .tr-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #514235;border-radius:8px;background:#30251f;color:#d8c8b8}
+        .tr-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #ffffff17;background:#0a2d57}
+        .tr-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #32608b;border-radius:8px;background:#103b70;color:#dce8f8}
         .tr-page-btn:disabled{opacity:.35;cursor:not-allowed}
-        .tr-empty{padding:40px 15px!important;text-align:center;color:#a99582!important}
+        .tr-empty{padding:40px 15px!important;text-align:center;color:#9eb4cf!important}
         @media(max-width:640px){
           .tr-toolbar{align-items:stretch;flex-direction:column;padding:10px;gap:8px}
           .tr-search{width:100%}
@@ -1000,13 +999,13 @@ const MyTransfers = () => {
       <section className="grid grid-cols-2 gap-2.5 mb-3">
         <div className="tr-stat">
           <div className="tr-stat-label">Total sent</div>
-          <div className="tr-stat-value" style={{color:"#d68e7c"}}>${formatAmount(totalSentAmount)}</div>
-          <div className="mt-1 text-[8px]" style={{color:"#968474"}}>{sentTransfers.length} transactions</div>
+          <div className="tr-stat-value" style={{color:"#ffb4a8"}}>${formatAmount(totalSentAmount)}</div>
+          <div className="mt-1 text-[8px]" style={{color:"#8fa8c6"}}>{sentTransfers.length} transactions</div>
         </div>
         <div className="tr-stat">
           <div className="tr-stat-label">Total received</div>
-          <div className="tr-stat-value" style={{color:"#c2a98f"}}>${formatAmount(totalReceivedAmount)}</div>
-          <div className="mt-1 text-[8px]" style={{color:"#968474"}}>{receivedTransfers.length} transactions</div>
+          <div className="tr-stat-value" style={{color:"#ffda75"}}>${formatAmount(totalReceivedAmount)}</div>
+          <div className="mt-1 text-[8px]" style={{color:"#8fa8c6"}}>{receivedTransfers.length} transactions</div>
         </div>
       </section>
 
@@ -1022,7 +1021,7 @@ const MyTransfers = () => {
       <section className="tr-panel">
         <div className="tr-toolbar">
           <div className="relative min-w-0 flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#a99582"}}/>
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#9eb4cf"}}/>
             <input
               type="text"
               placeholder={view==="sent"?"Search receiver ID...":"Search sender ID..."}
@@ -1030,10 +1029,10 @@ const MyTransfers = () => {
               onChange={(e)=>{setSearchTerm(e.target.value);setCurrentPage(1);}}
               className="tr-control tr-search"
             />
-            {searchTerm && <button type="button" onClick={()=>{setSearchTerm("");setCurrentPage(1);}} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#b69a7e"}} aria-label="Clear search"><X size={14}/></button>}
+            {searchTerm && <button type="button" onClick={()=>{setSearchTerm("");setCurrentPage(1);}} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#ffda75"}} aria-label="Clear search"><X size={14}/></button>}
           </div>
           <div className="flex items-center justify-between sm:justify-end gap-2">
-            <span className="text-[9px] font-bold whitespace-nowrap" style={{color:"#a99582"}}>{searchedTransfers.length} records</span>
+            <span className="text-[9px] font-bold whitespace-nowrap" style={{color:"#9eb4cf"}}>{searchedTransfers.length} records</span>
             <select value={itemsPerPage} onChange={(e)=>{setItemsPerPage(Number(e.target.value));setCurrentPage(1);}} className="tr-control px-2" aria-label="Rows per page">
               <option value={10}>10 / page</option><option value={20}>20 / page</option><option value={50}>50 / page</option><option value={100}>100 / page</option>
             </select>
@@ -1041,7 +1040,7 @@ const MyTransfers = () => {
         </div>
 
         {error && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3 text-[10px]" style={{color:"#d68e7c",background:"#30211d",borderBottom:"1px solid #65443b"}}>
+          <div className="flex items-center justify-between gap-3 px-4 py-3 text-[10px]" style={{color:"#ffb4a8",background:"#30211d",borderBottom:"1px solid #d9ad3c66"}}>
             <span>{error}</span><button type="button" onClick={fetchTransfers} className="font-extrabold underline">Retry</button>
           </div>
         )}
@@ -1059,22 +1058,22 @@ const MyTransfers = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="5" className="tr-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#c2a98f"}}/>Loading transfers...</td></tr>
+                <tr><td colSpan="5" className="tr-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#ffda75"}}/>Loading transfers...</td></tr>
               ) : error ? (
                 <tr><td colSpan="5" className="tr-empty">Unable to load transfer records.</td></tr>
               ) : paginatedTransfers.length===0 ? (
-                <tr><td colSpan="5" className="tr-empty"><ArrowRightLeft size={21} className="mx-auto mb-2" style={{color:"#a99582"}}/>No {view} transfers found.</td></tr>
+                <tr><td colSpan="5" className="tr-empty"><ArrowRightLeft size={21} className="mx-auto mb-2" style={{color:"#9eb4cf"}}/>No {view} transfers found.</td></tr>
               ) : paginatedTransfers.map((txn,idx)=>{
                 const isSent=view==="sent";
                 const date=formatDate(txn.createdAt);
                 const counterparty=isSent?txn.toUserId:txn.fromUserId;
                 return (
                   <tr key={txn._id||idx}>
-                    <td className="text-center" style={{color:"#8e7d6d"}}>{(currentPage-1)*itemsPerPage+idx+1}</td>
+                    <td className="text-center" style={{color:"#8fa8c6"}}>{(currentPage-1)*itemsPerPage+idx+1}</td>
                     <td><span className="tr-date">{date.date}</span><span className="tr-time">{date.time}</span></td>
-                    <td><span className="tr-type" style={{color:isSent?"#d68e7c":"#c2a98f"}}>{isSent?<ArrowUpRight size={12}/>:<ArrowDownLeft size={12}/>} {isSent?"Sent":"Received"}</span></td>
+                    <td><span className="tr-type" style={{color:isSent?"#ffb4a8":"#ffda75"}}>{isSent?<ArrowUpRight size={12}/>:<ArrowDownLeft size={12}/>} {isSent?"Sent":"Received"}</span></td>
                     <td><span className="tr-party"><Users size={11}/>{counterparty||"-"}</span></td>
-                    <td className="text-right"><span className="tr-amount" style={{color:isSent?"#d68e7c":"#c2a98f"}}>{isSent?"−":"+"} ${formatAmount(txn.amount)}</span><span className="block mt-1 text-[8px]" style={{color:"#968474"}}>USDT</span></td>
+                    <td className="text-right"><span className="tr-amount" style={{color:isSent?"#ffb4a8":"#ffda75"}}>{isSent?"−":"+"} ${formatAmount(txn.amount)}</span><span className="block mt-1 text-[8px]" style={{color:"#8fa8c6"}}>USDT</span></td>
                   </tr>
                 );
               })}
@@ -1084,19 +1083,19 @@ const MyTransfers = () => {
 
         {!loading && !error && searchedTransfers.length>0 && (
           <footer className="tr-pagination">
-            <span className="text-[9px] font-bold" style={{color:"#a99582"}}>
+            <span className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>
               Showing {(currentPage-1)*itemsPerPage+1}–{Math.min(currentPage*itemsPerPage,searchedTransfers.length)} of {searchedTransfers.length}
             </span>
             <div className="flex items-center gap-2">
               <button type="button" onClick={handlePrev} disabled={currentPage===1} className="tr-page-btn" aria-label="Previous page"><ChevronLeft size={17}/></button>
-              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#c2a98f"}}>{currentPage} / {totalPages}</span>
+              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#ffda75"}}>{currentPage} / {totalPages}</span>
               <button type="button" onClick={handleNext} disabled={currentPage===totalPages} className="tr-page-btn" aria-label="Next page"><ChevronRight size={17}/></button>
             </div>
           </footer>
         )}
       </section>
 
-      <p className="mt-3 px-1 text-[9px] leading-relaxed" style={{color:"#968474"}}>
+      <p className="mt-3 px-1 text-[9px] leading-relaxed" style={{color:"#8fa8c6"}}>
         Transfer records are displayed according to the available transaction history.
       </p>
     </div>

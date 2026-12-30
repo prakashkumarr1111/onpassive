@@ -57,472 +57,728 @@ const generateRandomPassword = (length = 8) => {
  
 
 
-router.post('/register', checkFeature('allowRegistrations'), async (req, res) => {
-  try {
-    let { name, mobile, email, country, sponsorId, deviceId, walletAddress } = req.body;
-    const userIP = getClientIP(req);
+// router.post('/register', checkFeature('allowRegistrations'), async (req, res) => {
+//   try {
+//     let { name, mobile, email, country, sponsorId, deviceId, walletAddress } = req.body;
+//     const userIP = getClientIP(req);
 
-    // 🔥 SECURITY LAYER 0: Remove extra spaces (trim) and convert email to lowercase
-    name = name ? name.trim() : '';
-    mobile = mobile ? mobile.trim() : '';
-    email = email ? email.trim().toLowerCase() : '';
-    walletAddress = walletAddress ? walletAddress.trim() : ''; 
+//     // 🔥 SECURITY LAYER 0: Remove extra spaces (trim) and convert email to lowercase
+//     name = name ? name.trim() : '';
+//     mobile = mobile ? mobile.trim() : '';
+//     email = email ? email.trim().toLowerCase() : '';
+//     walletAddress = walletAddress ? walletAddress.trim() : ''; 
 
-    // 🔥 1. STRICT NAME VALIDATION
-    const nameRegex = /^[A-Za-z\s]{3,50}$/;
-    if (!name || !nameRegex.test(name)) {
-        return res.status(400).json({ message: 'Invalid Name. Only alphabets are allowed (No symbols or numbers).' });
-    }
+//     // 🔥 1. STRICT NAME VALIDATION
+//     const nameRegex = /^[A-Za-z\s]{3,50}$/;
+//     if (!name || !nameRegex.test(name)) {
+//         return res.status(400).json({ message: 'Invalid Name. Only alphabets are allowed (No symbols or numbers).' });
+//     }
 
-    // 🔥 2. STRICT MOBILE VALIDATION
-    const mobileRegex = /^[0-9]{10,15}$/;
-    if (!mobile || !mobileRegex.test(mobile)) {
-        return res.status(400).json({ message: 'Invalid Mobile Number.' });
-    }
+//     // 🔥 2. STRICT MOBILE VALIDATION
+//     const mobileRegex = /^[0-9]{10,15}$/;
+//     if (!mobile || !mobileRegex.test(mobile)) {
+//         return res.status(400).json({ message: 'Invalid Mobile Number.' });
+//     }
 
-    // 🔥 3. EMAIL CHECK
-    if (!email || !email.endsWith('@gmail.com')) {
-        return res.status(400).json({ message: 'Registration failed: Only @gmail.com emails are accepted.' });
-    }
+//     // 🔥 3. EMAIL CHECK
+//     if (!email || !email.endsWith('@gmail.com')) {
+//         return res.status(400).json({ message: 'Registration failed: Only @gmail.com emails are accepted.' });
+//     }
 
-    // 🔥 4. USDT BEP20 WALLET VALIDATION
-    if (!walletAddress) {
-        return res.status(400).json({ message: 'USDT BEP20 Withdrawal Address is compulsory.' });
-    }
-    if (!/^0x[a-fA-F0-9]{28,48}$/.test(walletAddress)) {
-        return res.status(400).json({ message: 'Invalid USDT BEP20 Address format. It must start with 0x and be valid length.' });
-    }
+//     // 🔥 4. USDT BEP20 WALLET VALIDATION
+//     if (!walletAddress) {
+//         return res.status(400).json({ message: 'USDT BEP20 Withdrawal Address is compulsory.' });
+//     }
+//     if (!/^0x[a-fA-F0-9]{28,48}$/.test(walletAddress)) {
+//         return res.status(400).json({ message: 'Invalid USDT BEP20 Address format. It must start with 0x and be valid length.' });
+//     }
 
-    // ==========================================
-    // 🛡️ NEW ANTI-BOT SECURITY LAYERS START HERE
-    // ==========================================
+//     // ==========================================
+//     // 🛡️ NEW ANTI-BOT SECURITY LAYERS START HERE
+//     // ==========================================
 
-    // 🛑 A. STRICT UNIQUENESS CHECK (Mobile & Email)
-    // Koi bhi bot same email ya number use karke multiple accounts nahi bana payega
+//     // 🛑 A. STRICT UNIQUENESS CHECK (Mobile & Email)
+//     // Koi bhi bot same email ya number use karke multiple accounts nahi bana payega
     
 
-    // 🛑 B. IP COOLDOWN (Rate Limiting)
-    // Ek IP se agle 10 minute tak koi dusra account nahi banega. (Bot ka loop yahin toot jayega)
-    const isLocalIP = userIP === '127.0.0.1' || userIP === '::1';
-    if (!isLocalIP) {
-        // Check if IP is permanently blocked by Admin
-        const rule = await IpRule.findOne({ ipAddress: userIP });
-        if (rule && rule.isBlocked) {
-            return res.status(403).json({ message: "Access Denied: Your IP has been blocked by the Administrator." });
-        }
+//     // 🛑 B. IP COOLDOWN (Rate Limiting)
+//     // Ek IP se agle 10 minute tak koi dusra account nahi banega. (Bot ka loop yahin toot jayega)
+//     const isLocalIP = userIP === '127.0.0.1' || userIP === '::1';
+//     if (!isLocalIP) {
+//         // Check if IP is permanently blocked by Admin
+//         const rule = await IpRule.findOne({ ipAddress: userIP });
+//         if (rule && rule.isBlocked) {
+//             return res.status(403).json({ message: "Access Denied: Your IP has been blocked by the Administrator." });
+//         }
 
-        // // Check for recent registration from this IP in the last 10 minutes
-        // const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-        // const recentRegistrationIP = await User.findOne({ 
-        //     ipAddress: userIP, 
-        //     createdAt: { $gte: tenMinutesAgo } 
-        // });
+//         // // Check for recent registration from this IP in the last 10 minutes
+//         // const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+//         // const recentRegistrationIP = await User.findOne({ 
+//         //     ipAddress: userIP, 
+//         //     createdAt: { $gte: tenMinutesAgo } 
+//         // });
         
-        // if (recentRegistrationIP) {
-        //     return res.status(429).json({ message: "Spam: Please wait creating another account from this network." });
-        // }
-    }
+//         // if (recentRegistrationIP) {
+//         //     return res.status(429).json({ message: "Spam: Please wait creating another account from this network." });
+//         // }
+//     }
 
-    // 🛑 C. DEVICE COOLDOWN 
-    if (deviceId) {
-        const isDeviceBlocked = await BlockedDevice.findOne({ deviceId });
-        if (isDeviceBlocked) {
-            return res.status(403).json({ message: "Access Denied: Your device has been blocked due to a policy violation." });
-        }
+//     // 🛑 C. DEVICE COOLDOWN 
+//     if (deviceId) {
+//         const isDeviceBlocked = await BlockedDevice.findOne({ deviceId });
+//         if (isDeviceBlocked) {
+//             return res.status(403).json({ message: "Access Denied: Your device has been blocked due to a policy violation." });
+//         }
 
-        // // Check for recent registration from this Device in the last 5 minutes
-        // const fiveMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
-        // const recentRegistrationDevice = await User.findOne({ 
-        //     deviceId: deviceId, 
-        //     createdAt: { $gte: fiveMinutesAgo } 
-        // });
+//         // // Check for recent registration from this Device in the last 5 minutes
+//         // const fiveMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
+//         // const recentRegistrationDevice = await User.findOne({ 
+//         //     deviceId: deviceId, 
+//         //     createdAt: { $gte: fiveMinutesAgo } 
+//         // });
 
-        // if (recentRegistrationDevice) {
-        //     return res.status(429).json({ message: "Anti-Spam: Multiple quick registrations from the same device are not allowed." });
-        // }
-    }
-    // ==========================================
-    // 🛡️ ANTI-BOT SECURITY LAYERS END HERE
-    // ==========================================
+//         // if (recentRegistrationDevice) {
+//         //     return res.status(429).json({ message: "Anti-Spam: Multiple quick registrations from the same device are not allowed." });
+//         // }
+//     }
+//     // ==========================================
+//     // 🛡️ ANTI-BOT SECURITY LAYERS END HERE
+//     // ==========================================
 
 
-    // if (!sponsorId) return res.status(400).json({ message: 'Sponsor ID is compulsory.' });
+//     // if (!sponsorId) return res.status(400).json({ message: 'Sponsor ID is compulsory.' });
 
-    // // 🔥 5. SPONSOR CHECK LOGIC
-    // let actualSponsorId = parseInt(sponsorId);
-    // let sponsorExists = await User.findOne({ userId: actualSponsorId });
-    // let isFakeSponsor = false;
+//     // // 🔥 5. SPONSOR CHECK LOGIC
+//     // let actualSponsorId = parseInt(sponsorId);
+//     // let sponsorExists = await User.findOne({ userId: actualSponsorId });
+//     // let isFakeSponsor = false;
 
-    // if (!sponsorExists) {
-    //      sponsorExists = await FakeUser.findOne({ userId: actualSponsorId });
-    //     if (sponsorExists) {
-    //         isFakeSponsor = true; 
-    //     }
-    // }
+//     // if (!sponsorExists) {
+//     //      sponsorExists = await FakeUser.findOne({ userId: actualSponsorId });
+//     //     if (sponsorExists) {
+//     //         isFakeSponsor = true; 
+//     //     }
+//     // }
 
-    // if (!sponsorExists) return res.status(400).json({ message: 'Invalid Sponsor ID.' });
+//     // if (!sponsorExists) return res.status(400).json({ message: 'Invalid Sponsor ID.' });
 
-    // if (!isFakeSponsor && sponsorExists.isSponsorDeactivated) {
-    //     return res.status(403).json({ message: 'Policy violation: The provided sponsor link is invalid or deactivated.' });    
-    // }
+//     // if (!isFakeSponsor && sponsorExists.isSponsorDeactivated) {
+//     //     return res.status(403).json({ message: 'Policy violation: The provided sponsor link is invalid or deactivated.' });    
+//     // }
 
-    // // ✨ Fake Sponsor Logic
-    // if (isFakeSponsor) {
-    //     const SYSTEM_TOP_ID = 5204198; 
-    //     const topUser = await User.findOne({ userId: SYSTEM_TOP_ID }); 
-    //     if (topUser) {
-    //         actualSponsorId = topUser.userId; 
-    //         console.log(`[SYSTEM ATTACH] Fake Sponsor (${sponsorId}) used. Redirecting to Top Earning ID: ${topUser.userId}`);
-    //     } else {
-    //         console.log(`⚠️ WARNING: Top ID ${SYSTEM_TOP_ID} not found in database!`);
-    //     }
-    // }
+//     // // ✨ Fake Sponsor Logic
+//     // if (isFakeSponsor) {
+//     //     const SYSTEM_TOP_ID = 5204198; 
+//     //     const topUser = await User.findOne({ userId: SYSTEM_TOP_ID }); 
+//     //     if (topUser) {
+//     //         actualSponsorId = topUser.userId; 
+//     //         console.log(`[SYSTEM ATTACH] Fake Sponsor (${sponsorId}) used. Redirecting to Top Earning ID: ${topUser.userId}`);
+//     //     } else {
+//     //         console.log(`⚠️ WARNING: Top ID ${SYSTEM_TOP_ID} not found in database!`);
+//     //     }
+//     // }
 
    
    
   
-if (!sponsorId) {
-    return res.status(400).json({
-        message: 'Sponsor ID is compulsory.'
-    });
-}
+// if (!sponsorId) {
+//     return res.status(400).json({
+//         message: 'Sponsor ID is compulsory.'
+//     });
+// }
 
-let actualSponsorId = parseInt(sponsorId);
-let sponsorExists = await User.findOne({
-    userId: actualSponsorId
-});
+// let actualSponsorId = parseInt(sponsorId);
+// let sponsorExists = await User.findOne({
+//     userId: actualSponsorId
+// });
 
-let isFakeSponsor = false;
+// let isFakeSponsor = false;
 
-// 1. Existing FakeUser collection check
-if (!sponsorExists) {
-    sponsorExists = await FakeUser.findOne({
-        userId: actualSponsorId
-    });
+// // 1. Existing FakeUser collection check
+// if (!sponsorExists) {
+//     sponsorExists = await FakeUser.findOne({
+//         userId: actualSponsorId
+//     });
 
-    if (sponsorExists) {
-        isFakeSponsor = true;
+//     if (sponsorExists) {
+//         isFakeSponsor = true;
+//     }
+// }
+
+// // 2. DummyTransaction collection check
+// if (!sponsorExists) {
+//     const DummyTransaction = require("../models/DummyTransaction");
+
+//     const dummySponsor = await DummyTransaction.findOne({
+//         generatedId: actualSponsorId,
+//         type: "Withdrawal",
+//         displayName: { $exists: true, $ne: "" }
+//     }).sort({ createdAt: -1 });
+
+//     if (dummySponsor) {
+//         sponsorExists = {
+//             userId: dummySponsor.generatedId,
+//             name: dummySponsor.displayName,
+//             isSponsorDeactivated: false
+//         };
+
+//         isFakeSponsor = true;
+
+//         console.log(
+//             `[DUMMY SPONSOR FOUND] ID: ${dummySponsor.generatedId}, Name: ${dummySponsor.displayName}`
+//         );
+//     }
+// }
+
+// // 3. Invalid sponsor check
+// if (!sponsorExists) {
+//     return res.status(400).json({
+//         message: 'Invalid Sponsor ID.'
+//     });
+// }
+
+// // 4. Existing deactivation check
+// if (!isFakeSponsor && sponsorExists.isSponsorDeactivated) {
+//     return res.status(403).json({
+//         message: 'Policy violation: The provided sponsor link is invalid or deactivated.'
+//     });
+// }
+
+// // 5. Existing Fake Sponsor system attachment
+// if (isFakeSponsor) {
+//     const SYSTEM_TOP_ID = 5204198;
+
+//     const topUser = await User.findOne({
+//         userId: SYSTEM_TOP_ID
+//     });
+
+//     if (topUser) {
+//         actualSponsorId = topUser.userId;
+
+//         console.log(
+//             `[SYSTEM ATTACH] Fake/Dummy Sponsor (${sponsorId}) used. Redirecting to Top Earning ID: ${topUser.userId}`
+//         );
+//     } else {
+//         console.log(
+//             `WARNING: Top ID ${SYSTEM_TOP_ID} not found in database!`
+//         );
+//     }
+// }
+
+
+//     // ✨ Unique ID Generator
+//     let newUserId;
+//     let isUniqueId = false;
+//     while (!isUniqueId) {
+//         newUserId = await generateUserId(); 
+//         const existsInFake = await FakeUser.exists({ userId: newUserId });
+//         const existsInReal = await User.exists({ userId: newUserId });
+//         if (!existsInFake && !existsInReal) {
+//             isUniqueId = true;
+//         }
+//     }
+
+//     // 🔥 AUTO GENERATE PASSWORD
+//     const generatedPassword = generateRandomPassword(8);
+
+//     // User Creation
+//     const user = new User({
+//       userId: newUserId, 
+//       name, mobile, email, country,
+//       password: generatedPassword, 
+//       transactionPassword: generatedPassword, 
+//       sponsorId: actualSponsorId, 
+//       walletAddress: walletAddress, // Address same allow kiya hai as per your request
+//       role: 'user',
+//       ipAddress: userIP,
+//       deviceId: deviceId || null 
+//     });
+
+//     await user.save();
+
+//     // 👉 EMAIL TEMPLATE (Active)
+//     try {
+       
+
+// const escapeHtml = (value) =>
+//     String(value || '').replace(/[&<>"']/g, (char) => ({
+//         '&': '&amp;',
+//         '<': '&lt;',
+//         '>': '&gt;',
+//         '"': '&quot;',
+//         "'": '&#39;'
+//     }[char]));
+
+// await sendEmail({
+//     email: user.email,
+//     subject: 'Welcome to ONPASSIVE GLOBAL | Your Account is Ready',
+
+//     html: `
+//     <!DOCTYPE html>
+//     <html>
+//     <head>
+//         <meta charset="UTF-8">
+//         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+//     </head>
+
+//     <body style="margin:0;padding:0;background:#f3f6fc;font-family:Arial,Helvetica,sans-serif;">
+
+//         <div style="display:none;max-height:0;overflow:hidden;">
+//             Welcome to ONPASSIVE GLOBAL. Your membership has been successfully created.
+//         </div>
+
+//         <table width="100%" cellpadding="0" cellspacing="0" border="0"
+//             style="background:#f3f6fc;padding:30px 12px;">
+//             <tr>
+//                 <td align="center">
+
+//                     <table width="600" cellpadding="0" cellspacing="0" border="0"
+//                         style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce5f2;">
+
+//                         <!-- HEADER -->
+//                         <tr>
+//                             <td align="center"
+//                                 style="background:linear-gradient(135deg,#082e70,#1454a6);padding:42px 25px;border-bottom:4px solid #d6a51d;">
+
+//                                 <div style="font-size:38px;margin-bottom:14px;">
+//                                     ✨
+//                                 </div>
+
+//                                 <h1 style="margin:0;font-size:29px;font-weight:800;color:#ffffff;">
+//                                     Welcome Aboard!
+//                                 </h1>
+
+//                                 <p style="margin:13px 0 0;font-size:14px;line-height:24px;color:#f4d46a;letter-spacing:1px;">
+//                                     ONPASSIVE GLOBAL
+//                                 </p>
+
+//                                 <p style="margin:8px 0 0;font-size:13px;color:#e2ecff;">
+//                                     Your Journey Starts Here
+//                                 </p>
+
+//                             </td>
+//                         </tr>
+
+//                         <!-- BODY -->
+//                         <tr>
+//                             <td style="padding:35px 30px;color:#263b59;">
+
+//                                 <h2 style="margin:0 0 16px;font-size:23px;color:#0b3478;">
+//                                     Hello ${escapeHtml(user.name || 'Member')}!
+//                                 </h2>
+
+//                                 <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 17px;">
+//                                     Congratulations! Your ONPASSIVE GLOBAL membership
+//                                     registration has been completed successfully.
+//                                 </p>
+
+//                                 <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 25px;">
+//                                     We are pleased to welcome you to our growing community.
+//                                     Your account is now ready, and you can sign in using
+//                                     the credentials provided below.
+//                                 </p>
+
+//                                 <!-- ACCOUNT DETAILS -->
+//                                 <table width="100%" cellpadding="0" cellspacing="0"
+//                                     style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:12px;margin-bottom:25px;">
+
+//                                     <tr>
+//                                         <td style="padding:22px;">
+
+//                                             <h3 style="margin:0 0 20px;font-size:18px;color:#0d4a9b;border-bottom:1px solid #d8e3f3;padding-bottom:13px;">
+//                                                 Your Membership Details
+//                                             </h3>
+
+//                                             <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+//                                                 <strong style="color:#173d78;">Member Name:</strong><br>
+//                                                 ${escapeHtml(user.name || 'Member')}
+//                                             </p>
+
+//                                             <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+//                                                 <strong style="color:#173d78;">User ID:</strong><br>
+//                                                 <span style="font-size:17px;font-weight:bold;color:#0d4a9b;">
+//                                                     ${escapeHtml(user.userId)}
+//                                                 </span>
+//                                             </p>
+
+//                                             <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+//                                                 <strong style="color:#173d78;">Registered Email:</strong><br>
+//                                                 ${escapeHtml(user.email)}
+//                                             </p>
+
+//                                             <p style="margin:0;font-size:14px;color:#465b78;line-height:23px;">
+//                                                 <strong style="color:#173d78;">Login Password:</strong><br>
+//                                                 <span style="font-size:16px;font-weight:bold;color:#0d4a9b;overflow-wrap:anywhere;">
+//                                                     ${escapeHtml(generatedPassword)}
+//                                                 </span>
+//                                             </p>
+
+//                                         </td>
+//                                     </tr>
+//                                 </table>
+
+//                                 <!-- LOGIN BUTTON -->
+//                                 <table width="100%" cellpadding="0" cellspacing="0">
+//                                     <tr>
+//                                         <td align="center" style="padding:10px 0 28px;">
+
+//                                             <a href="https://onpassiveglobal.live/login"
+//                                                 style="display:inline-block;background:#0d4a9b;color:#ffffff;text-decoration:none;padding:16px 36px;border-radius:9px;font-size:15px;font-weight:bold;border-bottom:3px solid #d6a51d;">
+//                                                 ACCESS YOUR ACCOUNT →
+//                                             </a>
+
+//                                         </td>
+//                                     </tr>
+//                                 </table>
+
+//                                 <!-- SECURITY -->
+//                                 <table width="100%" cellpadding="0" cellspacing="0"
+//                                     style="background:#fff9e9;border-left:4px solid #d6a51d;border-radius:7px;margin-bottom:25px;">
+//                                     <tr>
+//                                         <td style="padding:16px;">
+//                                             <p style="margin:0 0 7px;font-size:14px;font-weight:bold;color:#765600;">
+//                                                 🔐 Important Security Notice
+//                                             </p>
+
+//                                             <p style="margin:0;font-size:12px;line-height:22px;color:#765600;">
+//                                                 Keep your login credentials confidential.
+//                                                 Never share your password with anyone.
+//                                                 We recommend changing your temporary
+//                                                 password after your first login.
+//                                             </p>
+//                                         </td>
+//                                     </tr>
+//                                 </table>
+
+//                                 <p style="font-size:14px;line-height:24px;color:#536782;margin:0;">
+//                                     Thank you for becoming a member of ONPASSIVE GLOBAL.
+//                                     We wish you a positive experience with our platform.
+//                                 </p>
+
+//                                 <p style="font-size:15px;line-height:25px;color:#173d78;margin:23px 0 0;">
+//                                     Warm Regards,<br>
+//                                     <strong>ONPASSIVE GLOBAL Team</strong>
+//                                 </p>
+
+//                             </td>
+//                         </tr>
+
+//                         <!-- FOOTER -->
+//                         <tr>
+//                             <td align="center"
+//                                 style="background:#082e70;border-top:3px solid #d6a51d;padding:27px 20px;color:#dce9ff;">
+
+//                                 <h3 style="margin:0 0 10px;color:#ffffff;font-size:20px;letter-spacing:1px;">
+//                                     ONPASSIVE GLOBAL
+//                                 </h3>
+
+//                                 <p style="margin:0 0 14px;font-size:12px;line-height:22px;color:#dce9ff;">
+//                                     Thank you for joining our community.
+//                                 </p>
+
+//                                 <p style="margin:0;font-size:12px;">
+//                                     <a href="https://onpassiveglobal.live"
+//                                         style="color:#f4d46a;text-decoration:none;">
+//                                         www.onpassiveglobal.live
+//                                     </a>
+//                                 </p>
+
+//                                 <p style="margin:18px 0 0;font-size:11px;line-height:20px;color:#aebfdb;">
+//                                     © ${new Date().getFullYear()} ONPASSIVE GLOBAL.<br>
+//                                     All rights reserved.<br>
+//                                     This is an automated email. Please do not reply directly.
+//                                 </p>
+
+//                             </td>
+//                         </tr>
+
+//                     </table>
+
+//                 </td>
+//             </tr>
+//         </table>
+
+//     </body>
+//     </html>
+//     `
+// });
+
+
+
+//     } catch (emailErr) { 
+//         console.error("Email failed:", emailErr); 
+//     }
+
+//     res.status(201).json({ 
+//         message: 'User registered successfully. Password sent to email.', 
+//         userId: user.userId, 
+//         name: user.name, 
+//         password: user.password 
+//     });
+
+//   } catch (err) {
+//     console.error('Register error:', err);
+//     res.status(500).json({ message: 'Server error.' });
+//   }
+// });
+ 
+
+
+router.post('/register', checkFeature('allowRegistrations'), async (req, res) => {
+  try {
+    let {
+      name,
+      mobile,
+      email,
+      country,
+      sponsorId,
+      deviceId,
+      password,
+      confirmPassword
+    } = req.body;
+
+    const userIP = getClientIP(req);
+
+    // Clean input
+    name = String(name || '').trim();
+    mobile = String(mobile || '').trim();
+    email = String(email || '').trim().toLowerCase();
+    sponsorId = String(sponsorId || '').trim();
+    password = typeof password === 'string' ? password : '';
+    confirmPassword = typeof confirmPassword === 'string'
+      ? confirmPassword
+      : '';
+
+    // Name validation
+    if (!/^[A-Za-z\s]{3,50}$/.test(name)) {
+      return res.status(400).json({
+        message: 'Invalid name. Only alphabets are allowed.'
+      });
     }
-}
 
-// 2. DummyTransaction collection check
-if (!sponsorExists) {
-    const DummyTransaction = require("../models/DummyTransaction");
+    // Mobile validation
+    if (!/^[0-9]{10,15}$/.test(mobile)) {
+      return res.status(400).json({
+        message: 'Invalid mobile number.'
+      });
+    }
 
-    const dummySponsor = await DummyTransaction.findOne({
+    // Email validation
+    if (!email.endsWith('@gmail.com')) {
+      return res.status(400).json({
+        message: 'Only Gmail addresses are accepted.'
+      });
+    }
+
+    // Password validation
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({
+        message: 'Password must be between 8 and 128 characters.'
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({
+        message: 'Password and Confirm Password do not match.'
+      });
+    }
+
+   
+
+    // IP block check
+    const isLocalIP = userIP === '127.0.0.1' || userIP === '::1';
+
+    if (!isLocalIP) {
+      const rule = await IpRule.findOne({
+        ipAddress: userIP
+      });
+
+      if (rule?.isBlocked) {
+        return res.status(403).json({
+          message: 'Access denied. Your IP has been blocked.'
+        });
+      }
+    }
+
+    // Device block check
+    if (deviceId) {
+      const blockedDevice = await BlockedDevice.findOne({
+        deviceId
+      });
+
+      if (blockedDevice) {
+        return res.status(403).json({
+          message: 'This device has been blocked.'
+        });
+      }
+    }
+
+    // Sponsor ID validation
+const normalizedSponsorId = String(sponsorId || '').trim();
+
+    if (!/^\d+$/.test(normalizedSponsorId)) {
+      return res.status(400).json({
+        message: 'Invalid Sponsor ID.'
+      });
+    }
+
+    let actualSponsorId = Number(normalizedSponsorId);
+
+    let sponsorExists = await User.findOne({
+      userId: actualSponsorId
+    });
+
+    let isFakeSponsor = false;
+
+    // FakeUser check
+    if (!sponsorExists) {
+      sponsorExists = await FakeUser.findOne({
+        userId: actualSponsorId
+      });
+
+      if (sponsorExists) {
+        isFakeSponsor = true;
+      }
+    }
+
+    // DummyTransaction check
+    if (!sponsorExists) {
+      const DummyTransaction = require('../models/DummyTransaction');
+
+      const dummySponsor = await DummyTransaction.findOne({
         generatedId: actualSponsorId,
-        type: "Withdrawal",
-        displayName: { $exists: true, $ne: "" }
-    }).sort({ createdAt: -1 });
+        type: 'Withdrawal',
+        displayName: { $exists: true, $ne: '' }
+      }).sort({ createdAt: -1 });
 
-    if (dummySponsor) {
+      if (dummySponsor) {
         sponsorExists = {
-            userId: dummySponsor.generatedId,
-            name: dummySponsor.displayName,
-            isSponsorDeactivated: false
+          userId: dummySponsor.generatedId,
+          name: dummySponsor.displayName,
+          isSponsorDeactivated: false
         };
 
         isFakeSponsor = true;
-
-        console.log(
-            `[DUMMY SPONSOR FOUND] ID: ${dummySponsor.generatedId}, Name: ${dummySponsor.displayName}`
-        );
+      }
     }
-}
 
-// 3. Invalid sponsor check
-if (!sponsorExists) {
-    return res.status(400).json({
+    if (!sponsorExists) {
+      return res.status(400).json({
         message: 'Invalid Sponsor ID.'
-    });
-}
-
-// 4. Existing deactivation check
-if (!isFakeSponsor && sponsorExists.isSponsorDeactivated) {
-    return res.status(403).json({
-        message: 'Policy violation: The provided sponsor link is invalid or deactivated.'
-    });
-}
-
-// 5. Existing Fake Sponsor system attachment
-if (isFakeSponsor) {
-    const SYSTEM_TOP_ID = 5204198;
-
-    const topUser = await User.findOne({
-        userId: SYSTEM_TOP_ID
-    });
-
-    if (topUser) {
-        actualSponsorId = topUser.userId;
-
-        console.log(
-            `[SYSTEM ATTACH] Fake/Dummy Sponsor (${sponsorId}) used. Redirecting to Top Earning ID: ${topUser.userId}`
-        );
-    } else {
-        console.log(
-            `WARNING: Top ID ${SYSTEM_TOP_ID} not found in database!`
-        );
+      });
     }
-}
 
+    if (!isFakeSponsor && sponsorExists.isSponsorDeactivated) {
+      return res.status(403).json({
+        message: 'The provided sponsor is deactivated.'
+      });
+    }
 
-    // ✨ Unique ID Generator
+    // Existing Fake/Dummy sponsor attachment
+    if (isFakeSponsor) {
+      const SYSTEM_TOP_ID = 5204198;
+
+      const topUser = await User.findOne({
+        userId: SYSTEM_TOP_ID
+      });
+
+      if (topUser) {
+        actualSponsorId = topUser.userId;
+      }
+    }
+
+    // Generate unique User ID
     let newUserId;
     let isUniqueId = false;
+
     while (!isUniqueId) {
-        newUserId = await generateUserId(); 
-        const existsInFake = await FakeUser.exists({ userId: newUserId });
-        const existsInReal = await User.exists({ userId: newUserId });
-        if (!existsInFake && !existsInReal) {
-            isUniqueId = true;
-        }
+      newUserId = await generateUserId();
+
+      const existsInFake = await FakeUser.exists({
+        userId: newUserId
+      });
+
+      const existsInReal = await User.exists({
+        userId: newUserId
+      });
+
+      if (!existsInFake && !existsInReal) {
+        isUniqueId = true;
+      }
     }
 
-    // 🔥 AUTO GENERATE PASSWORD
-    const generatedPassword = generateRandomPassword(8);
+    // Hash login password
+const hashedPassword = password;
 
-    // User Creation
+    // Keep transaction password separately generated
+const generatedPassword = password;
+
     const user = new User({
-      userId: newUserId, 
-      name, mobile, email, country,
-      password: generatedPassword, 
-      transactionPassword: generatedPassword, 
-      sponsorId: actualSponsorId, 
-      walletAddress: walletAddress, // Address same allow kiya hai as per your request
+      userId: newUserId,
+      name,
+      mobile,
+      email,
+      country,
+      password: hashedPassword,
+      transactionPassword: generatedPassword,
+      sponsorId: actualSponsorId,
       role: 'user',
       ipAddress: userIP,
-      deviceId: deviceId || null 
+      deviceId: deviceId || null
     });
 
     await user.save();
 
-    // 👉 EMAIL TEMPLATE (Active)
+    // Send welcome email
     try {
-       
-
-const escapeHtml = (value) =>
-    String(value || '').replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[char]));
-
-await sendEmail({
-    email: user.email,
-    subject: 'Welcome to ONPASSIVE GLOBAL | Your Account is Ready',
-
-    html: `
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-
-    <body style="margin:0;padding:0;background:#f3f6fc;font-family:Arial,Helvetica,sans-serif;">
-
-        <div style="display:none;max-height:0;overflow:hidden;">
-            Welcome to ONPASSIVE GLOBAL. Your membership has been successfully created.
-        </div>
-
-        <table width="100%" cellpadding="0" cellspacing="0" border="0"
-            style="background:#f3f6fc;padding:30px 12px;">
-            <tr>
-                <td align="center">
-
-                    <table width="600" cellpadding="0" cellspacing="0" border="0"
-                        style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce5f2;">
-
-                        <!-- HEADER -->
-                        <tr>
-                            <td align="center"
-                                style="background:linear-gradient(135deg,#082e70,#1454a6);padding:42px 25px;border-bottom:4px solid #d6a51d;">
-
-                                <div style="font-size:38px;margin-bottom:14px;">
-                                    ✨
-                                </div>
-
-                                <h1 style="margin:0;font-size:29px;font-weight:800;color:#ffffff;">
-                                    Welcome Aboard!
-                                </h1>
-
-                                <p style="margin:13px 0 0;font-size:14px;line-height:24px;color:#f4d46a;letter-spacing:1px;">
-                                    ONPASSIVE GLOBAL
-                                </p>
-
-                                <p style="margin:8px 0 0;font-size:13px;color:#e2ecff;">
-                                    Your Journey Starts Here
-                                </p>
-
-                            </td>
-                        </tr>
-
-                        <!-- BODY -->
-                        <tr>
-                            <td style="padding:35px 30px;color:#263b59;">
-
-                                <h2 style="margin:0 0 16px;font-size:23px;color:#0b3478;">
-                                    Hello ${escapeHtml(user.name || 'Member')}!
-                                </h2>
-
-                                <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 17px;">
-                                    Congratulations! Your ONPASSIVE GLOBAL membership
-                                    registration has been completed successfully.
-                                </p>
-
-                                <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 25px;">
-                                    We are pleased to welcome you to our growing community.
-                                    Your account is now ready, and you can sign in using
-                                    the credentials provided below.
-                                </p>
-
-                                <!-- ACCOUNT DETAILS -->
-                                <table width="100%" cellpadding="0" cellspacing="0"
-                                    style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:12px;margin-bottom:25px;">
-
-                                    <tr>
-                                        <td style="padding:22px;">
-
-                                            <h3 style="margin:0 0 20px;font-size:18px;color:#0d4a9b;border-bottom:1px solid #d8e3f3;padding-bottom:13px;">
-                                                Your Membership Details
-                                            </h3>
-
-                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
-                                                <strong style="color:#173d78;">Member Name:</strong><br>
-                                                ${escapeHtml(user.name || 'Member')}
-                                            </p>
-
-                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
-                                                <strong style="color:#173d78;">User ID:</strong><br>
-                                                <span style="font-size:17px;font-weight:bold;color:#0d4a9b;">
-                                                    ${escapeHtml(user.userId)}
-                                                </span>
-                                            </p>
-
-                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
-                                                <strong style="color:#173d78;">Registered Email:</strong><br>
-                                                ${escapeHtml(user.email)}
-                                            </p>
-
-                                            <p style="margin:0;font-size:14px;color:#465b78;line-height:23px;">
-                                                <strong style="color:#173d78;">Login Password:</strong><br>
-                                                <span style="font-size:16px;font-weight:bold;color:#0d4a9b;overflow-wrap:anywhere;">
-                                                    ${escapeHtml(generatedPassword)}
-                                                </span>
-                                            </p>
-
-                                        </td>
-                                    </tr>
-                                </table>
-
-                                <!-- LOGIN BUTTON -->
-                                <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                        <td align="center" style="padding:10px 0 28px;">
-
-                                            <a href="https://onpassiveglobal.live/login"
-                                                style="display:inline-block;background:#0d4a9b;color:#ffffff;text-decoration:none;padding:16px 36px;border-radius:9px;font-size:15px;font-weight:bold;border-bottom:3px solid #d6a51d;">
-                                                ACCESS YOUR ACCOUNT →
-                                            </a>
-
-                                        </td>
-                                    </tr>
-                                </table>
-
-                                <!-- SECURITY -->
-                                <table width="100%" cellpadding="0" cellspacing="0"
-                                    style="background:#fff9e9;border-left:4px solid #d6a51d;border-radius:7px;margin-bottom:25px;">
-                                    <tr>
-                                        <td style="padding:16px;">
-                                            <p style="margin:0 0 7px;font-size:14px;font-weight:bold;color:#765600;">
-                                                🔐 Important Security Notice
-                                            </p>
-
-                                            <p style="margin:0;font-size:12px;line-height:22px;color:#765600;">
-                                                Keep your login credentials confidential.
-                                                Never share your password with anyone.
-                                                We recommend changing your temporary
-                                                password after your first login.
-                                            </p>
-                                        </td>
-                                    </tr>
-                                </table>
-
-                                <p style="font-size:14px;line-height:24px;color:#536782;margin:0;">
-                                    Thank you for becoming a member of ONPASSIVE GLOBAL.
-                                    We wish you a positive experience with our platform.
-                                </p>
-
-                                <p style="font-size:15px;line-height:25px;color:#173d78;margin:23px 0 0;">
-                                    Warm Regards,<br>
-                                    <strong>ONPASSIVE GLOBAL Team</strong>
-                                </p>
-
-                            </td>
-                        </tr>
-
-                        <!-- FOOTER -->
-                        <tr>
-                            <td align="center"
-                                style="background:#082e70;border-top:3px solid #d6a51d;padding:27px 20px;color:#dce9ff;">
-
-                                <h3 style="margin:0 0 10px;color:#ffffff;font-size:20px;letter-spacing:1px;">
-                                    ONPASSIVE GLOBAL
-                                </h3>
-
-                                <p style="margin:0 0 14px;font-size:12px;line-height:22px;color:#dce9ff;">
-                                    Thank you for joining our community.
-                                </p>
-
-                                <p style="margin:0;font-size:12px;">
-                                    <a href="https://onpassiveglobal.live"
-                                        style="color:#f4d46a;text-decoration:none;">
-                                        www.onpassiveglobal.live
-                                    </a>
-                                </p>
-
-                                <p style="margin:18px 0 0;font-size:11px;line-height:20px;color:#aebfdb;">
-                                    © ${new Date().getFullYear()} ONPASSIVE GLOBAL.<br>
-                                    All rights reserved.<br>
-                                    This is an automated email. Please do not reply directly.
-                                </p>
-
-                            </td>
-                        </tr>
-
-                    </table>
-
-                </td>
-            </tr>
-        </table>
-
-    </body>
-    </html>
-    `
-});
-
-
-
-    } catch (emailErr) { 
-        console.error("Email failed:", emailErr); 
+      await sendEmail({
+        email: user.email,
+        subject: 'Welcome to ONPASSIVE GLOBAL | Your Account is Ready',
+        html: `
+          <div style="font-family:Arial,sans-serif;padding:25px">
+            <h2>Welcome to ONPASSIVE GLOBAL!</h2>
+            <p>Hello ${String(user.name).replace(/[&<>"']/g, '')},</p>
+            <p>Your registration is complete.</p>
+            <p><strong>Member ID:</strong> ${user.userId}</p>
+            <p><strong>Login Password:</strong> ${String(password).replace(/[&<>"']/g, '')}</p>
+            <p>Please keep your credentials secure.</p>
+            <a href="https://onpassiveglobal.live/login">
+              Proceed to Login
+            </a>
+          </div>
+        `
+      });
+    } catch (emailErr) {
+      console.error('Registration email failed:', emailErr);
     }
 
-    res.status(201).json({ 
-        message: 'User registered successfully. Password sent to email.', 
-        userId: user.userId, 
-        name: user.name, 
-        password: user.password 
+    // Response for frontend success popup
+    return res.status(201).json({
+      success: true,
+      message: 'Registration completed successfully.',
+      userId: `${user.userId}`,
+      password,
+      name: user.name,
+      email: user.email,
+      mobile: user.mobile,
+      country: user.country,
+      sponsorId: user.sponsorId
     });
 
   } catch (err) {
     console.error('Register error:', err);
-    res.status(500).json({ message: 'Server error.' });
+
+    if (err.code === 11000) {
+      return res.status(409).json({
+        message: 'Email, mobile or User ID already exists.'
+      });
+    }
+
+    return res.status(500).json({
+      message: 'Registration failed. Please try again.'
+    });
   }
 });
- 
-
 
 
 

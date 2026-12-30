@@ -747,6 +747,7 @@
 // export default DirectIncome;
 
 
+
 import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { getUserId } from "../../utils/authUtils";
@@ -868,11 +869,11 @@ const DirectIncome = () => {
         onClick={handlePrev}
         disabled={currentPage === 1}
         aria-label="Previous page"
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#514237] bg-[#30251f] text-[#d6c2ad] transition hover:border-[#a98b6c] hover:text-[#f1dfc9] disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#35577C] bg-[#142744] text-[#E8C96A] transition hover:border-[#a98b6c] hover:text-[#F4D477] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronLeft size={17} />
       </button>
-      <span className="rounded-xl border border-[#514237] bg-[#30251f] px-4 py-2 text-xs font-black tabular-nums text-[#e0c9ad]">
+      <span className="rounded-xl border border-[#35577C] bg-[#142744] px-4 py-2 text-xs font-black tabular-nums text-[#F2CC61]">
         {currentPage} / {totalPages}
       </span>
       <button
@@ -880,7 +881,7 @@ const DirectIncome = () => {
         onClick={handleNext}
         disabled={currentPage === totalPages}
         aria-label="Next page"
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#514237] bg-[#30251f] text-[#d6c2ad] transition hover:border-[#a98b6c] hover:text-[#f1dfc9] disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#35577C] bg-[#142744] text-[#E8C96A] transition hover:border-[#a98b6c] hover:text-[#F4D477] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronRight size={17} />
       </button>
@@ -888,87 +889,87 @@ const DirectIncome = () => {
   );
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-7xl pb-8 text-[#e8ddd1]">
+    <div className="relative z-10 mx-auto w-full max-w-7xl pb-8 text-[#F4F7FC]">
       <style>{`
         .di-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .di-scroll::-webkit-scrollbar-track { background: #211b17; border-radius: 20px; }
-        .di-scroll::-webkit-scrollbar-thumb { background: #705b49; border-radius: 20px; }
-        .di-search:focus { outline: none; border-color: #b69a7e; box-shadow: 0 0 0 3px rgba(194,169,143,.12); }
+        .di-scroll::-webkit-scrollbar-track { background: #0B1426; border-radius: 20px; }
+        .di-scroll::-webkit-scrollbar-thumb { background: #7898B8; border-radius: 20px; }
+        .di-search:focus { outline: none; border-color: #D6A93A; box-shadow: 0 0 0 3px rgba(214,169,58,.16); }
         .di-row { transition: background .18s ease; }
-        .di-row:hover { background: #302720; }
+        .di-row:hover { background: #1A3152; }
         .di-card { box-shadow: 0 8px 24px rgba(0,0,0,.14); }
       `}</style>
 
       {/* Summary */}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="di-card relative overflow-hidden rounded-2xl border border-[#49392e] bg-[#241e19] p-3.5 sm:p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5b4938] bg-[#33271f] text-[#d0b18e]"><Wallet size={18} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#9f8c7b]">Total Income</p>
-          <h3 className="mt-1 break-all text-xl font-black text-[#e2c5a2] sm:text-2xl">${formatMoney(totalIncome)}</h3>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#b69a7e]" />
+        <div className="di-card relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-3.5 sm:p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B5D82] bg-[#1A3152] text-[#E8C15A]"><Wallet size={18} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Total Income</p>
+          <h3 className="mt-1 break-all text-xl font-black text-[#F2CC61] sm:text-2xl">${formatMoney(totalIncome)}</h3>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#D6A93A]" />
         </div>
-        <div className="di-card relative overflow-hidden rounded-2xl border border-[#49392e] bg-[#241e19] p-3.5 sm:p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5b4938] bg-[#33271f] text-[#d0b18e]"><Users size={18} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#9f8c7b]">Total Transactions</p>
-          <h3 className="mt-1 text-2xl font-black text-[#e8ddd1]">{filtered.length.toLocaleString("en-IN")}</h3>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#80664e]" />
+        <div className="di-card relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-3.5 sm:p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B5D82] bg-[#1A3152] text-[#E8C15A]"><Users size={18} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Total Transactions</p>
+          <h3 className="mt-1 text-2xl font-black text-[#F4F7FC]">{filtered.length.toLocaleString("en-IN")}</h3>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#7898B8]" />
         </div>
-        <div className="di-card col-span-2 relative overflow-hidden rounded-2xl border border-[#49392e] bg-[#241e19] p-3.5 sm:col-span-1 sm:p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5b4938] bg-[#33271f] text-[#d0b18e]"><TrendingUp size={18} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#9f8c7b]">Current Page</p>
-          <h3 className="mt-1 text-2xl font-black text-[#e8ddd1]">{loading ? "—" : `${currentPage} / ${totalPages}`}</h3>
-          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#80664e]" />
+        <div className="di-card col-span-2 relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-3.5 sm:col-span-1 sm:p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B5D82] bg-[#1A3152] text-[#E8C15A]"><TrendingUp size={18} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Current Page</p>
+          <h3 className="mt-1 text-2xl font-black text-[#F4F7FC]">{loading ? "—" : `${currentPage} / ${totalPages}`}</h3>
+          <div className="absolute bottom-0 left-0 h-[2px] w-full bg-[#7898B8]" />
         </div>
       </div>
 
       {/* Search and page size */}
-      <div className="mb-4 rounded-2xl border border-[#49392e] bg-[#241e19] p-3 shadow-sm sm:p-4">
+      <div className="mb-4 rounded-2xl border border-[#294568] bg-[#0B1426] p-3 shadow-sm sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#b69a7e]" />
+            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D6A93A]" />
             <input
               type="text"
               placeholder="Search by User ID or details..."
               value={search}
               onChange={handleSearch}
-              className="di-search w-full rounded-xl border border-[#514237] bg-[#191614] py-3 pl-10 pr-10 text-xs font-semibold text-[#eee2d5] placeholder:text-[#857365] sm:text-sm"
+              className="di-search w-full rounded-xl border border-[#35577C] bg-[#07101F] py-3 pl-10 pr-10 text-xs font-semibold text-[#F4F7FC] placeholder:text-[#91A6BF] sm:text-sm"
             />
             {search && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => { setSearch(""); setFiltered(transactions); setCurrentPage(1); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9f8c7b] hover:text-[#e2c5a2]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3C2D4] hover:text-[#F2CC61]"
               ><X size={16} /></button>
             )}
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <label htmlFor="direct-income-entries" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#9f8c7b]"><ListChecks size={14} />Show</label>
+            <label htmlFor="direct-income-entries" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]"><ListChecks size={14} />Show</label>
             <select
               id="direct-income-entries"
               value={entriesPerPage}
               onChange={handleEntriesChange}
-              className="rounded-lg border border-[#514237] bg-[#191614] px-3 py-2 text-xs font-bold text-[#e0c9ad] outline-none focus:border-[#b69a7e]"
+              className="rounded-lg border border-[#35577C] bg-[#07101F] px-3 py-2 text-xs font-bold text-[#F2CC61] outline-none focus:border-[#D6A93A]"
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
             </select>
-            <span className="text-[10px] font-bold text-[#857365]">Entries</span>
+            <span className="text-[10px] font-bold text-[#91A6BF]">Entries</span>
           </div>
         </div>
       </div>
 
       {/* One row-table layout for desktop and mobile */}
-      <div className="overflow-hidden rounded-2xl border border-[#49392e] bg-[#241e19] shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-[#49392e] bg-[#2b211b] px-3 py-3 sm:px-4">
-          <div className="flex items-center gap-2"><DollarSign size={17} className="text-[#c2a98f]" /><h3 className="text-[11px] font-black uppercase tracking-wider text-[#e0c9ad]">Direct Income Transactions</h3></div>
-          <span className="shrink-0 text-[10px] font-bold text-[#9f8c7b]">{filtered.length} Records</span>
+      <div className="overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] shadow-sm">
+        <div className="flex items-center justify-between gap-3 border-b border-[#294568] bg-[#142744] px-3 py-3 sm:px-4">
+          <div className="flex items-center gap-2"><DollarSign size={17} className="text-[#E0B84F]" /><h3 className="text-[11px] font-black uppercase tracking-wider text-[#F2CC61]">Direct Income Transactions</h3></div>
+          <span className="shrink-0 text-[10px] font-bold text-[#B3C2D4]">{filtered.length} Records</span>
         </div>
         <div className="di-scroll w-full overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#49392e] bg-[#30251f] text-[10px] uppercase tracking-wider text-[#b9a38e]">
+              <tr className="border-b border-[#294568] bg-[#142744] text-[10px] uppercase tracking-wider text-[#D7C08A]">
                 <th className="px-4 py-4 text-center font-black">Sr.</th>
                 <th className="px-4 py-4 font-black">Date &amp; Time</th>
                 <th className="px-4 py-4 font-black">From User</th>
@@ -977,11 +978,11 @@ const DirectIncome = () => {
                 <th className="px-4 py-4 font-black">Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3b2e25]">
+            <tbody className="divide-y divide-[#203653]">
               {loading ? (
-                <tr><td colSpan="6" className="py-16 text-center"><RefreshCcw size={26} className="mx-auto mb-3 animate-spin text-[#b69a7e]" /><p className="text-xs font-bold text-[#a99583]">Loading income records...</p></td></tr>
+                <tr><td colSpan="6" className="py-16 text-center"><RefreshCcw size={26} className="mx-auto mb-3 animate-spin text-[#D6A93A]" /><p className="text-xs font-bold text-[#B3C2D4]">Loading income records...</p></td></tr>
               ) : paginated.length === 0 ? (
-                <tr><td colSpan="6" className="py-16 text-center"><DollarSign size={28} className="mx-auto mb-3 text-[#80664e]" /><p className="text-sm font-black text-[#e0c9ad]">No Direct Income Records Found</p><p className="mt-1 text-xs text-[#8e7b6a]">Your referral earnings will appear here</p></td></tr>
+                <tr><td colSpan="6" className="py-16 text-center"><DollarSign size={28} className="mx-auto mb-3 text-[#7898B8]" /><p className="text-sm font-black text-[#F2CC61]">No Direct Income Records Found</p><p className="mt-1 text-xs text-[#A9B9CC]">Your referral earnings will appear here</p></td></tr>
               ) : (
                 paginated.map((txn, idx) => {
                   const dateInfo = getDateInfo(txn.createdAt);
@@ -989,12 +990,12 @@ const DirectIncome = () => {
                   const cleanDescription = getCleanDescription(txn.description);
                   return (
                     <tr key={txn._id || idx} className="di-row">
-                      <td className="px-4 py-4 text-center font-bold text-[#8e7b6a]">{indexOfFirst + idx + 1}</td>
-                      <td className="whitespace-nowrap px-4 py-4"><div className="flex items-start gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#514237] bg-[#33271f] text-[#c2a98f]"><CalendarDays size={15} /></div><div><p className="text-xs font-black text-[#e8ddd1]">{dateInfo.date}</p><p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-[#9f8c7b]"><Clock size={10} />{dateInfo.time}</p></div></div></td>
-                      <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#514237] bg-[#33271f] text-[#c2a98f]"><UserCircle size={17} /></div><span className="font-black text-[#e8ddd1]">{txn.fromUserId || "N/A"}</span></div></td>
-                      <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1.5 rounded-lg border border-[#6a5239] bg-[#392b20] px-2.5 py-2 text-[10px] font-black text-[#dfbd8e]"><Package size={12} />${packageAmount.toFixed(2)}</span></td>
-                      <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 rounded-lg border border-[#66513b] bg-[#33291f] px-3 py-2 text-sm font-black text-[#d9bd99]"><ArrowUpRight size={14} />${formatMoney(txn.amount)}</span></td>
-                      <td className="max-w-[260px] px-4 py-4"><p className="break-words text-[11px] font-semibold capitalize text-[#b9a99a]" title={cleanDescription}>{cleanDescription}</p></td>
+                      <td className="px-4 py-4 text-center font-bold text-[#A9B9CC]">{indexOfFirst + idx + 1}</td>
+                      <td className="whitespace-nowrap px-4 py-4"><div className="flex items-start gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#35577C] bg-[#1A3152] text-[#E0B84F]"><CalendarDays size={15} /></div><div><p className="text-xs font-black text-[#F4F7FC]">{dateInfo.date}</p><p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-[#B3C2D4]"><Clock size={10} />{dateInfo.time}</p></div></div></td>
+                      <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#35577C] bg-[#1A3152] text-[#E0B84F]"><UserCircle size={17} /></div><span className="font-black text-[#F4F7FC]">{txn.fromUserId || "N/A"}</span></div></td>
+                      <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1.5 rounded-lg border border-[#52759A] bg-[#203653] px-2.5 py-2 text-[10px] font-black text-[#F0CC65]"><Package size={12} />${packageAmount.toFixed(2)}</span></td>
+                      <td className="px-4 py-4 text-center"><span className="inline-flex items-center gap-1 rounded-lg border border-[#45688D] bg-[#1A3152] px-3 py-2 text-sm font-black text-[#F2CC61]"><ArrowUpRight size={14} />${formatMoney(txn.amount)}</span></td>
+                      <td className="max-w-[260px] px-4 py-4"><p className="break-words text-[11px] font-semibold capitalize text-[#C1CCDA]" title={cleanDescription}>{cleanDescription}</p></td>
                     </tr>
                   );
                 })
@@ -1003,8 +1004,8 @@ const DirectIncome = () => {
           </table>
         </div>
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-[#49392e] bg-[#2b211b] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9f8c7b]">Showing {indexOfFirst + 1} to {Math.min(indexOfLast, filtered.length)} of {filtered.length} entries</span>
+          <div className="flex flex-col gap-3 border-t border-[#294568] bg-[#142744] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Showing {indexOfFirst + 1} to {Math.min(indexOfLast, filtered.length)} of {filtered.length} entries</span>
             <Pagination />
           </div>
         )}
@@ -1012,9 +1013,9 @@ const DirectIncome = () => {
 
       {/* Filtered total */}
       {!loading && filtered.length > 0 && (
-        <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#66513b] bg-[#2b211b] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-          <div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#66513b] bg-[#392b20] text-[#d0b18e]"><Wallet size={17} /></div><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#d0b18e]">Filtered Income Total</p><p className="text-[10px] font-semibold text-[#9f8c7b]">Based on current search results</p></div></div>
-          <p className="text-xl font-black text-[#e2c5a2]">${formatMoney(totalIncome)}</p>
+        <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#45688D] bg-[#142744] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#45688D] bg-[#203653] text-[#E8C15A]"><Wallet size={17} /></div><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#E8C15A]">Filtered Income Total</p><p className="text-[10px] font-semibold text-[#B3C2D4]">Based on current search results</p></div></div>
+          <p className="text-xl font-black text-[#F2CC61]">${formatMoney(totalIncome)}</p>
         </div>
       )}
     </div>

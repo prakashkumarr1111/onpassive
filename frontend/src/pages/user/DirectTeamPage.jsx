@@ -663,8 +663,6 @@
 // );
 
 // export default DirectTeamPage;
-
-
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -746,40 +744,40 @@ const DirectTeamPage = () => {
   const Pagination = () => (
     <div className="flex items-center justify-center gap-2">
       <button type="button" onClick={handlePrev} disabled={currentPage === 1}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#554638] bg-[#30251F] text-[#C2A98F] hover:bg-[#44352C] disabled:opacity-30">
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#35577C] bg-[#142744] text-[#E0B84F] hover:bg-[#44352C] disabled:opacity-30">
         <ChevronLeft size={17} />
       </button>
-      <span className="min-w-[76px] rounded-lg border border-[#554638] bg-[#30251F] px-3 py-2 text-center text-xs font-bold text-[#E8D8C8]">
+      <span className="min-w-[76px] rounded-lg border border-[#35577C] bg-[#142744] px-3 py-2 text-center text-xs font-bold text-[#F3F6FB]">
         {currentPage} / {totalPages}
       </span>
       <button type="button" onClick={handleNext} disabled={currentPage === totalPages}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#554638] bg-[#30251F] text-[#C2A98F] hover:bg-[#44352C] disabled:opacity-30">
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#35577C] bg-[#142744] text-[#E0B84F] hover:bg-[#44352C] disabled:opacity-30">
         <ChevronRight size={17} />
       </button>
     </div>
   );
 
   const Stat = ({ icon: Icon, title, value, hint }) => (
-    <div className="relative overflow-hidden rounded-xl border border-[#49392E] bg-[#241E19] p-3.5 sm:p-4">
+    <div className="relative overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426] p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#5A4738] bg-[#30251F] text-[#C2A98F]"><Icon size={18} /></span>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-[#927E6C]">{hint}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B5D82] bg-[#142744] text-[#E0B84F]"><Icon size={18} /></span>
+        <span className="text-[9px] font-bold uppercase tracking-wider text-[#A9B9CC]">{hint}</span>
       </div>
-      <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#A99582]">{title}</p>
-      <p className="mt-1 break-words text-xl font-black text-[#F0E5DA] sm:text-2xl">{value}</p>
-      <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#C2A98F] to-[#987B61]" />
+      <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">{title}</p>
+      <p className="mt-1 break-words text-xl font-black text-[#F4F7FC] sm:text-2xl">{value}</p>
+      <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-[#E0B84F] to-[#B78A32]" />
     </div>
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl pb-8 text-[#E8D8C8]">
+    <div className="mx-auto w-full max-w-7xl pb-8 text-[#F3F6FB]">
       <style>{`
         .direct-team-scroll::-webkit-scrollbar{height:6px;width:6px}
-        .direct-team-scroll::-webkit-scrollbar-track{background:#241E19;border-radius:20px}
-        .direct-team-scroll::-webkit-scrollbar-thumb{background:#705A47;border-radius:20px}
+        .direct-team-scroll::-webkit-scrollbar-track{background:#0B1426;border-radius:20px}
+        .direct-team-scroll::-webkit-scrollbar-thumb{background:#7898B8;border-radius:20px}
         .direct-team-row{transition:background .18s ease}
-        .direct-team-row:hover{background:#30251F}
-        .direct-team-input:focus{outline:none;border-color:#C2A98F;box-shadow:0 0 0 3px rgba(194,169,143,.12)}
+        .direct-team-row:hover{background:#142744}
+        .direct-team-input:focus{outline:none;border-color:#E0B84F;box-shadow:0 0 0 3px rgba(214,169,58,.16)}
       `}</style>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -790,42 +788,42 @@ const DirectTeamPage = () => {
         </div>
       </div>
 
-      <div className="mb-4 rounded-xl border border-[#49392E] bg-[#241E19] p-3 sm:p-4">
+      <div className="mb-4 rounded-xl border border-[#294568] bg-[#0B1426] p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C2A98F]" />
+            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E0B84F]" />
             <input type="text" placeholder="Search name, user ID, mobile or country..."
               value={search} onChange={e => setSearch(e.target.value)}
-              className="direct-team-input w-full rounded-lg border border-[#49392E] bg-[#191614] py-3 pl-10 pr-10 text-xs font-semibold text-[#F0E5DA] placeholder:text-[#806E5E] sm:text-sm" />
+              className="direct-team-input w-full rounded-lg border border-[#294568] bg-[#07101F] py-3 pl-10 pr-10 text-xs font-semibold text-[#F4F7FC] placeholder:text-[#91A6BF] sm:text-sm" />
             {search && <button type="button" onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A99582] hover:text-[#E8D8C8]"><X size={16} /></button>}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3C2D4] hover:text-[#F3F6FB]"><X size={16} /></button>}
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <div className="flex items-center gap-2">
-              <Filter size={15} className="text-[#C2A98F]" />
-              <label htmlFor="direct-team-entries" className="text-[10px] font-bold uppercase tracking-wider text-[#A99582]">Show</label>
+              <Filter size={15} className="text-[#E0B84F]" />
+              <label htmlFor="direct-team-entries" className="text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Show</label>
               <select id="direct-team-entries" value={entriesPerPage} onChange={handleEntriesChange}
-                className="rounded-lg border border-[#49392E] bg-[#191614] px-2.5 py-2 text-xs font-bold text-[#E8D8C8] outline-none">
+                className="rounded-lg border border-[#294568] bg-[#07101F] px-2.5 py-2 text-xs font-bold text-[#F3F6FB] outline-none">
                 <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
               </select>
             </div>
-            <span className="rounded-lg border border-[#554638] bg-[#30251F] px-3 py-2 text-[10px] font-extrabold text-[#C2A98F]">{filtered.length} Results</span>
+            <span className="rounded-lg border border-[#35577C] bg-[#142744] px-3 py-2 text-[10px] font-extrabold text-[#E0B84F]">{filtered.length} Results</span>
           </div>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#49392E] bg-[#241E19]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#49392E] px-4 py-3">
+      <div className="overflow-hidden rounded-xl border border-[#294568] bg-[#0B1426]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#294568] px-4 py-3">
           <div className="flex items-center gap-2">
-            <UsersRound size={17} className="text-[#C2A98F]" />
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#E8D8C8]">Direct Members</h3>
+            <UsersRound size={17} className="text-[#E0B84F]" />
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#F3F6FB]">Direct Members</h3>
           </div>
-          <span className="text-[10px] font-bold text-[#927E6C]">Network total: {totalTeamCount}</span>
+          <span className="text-[10px] font-bold text-[#A9B9CC]">Network total: {totalTeamCount}</span>
         </div>
         <div className="direct-team-scroll w-full overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#49392E] bg-[#30251F] text-[10px] uppercase tracking-wider text-[#C2A98F]">
+              <tr className="border-b border-[#294568] bg-[#142744] text-[10px] uppercase tracking-wider text-[#E0B84F]">
                 <th className="px-4 py-4 text-center font-black">Sr.</th>
                 <th className="px-4 py-4 font-black">Registration Date</th>
                 <th className="px-4 py-4 font-black">User ID</th>
@@ -836,29 +834,29 @@ const DirectTeamPage = () => {
                 <th className="px-4 py-4 font-black">Mobile</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3B3028]">
+            <tbody className="divide-y divide-[#203653]">
               {loading ? (
-                <tr><td colSpan="8" className="py-14 text-center"><RefreshCw size={25} className="mx-auto mb-3 animate-spin text-[#C2A98F]" /><p className="text-xs font-semibold text-[#A99582]">Loading team data...</p></td></tr>
+                <tr><td colSpan="8" className="py-14 text-center"><RefreshCw size={25} className="mx-auto mb-3 animate-spin text-[#E0B84F]" /><p className="text-xs font-semibold text-[#B3C2D4]">Loading team data...</p></td></tr>
               ) : currentItems.length === 0 ? (
-                <tr><td colSpan="8" className="py-14 text-center"><Users size={28} className="mx-auto mb-3 text-[#806E5E]" /><p className="text-sm font-bold text-[#E8D8C8]">No Direct Referrals Found</p><p className="mt-1 text-xs text-[#927E6C]">Try another search keyword</p></td></tr>
+                <tr><td colSpan="8" className="py-14 text-center"><Users size={28} className="mx-auto mb-3 text-[#91A6BF]" /><p className="text-sm font-bold text-[#F3F6FB]">No Direct Referrals Found</p><p className="mt-1 text-xs text-[#A9B9CC]">Try another search keyword</p></td></tr>
               ) : currentItems.map((member, index) => (
                 <tr key={member._id || index} className="direct-team-row">
-                  <td className="px-4 py-3.5 text-center font-bold text-[#806E5E]">{indexOfFirst + index + 1}</td>
-                  <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#B9A795]"><span className="inline-flex items-center gap-2"><CalendarDays size={13} className="text-[#C2A98F]" />{formatDate(member.createdAt)}</span></td>
-                  <td className="px-4 py-3.5 font-black text-[#E8D8C8]"><span className="inline-flex items-center gap-2"><Hash size={13} className="text-[#C2A98F]" />{member.userId || "-"}</span></td>
-                  <td className="max-w-[190px] truncate px-4 py-3.5 font-bold text-[#F0E5DA]" title={member.name || "-"}>{member.name || "-"}</td>
-                  <td className="px-4 py-3.5 text-center"><span className="inline-flex min-w-9 justify-center rounded-md border border-[#554638] bg-[#30251F] px-2.5 py-1.5 font-black text-[#C2A98F]">{getDirects(member)}</span></td>
-                  <td className="px-4 py-3.5 text-center"><span className="inline-flex min-w-9 justify-center rounded-md border border-[#705A47] bg-[#3A2D24] px-2.5 py-1.5 font-black text-[#E0C6A9]">{getTeamSize(member)}</span></td>
-                  <td className="px-4 py-3.5 text-center font-black text-[#C2A98F]">{Number(member.topUpAmount) > 0 ? `$${formatAmount(member.topUpAmount)}` : "$0"}</td>
-                  <td className="px-4 py-3.5"><div className="flex items-center gap-2"><span className="font-medium text-[#B9A795]">{member.mobile || "-"}</span>{member.mobile && <a href={`tel:+91${member.mobile}`} title="Call User" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#554638] bg-[#30251F] text-[#C2A98F] hover:bg-[#44352C]"><Phone size={13} /></a>}</div></td>
+                  <td className="px-4 py-3.5 text-center font-bold text-[#91A6BF]">{indexOfFirst + index + 1}</td>
+                  <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#C1CCDA]"><span className="inline-flex items-center gap-2"><CalendarDays size={13} className="text-[#E0B84F]" />{formatDate(member.createdAt)}</span></td>
+                  <td className="px-4 py-3.5 font-black text-[#F3F6FB]"><span className="inline-flex items-center gap-2"><Hash size={13} className="text-[#E0B84F]" />{member.userId || "-"}</span></td>
+                  <td className="max-w-[190px] truncate px-4 py-3.5 font-bold text-[#F4F7FC]" title={member.name || "-"}>{member.name || "-"}</td>
+                  <td className="px-4 py-3.5 text-center"><span className="inline-flex min-w-9 justify-center rounded-md border border-[#35577C] bg-[#142744] px-2.5 py-1.5 font-black text-[#E0B84F]">{getDirects(member)}</span></td>
+                  <td className="px-4 py-3.5 text-center"><span className="inline-flex min-w-9 justify-center rounded-md border border-[#7898B8] bg-[#1A3152] px-2.5 py-1.5 font-black text-[#F2CC61]">{getTeamSize(member)}</span></td>
+                  <td className="px-4 py-3.5 text-center font-black text-[#E0B84F]">{Number(member.topUpAmount) > 0 ? `$${formatAmount(member.topUpAmount)}` : "$0"}</td>
+                  <td className="px-4 py-3.5"><div className="flex items-center gap-2"><span className="font-medium text-[#C1CCDA]">{member.mobile || "-"}</span>{member.mobile && <a href={`tel:+91${member.mobile}`} title="Call User" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#35577C] bg-[#142744] text-[#E0B84F] hover:bg-[#44352C]"><Phone size={13} /></a>}</div></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-[#49392E] bg-[#201A16] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] font-bold text-[#A99582]">Showing <span className="text-[#E8D8C8]">{indexOfFirst + 1}</span> to <span className="text-[#E8D8C8]">{Math.min(indexOfLast, filtered.length)}</span> of <span className="text-[#E8D8C8]">{filtered.length}</span> members</p>
+          <div className="flex flex-col gap-3 border-t border-[#294568] bg-[#101D33] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-bold text-[#B3C2D4]">Showing <span className="text-[#F3F6FB]">{indexOfFirst + 1}</span> to <span className="text-[#F3F6FB]">{Math.min(indexOfLast, filtered.length)}</span> of <span className="text-[#F3F6FB]">{filtered.length}</span> members</p>
             <Pagination />
           </div>
         )}

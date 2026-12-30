@@ -738,7 +738,7 @@
 // export default DepositHistory;
 
 
- 
+  
 import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { format } from "date-fns";
@@ -938,37 +938,37 @@ const DepositHistory = () => {
   return (
     <div className="usdt-deposit-history w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 pb-8">
       <style>{`
-        .usdt-deposit-history{color:#eee3d7}
+        .usdt-deposit-history{color:#eaf2ff}
         .usdt-deposit-history *{box-sizing:border-box}
-        .dh-panel{overflow:hidden;border:1px solid #5c4939;border-radius:16px;background:linear-gradient(145deg,#30251f,#211b17)}
-        .dh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #49392d}
-        .dh-control{height:40px;border:1px solid #514235;border-radius:9px;background:#191614;color:#e8d9ca;font-size:11px;outline:none}
-        .dh-control:focus{border-color:#b69a7e;box-shadow:0 0 0 2px #b69a7e20}
+        .dh-panel{overflow:hidden;border:1px solid #d9ad3c88;border-radius:16px;background:linear-gradient(145deg,#103b70,#0a2d57)}
+        .dh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #ffffff17}
+        .dh-control{height:40px;border:1px solid #32608b;border-radius:9px;background:#061a39;color:#eaf2ff;font-size:11px;outline:none}
+        .dh-control:focus{border-color:#ffda75;box-shadow:0 0 0 2px #ffda7520}
         .dh-search{width:min(100%,440px);padding:0 12px 0 36px}
-        .dh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #191614}
+        .dh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#47729e #061a39}
         .dh-table-scroll::-webkit-scrollbar{height:7px}
-        .dh-table-scroll::-webkit-scrollbar-track{background:#191614}
-        .dh-table-scroll::-webkit-scrollbar-thumb{background:#806b56;border-radius:20px}
+        .dh-table-scroll::-webkit-scrollbar-track{background:#061a39}
+        .dh-table-scroll::-webkit-scrollbar-thumb{background:#47729e;border-radius:20px}
         .dh-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;text-align:left}
-        .dh-table thead th{padding:13px 13px;background:#191614;border-bottom:1px solid #6a5542;color:#c2a98f;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
-        .dh-table tbody td{padding:13px;border-bottom:1px solid #49392d;color:#d8c8b8;font-size:10px;vertical-align:middle}
+        .dh-table thead th{padding:13px 13px;background:#061a39;border-bottom:1px solid #d9ad3c66;color:#ffda75;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+        .dh-table tbody td{padding:13px;border-bottom:1px solid #ffffff17;color:#dce8f8;font-size:10px;vertical-align:middle}
         .dh-table tbody tr:last-child td{border-bottom:0}
         .dh-table tbody tr{background:rgba(25,22,20,.18);transition:background .15s}
         .dh-table tbody tr:hover{background:rgba(194,169,143,.07)}
-        .dh-date{color:#e6d7c8;font:800 10px ui-monospace,monospace;white-space:nowrap}
-        .dh-time{display:block;margin-top:4px;color:#968474;font:9px ui-monospace,monospace;white-space:nowrap}
-        .dh-type{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #6a5542;border-radius:6px;background:#30251f;color:#c2a98f;font-size:8px;font-weight:900;white-space:nowrap}
-        .dh-hash{display:inline-flex;align-items:center;gap:7px;max-width:230px;padding:7px 8px;border:1px solid #6a5542;border-radius:7px;background:#191614;color:#d5bea5;font:800 9px ui-monospace,monospace;text-decoration:none}
+        .dh-date{color:#eaf2ff;font:800 10px ui-monospace,monospace;white-space:nowrap}
+        .dh-time{display:block;margin-top:4px;color:#8fa8c6;font:9px ui-monospace,monospace;white-space:nowrap}
+        .dh-type{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #d9ad3c66;border-radius:6px;background:#103b70;color:#ffda75;font-size:8px;font-weight:900;white-space:nowrap}
+        .dh-hash{display:inline-flex;align-items:center;gap:7px;max-width:230px;padding:7px 8px;border:1px solid #d9ad3c66;border-radius:7px;background:#061a39;color:#dce8f8;font:800 9px ui-monospace,monospace;text-decoration:none}
         .dh-hash-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .dh-copy{width:29px;height:29px;display:grid;place-items:center;flex-shrink:0;border:1px solid #806b56;border-radius:7px;background:#30251f;color:#c2a98f}
-        .dh-amount{color:#c2a98f;font:950 12px ui-monospace,monospace;white-space:nowrap}
+        .dh-copy{width:29px;height:29px;display:grid;place-items:center;flex-shrink:0;border:1px solid #47729e;border-radius:7px;background:#103b70;color:#ffda75}
+        .dh-amount{color:#ffda75;font:950 12px ui-monospace,monospace;white-space:nowrap}
         .dh-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
-        .dh-stat{padding:13px 14px;border:1px solid #514235;border-radius:12px;background:linear-gradient(135deg,#30251f,#241e19)}
-        .dh-stat-label{color:#a99582;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
-        .dh-stat-value{margin-top:6px;color:#ead7c4;font:950 clamp(16px,2vw,22px) ui-monospace,monospace;overflow-wrap:anywhere}
-        .dh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #49392d;background:#211b17}
-        .dh-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px 15px;border:1px solid #806b56;border-radius:12px;background:linear-gradient(110deg,#30251f,#241e19)}
-        .dh-empty{padding:40px 15px!important;text-align:center;color:#a99582!important}
+        .dh-stat{padding:13px 14px;border:1px solid #32608b;border-radius:12px;background:linear-gradient(135deg,#103b70,#241e19)}
+        .dh-stat-label{color:#9eb4cf;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+        .dh-stat-value{margin-top:6px;color:#ffffff;font:950 clamp(16px,2vw,22px) ui-monospace,monospace;overflow-wrap:anywhere}
+        .dh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #ffffff17;background:#0a2d57}
+        .dh-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px 15px;border:1px solid #47729e;border-radius:12px;background:linear-gradient(110deg,#103b70,#241e19)}
+        .dh-empty{padding:40px 15px!important;text-align:center;color:#9eb4cf!important}
         @media(max-width:640px){
           .dh-summary{gap:6px}
           .dh-stat{padding:10px 8px;border-radius:9px}
@@ -1001,7 +1001,7 @@ const DepositHistory = () => {
       <section className="dh-panel">
         <div className="dh-toolbar">
           <div className="relative min-w-0 flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#a99582"}}/>
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#9eb4cf"}}/>
             <input
               type="text"
               placeholder="Search amount, date or transaction hash..."
@@ -1010,12 +1010,12 @@ const DepositHistory = () => {
               className="dh-control dh-search"
             />
             {search && (
-              <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#b69a7e"}} aria-label="Clear search">
+              <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#ffda75"}} aria-label="Clear search">
                 <X size={14}/>
               </button>
             )}
           </div>
-          <span className="text-[9px] font-bold whitespace-nowrap" style={{color:"#a99582"}}>{filteredDeposits.length} records found</span>
+          <span className="text-[9px] font-bold whitespace-nowrap" style={{color:"#9eb4cf"}}>{filteredDeposits.length} records found</span>
         </div>
 
         <div className="dh-table-scroll">
@@ -1031,9 +1031,9 @@ const DepositHistory = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="5" className="dh-empty"><RefreshCcw size={20} className="animate-spin mx-auto mb-2" style={{color:"#c2a98f"}}/>Loading deposit records...</td></tr>
+                <tr><td colSpan="5" className="dh-empty"><RefreshCcw size={20} className="animate-spin mx-auto mb-2" style={{color:"#ffda75"}}/>Loading deposit records...</td></tr>
               ) : filteredDeposits.length === 0 ? (
-                <tr><td colSpan="5" className="dh-empty"><Wallet size={21} className="mx-auto mb-2" style={{color:"#a99582"}}/>No deposit records found.</td></tr>
+                <tr><td colSpan="5" className="dh-empty"><Wallet size={21} className="mx-auto mb-2" style={{color:"#9eb4cf"}}/>No deposit records found.</td></tr>
               ) : filteredDeposits.map((record,index) => {
                 const recordDate = record.createdAt || record.date;
                 const finalAmount = getSafeAmount(record.amount || record.grossAmount);
@@ -1063,9 +1063,9 @@ const DepositHistory = () => {
                           </button>
                         )}
                       </div>
-                      {!realHash && <span className="block mt-1 text-[8px]" style={{color:"#968474"}}>Reference only · not a verified blockchain hash</span>}
+                      {!realHash && <span className="block mt-1 text-[8px]" style={{color:"#8fa8c6"}}>Reference only · not a verified blockchain hash</span>}
                     </td>
-                    <td className="text-right"><span className="dh-amount">+${finalAmount.toFixed(2)}</span><span className="block mt-1 text-[8px]" style={{color:"#968474"}}>USDT</span></td>
+                    <td className="text-right"><span className="dh-amount">+${finalAmount.toFixed(2)}</span><span className="block mt-1 text-[8px]" style={{color:"#8fa8c6"}}>USDT</span></td>
                   </tr>
                 );
               })}
@@ -1074,18 +1074,18 @@ const DepositHistory = () => {
         </div>
 
         <footer className="dh-pagination">
-          <span className="text-[9px] font-bold" style={{color:"#a99582"}}>Showing {filteredDeposits.length ? 1 : 0}–{filteredDeposits.length} of {filteredDeposits.length}</span>
-          <span className="text-[9px] font-bold" style={{color:"#c2a98f"}}>All deposit records</span>
+          <span className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>Showing {filteredDeposits.length ? 1 : 0}–{filteredDeposits.length} of {filteredDeposits.length}</span>
+          <span className="text-[9px] font-bold" style={{color:"#ffda75"}}>All deposit records</span>
         </footer>
       </section>
 
       {!loading && filteredDeposits.length > 0 && (
         <div className="dh-total">
           <div>
-            <div className="text-[9px] font-black uppercase tracking-wider" style={{color:"#c2a98f"}}>Filtered deposit total</div>
-            <div className="mt-1 text-[9px]" style={{color:"#a99582"}}>Based on current search results</div>
+            <div className="text-[9px] font-black uppercase tracking-wider" style={{color:"#ffda75"}}>Filtered deposit total</div>
+            <div className="mt-1 text-[9px]" style={{color:"#9eb4cf"}}>Based on current search results</div>
           </div>
-          <div className="text-right font-mono text-lg font-black" style={{color:"#ead7c4"}}>${totalAmount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} <span className="text-[9px]">USDT</span></div>
+          <div className="text-right font-mono text-lg font-black" style={{color:"#ffffff"}}>${totalAmount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} <span className="text-[9px]">USDT</span></div>
         </div>
       )}
     </div>

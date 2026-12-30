@@ -85,21 +85,22 @@ const Sidebar = ({ user, isOpen, setIsOpen }) => {
       ],
     },
     {
+      section: 'NETWORK',
+      items: [
+        { label: 'All Team', icon: Orbit, path: '/all-team', tag: '25 LVL' },
+        { label: 'Direct Team', icon: UsersRound, path: '/direct-team' },
+         { label: 'Level Income', icon: BadgeIndianRupee, path: '/level-income' },
+        { label: 'Direct Income', icon: ScrollText, path: '/direct-income' },
+      ],
+    },
+    {
       section: 'PACKAGE',
       items: [
         { label: 'Packages', icon: Layers3, path: '/topup-details', tag: 'PLAN' },
         { label: 'Activate a Member', icon: CirclePlus, path: '/topup-details', tag: '10%' },
       ],
     },
-    {
-      section: 'NETWORK',
-      items: [
-        { label: 'International Team', icon: Orbit, path: '/all-team', tag: '25 LVL' },
-        { label: 'Direct Team', icon: UsersRound, path: '/direct-team' },
-         { label: 'Team Leadership Bonus', icon: BadgeIndianRupee, path: '/level-income' },
-        { label: 'Reports', icon: ScrollText, path: '/direct-income' },
-      ],
-    },
+    
     {
       section: 'ACCOUNT',
       items: [
@@ -110,11 +111,7 @@ const Sidebar = ({ user, isOpen, setIsOpen }) => {
     {
       section: 'MORE',
       items: [
-        { label: 'Top-up History', icon: CirclePlus, path: '/topup-details' },
-        { label: 'Deposit History', icon: ArrowDownCircle, path: '/deposit-history' },
-        { label: 'Direct Income', icon: BadgeIndianRupee, path: '/direct-income' },
-        { label: 'Level Income', icon: Layers3, path: '/level-income' },
-        { label: 'Withdrawal History', icon: ScrollText, path: '/all-withdrawals' },
+           // { label: 'Withdrawal History', icon: ScrollText, path: '/all-withdrawals' },
         { label: 'Wallet Controls', icon: SlidersHorizontal, path: '/credit-to-wallet' },
         // { label: 'Support Desk', icon: CircleHelp, path: '/support' },
       ],
@@ -256,9 +253,7 @@ const Sidebar = ({ user, isOpen, setIsOpen }) => {
             <span className="portal-network-tag">Mainnet</span>
           </div>
 
-          <Link to="/deposit-history" onClick={closeOnMobile} className="portal-deposit-cta">
-            <ArrowDownCircle size={15}/> Deposit Funds
-          </Link>
+        
 
           <div className="portal-member-card mt-3 p-2.5">
             <div className="relative z-[1] flex items-center gap-2.5">

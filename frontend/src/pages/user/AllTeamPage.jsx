@@ -723,7 +723,6 @@
 
 // export default AllTeamPage;
 
-
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import useAuth from "../../hooks/useAuth";
@@ -854,16 +853,16 @@ const AllTeamPage = () => {
     <div className="flex items-center justify-center gap-2">
       <button type="button" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
         disabled={safePage <= 1}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#554333] bg-[#30251F] text-[#C2A98F] transition hover:bg-[#44352C] disabled:cursor-not-allowed disabled:opacity-30"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#35577C] bg-[#142744] text-[#E0B84F] transition hover:bg-[#1A3152] disabled:cursor-not-allowed disabled:opacity-30"
         aria-label="Previous page">
         <ChevronLeft size={17} />
       </button>
-      <span className="min-w-[82px] rounded-xl border border-[#66513D] bg-[#30251F] px-3 py-2 text-center text-xs font-black text-[#E5D4C2]">
+      <span className="min-w-[82px] rounded-xl border border-[#45688D] bg-[#142744] px-3 py-2 text-center text-xs font-black text-[#EAF0F8]">
         {safePage} / {totalPages}
       </span>
       <button type="button" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
         disabled={safePage >= totalPages}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#554333] bg-[#30251F] text-[#C2A98F] transition hover:bg-[#44352C] disabled:cursor-not-allowed disabled:opacity-30"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#35577C] bg-[#142744] text-[#E0B84F] transition hover:bg-[#1A3152] disabled:cursor-not-allowed disabled:opacity-30"
         aria-label="Next page">
         <ChevronRight size={17} />
       </button>
@@ -872,128 +871,128 @@ const AllTeamPage = () => {
 
   const renderRows = () => {
     if (isLoading) return <tr><td colSpan={6} className="py-16 text-center">
-      <RefreshCw size={25} className="mx-auto mb-3 animate-spin text-[#C2A98F]" />
-      <p className="text-xs font-semibold text-[#B9A895]">Loading network data...</p>
+      <RefreshCw size={25} className="mx-auto mb-3 animate-spin text-[#E0B84F]" />
+      <p className="text-xs font-semibold text-[#C1CCDA]">Loading network data...</p>
     </td></tr>;
     if (loadError) return <tr><td colSpan={6} className="py-14 text-center text-sm font-semibold text-rose-300">{loadError}</td></tr>;
     if (!currentItems.length) return <tr><td colSpan={6} className="py-16 text-center">
-      <Users size={28} className="mx-auto mb-3 text-[#8F765F]" />
-      <p className="text-sm font-black text-[#E8D8C7]">No Team Members Found</p>
-      <p className="mt-1 text-xs text-[#9E8C7A]">Try another name, ID or country.</p>
+      <Users size={28} className="mx-auto mb-3 text-[#91A6BF]" />
+      <p className="text-sm font-black text-[#F3F6FB]">No Team Members Found</p>
+      <p className="mt-1 text-xs text-[#A9B9CC]">Try another name, ID or country.</p>
     </td></tr>;
     return currentItems.map((member, index) => (
-      <tr key={member._id || `${member.userId}-${index}`} className="border-b border-[#3A2E25] transition-colors hover:bg-[#30251F]">
-        <td className="whitespace-nowrap px-4 py-4 text-center text-xs font-bold text-[#8F7D6B]">{indexOfFirst + index + 1}</td>
+      <tr key={member._id || `${member.userId}-${index}`} className="border-b border-[#203653] transition-colors hover:bg-[#142744]">
+        <td className="whitespace-nowrap px-4 py-4 text-center text-xs font-bold text-[#9AAFC8]">{indexOfFirst + index + 1}</td>
         <td className="whitespace-nowrap px-4 py-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#D6C5B3]">
-            <CalendarDays size={14} className="text-[#B69A7E]" />{formatDate(member.createdAt)}
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#D7E0EC]">
+            <CalendarDays size={14} className="text-[#D6A93A]" />{formatDate(member.createdAt)}
           </div>
         </td>
         <td className="whitespace-nowrap px-4 py-4 text-center">
-          <span className="inline-flex rounded-lg border border-[#806344]/60 bg-[#44352C] px-2.5 py-1.5 text-[10px] font-black tracking-wide text-[#E4C8A9]">L-{member.level ?? "-"}</span>
+          <span className="inline-flex rounded-lg border border-[#7898B8]/60 bg-[#1A3152] px-2.5 py-1.5 text-[10px] font-black tracking-wide text-[#F4D477]">L-{member.level ?? "-"}</span>
         </td>
         <td className="whitespace-nowrap px-4 py-4">
-          <span className="inline-flex items-center gap-2 text-xs font-black text-[#E7D6C4]"><Hash size={13} className="text-[#B69A7E]" />{member.userId || "-"}</span>
+          <span className="inline-flex items-center gap-2 text-xs font-black text-[#EAF0F8]"><Hash size={13} className="text-[#D6A93A]" />{member.userId || "-"}</span>
         </td>
-        <td className="max-w-[220px] truncate px-4 py-4 text-xs font-bold text-[#D8C8B7]" title={member.name || "-"}>{member.name || "-"}</td>
+        <td className="max-w-[220px] truncate px-4 py-4 text-xs font-bold text-[#D7E0EC]" title={member.name || "-"}>{member.name || "-"}</td>
         <td className="whitespace-nowrap px-4 py-4">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#BFAE9C]"><Globe2 size={14} className="text-[#B69A7E]" />{member.country || "-"}</span>
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#C1CCDA]"><Globe2 size={14} className="text-[#D6A93A]" />{member.country || "-"}</span>
         </td>
       </tr>
     ));
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl pb-8 text-[#E8DCCF]">
+    <div className="mx-auto w-full max-w-7xl pb-8 text-[#F4F7FC]">
       <style>{`
-        .usdt-team-scroll { scrollbar-width: thin; scrollbar-color: #806344 #241E19; }
+        .usdt-team-scroll { scrollbar-width: thin; scrollbar-color: #7898B8 #0B1426; }
         .usdt-team-scroll::-webkit-scrollbar { height: 7px; }
-        .usdt-team-scroll::-webkit-scrollbar-track { background: #241E19; border-radius: 20px; }
-        .usdt-team-scroll::-webkit-scrollbar-thumb { background: #806344; border-radius: 20px; }
-        .usdt-team-input:focus { outline: none; border-color: #C2A98F; box-shadow: 0 0 0 3px rgba(194,169,143,.12); }
+        .usdt-team-scroll::-webkit-scrollbar-track { background: #0B1426; border-radius: 20px; }
+        .usdt-team-scroll::-webkit-scrollbar-thumb { background: #7898B8; border-radius: 20px; }
+        .usdt-team-input:focus { outline: none; border-color: #E0B84F; box-shadow: 0 0 0 3px rgba(214,169,58,.16); }
       `}</style>
 
       <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="relative overflow-hidden rounded-2xl border border-[#4B3A2D] bg-[#241E19] p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#44352C] text-[#C2A98F]"><Users size={19} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#A89582]">Total Team</p>
-          <p className="mt-1 text-2xl font-black text-[#E8D8C7]">{formatNumber(stats.totalTeam)}</p>
-          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#C2A98F] to-[#806344]" />
+        <div className="relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A3152] text-[#E0B84F]"><Users size={19} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Total Team</p>
+          <p className="mt-1 text-2xl font-black text-[#F3F6FB]">{formatNumber(stats.totalTeam)}</p>
+          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#E0B84F] to-[#7898B8]" />
         </div>
-        <div className="relative overflow-hidden rounded-2xl border border-[#4B3A2D] bg-[#241E19] p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#44352C] text-[#D5B27D]"><Activity size={19} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#A89582]">Active Team</p>
-          <p className="mt-1 text-2xl font-black text-[#E8D8C7]">{formatNumber(stats.activeTeam)}</p>
-          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#D5B27D] to-[#806344]" />
+        <div className="relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A3152] text-[#E8C15A]"><Activity size={19} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Active Team</p>
+          <p className="mt-1 text-2xl font-black text-[#F3F6FB]">{formatNumber(stats.activeTeam)}</p>
+          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#E8C15A] to-[#7898B8]" />
         </div>
-        <div className="col-span-2 relative overflow-hidden rounded-2xl border border-[#4B3A2D] bg-[#241E19] p-4 sm:col-span-1">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#44352C] text-[#B69A7E]"><TrendingUp size={19} /></div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#A89582]">Inactive Team</p>
-          <p className="mt-1 text-2xl font-black text-[#E8D8C7]">{formatNumber(stats.totalTeam - stats.activeTeam)}</p>
-          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#B69A7E] to-[#66513D]" />
+        <div className="col-span-2 relative overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] p-4 sm:col-span-1">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A3152] text-[#D6A93A]"><TrendingUp size={19} /></div>
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">Inactive Team</p>
+          <p className="mt-1 text-2xl font-black text-[#F3F6FB]">{formatNumber(stats.totalTeam - stats.activeTeam)}</p>
+          <div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#D6A93A] to-[#45688D]" />
         </div>
       </section>
 
-      <section className="mb-4 rounded-2xl border border-[#4B3A2D] bg-[#241E19] p-3 sm:p-4">
+      <section className="mb-4 rounded-2xl border border-[#294568] bg-[#0B1426] p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B69A7E]" />
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D6A93A]" />
             <input type="text" placeholder="Search by name, ID or country..." value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-              className="usdt-team-input w-full rounded-xl border border-[#514031] bg-[#191614] py-3 pl-10 pr-10 text-xs font-semibold text-[#E8DCCF] placeholder:text-[#897766] sm:text-sm" />
+              className="usdt-team-input w-full rounded-xl border border-[#315174] bg-[#07101F] py-3 pl-10 pr-10 text-xs font-semibold text-[#F4F7FC] placeholder:text-[#A9B9CC] sm:text-sm" />
             {search && <button type="button" onClick={() => { setSearch(""); setCurrentPage(1); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A89582] hover:text-[#E8D8C7]" aria-label="Clear search"><X size={16} /></button>}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3C2D4] hover:text-[#F3F6FB]" aria-label="Clear search"><X size={16} /></button>}
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#A89582]">
+            <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#B3C2D4]">
               Show
               <select value={entriesPerPage} onChange={(e) => { setEntriesPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className="rounded-lg border border-[#514031] bg-[#191614] px-2.5 py-2 text-xs font-bold text-[#E4D2C0] outline-none focus:border-[#C2A98F]">
+                className="rounded-lg border border-[#315174] bg-[#07101F] px-2.5 py-2 text-xs font-bold text-[#F3F6FB] outline-none focus:border-[#E0B84F]">
                 <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
               </select>
             </label>
-            <span className="rounded-lg border border-[#66513D] bg-[#30251F] px-3 py-2 text-[10px] font-extrabold text-[#D8BFA4]">{sortedAndFilteredTeam.length} Results</span>
+            <span className="rounded-lg border border-[#45688D] bg-[#142744] px-3 py-2 text-[10px] font-extrabold text-[#F0CC65]">{sortedAndFilteredTeam.length} Results</span>
           </div>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[#4B3A2D] bg-[#241E19] shadow-lg shadow-black/10">
-        <div className="flex items-center justify-between gap-3 border-b border-[#3A2E25] px-4 py-3">
-          <div className="flex items-center gap-2"><Layers3 size={17} className="text-[#C2A98F]" /><h2 className="text-xs font-black uppercase tracking-wider text-[#E2D1BF]">Global Team Members</h2></div>
-          <span className="text-[10px] font-semibold text-[#9E8C7A]">Sort using column headings</span>
+      <section className="overflow-hidden rounded-2xl border border-[#294568] bg-[#0B1426] shadow-lg shadow-black/10">
+        <div className="flex items-center justify-between gap-3 border-b border-[#203653] px-4 py-3">
+          <div className="flex items-center gap-2"><Layers3 size={17} className="text-[#E0B84F]" /><h2 className="text-xs font-black uppercase tracking-wider text-[#EAF0F8]">Global Team Members</h2></div>
+          <span className="text-[10px] font-semibold text-[#A9B9CC]">Sort using column headings</span>
         </div>
         <div className="usdt-team-scroll w-full overflow-x-auto">
           <table className="w-full min-w-[800px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#514031] bg-[#30251F] text-[10px] uppercase tracking-wider text-[#BCA58D]">
+              <tr className="border-b border-[#315174] bg-[#142744] text-[10px] uppercase tracking-wider text-[#D7C08A]">
                 {columns.map((column) => (
                   <th key={column.label} onClick={() => handleSort(column.key)}
-                    className={`whitespace-nowrap px-4 py-4 font-black ${column.key ? "cursor-pointer select-none hover:text-[#E8D8C7]" : ""} ${column.center ? "text-center" : ""}`}>
+                    className={`whitespace-nowrap px-4 py-4 font-black ${column.key ? "cursor-pointer select-none hover:text-[#F3F6FB]" : ""} ${column.center ? "text-center" : ""}`}>
                     <span className={`inline-flex items-center gap-1.5 ${column.center ? "justify-center" : ""}`}>
                       {column.label}
-                      {column.key && <ArrowUpDown size={12} className={sortConfig.key === column.key ? "text-[#E0C39F]" : "text-[#76624F]"} />}
-                      {sortConfig.key === column.key && <span className="text-[9px] text-[#E0C39F]">{sortConfig.direction === "asc" ? "▲" : "▼"}</span>}
+                      {column.key && <ArrowUpDown size={12} className={sortConfig.key === column.key ? "text-[#F2CC61]" : "text-[#76624F]"} />}
+                      {sortConfig.key === column.key && <span className="text-[9px] text-[#F2CC61]">{sortConfig.direction === "asc" ? "▲" : "▼"}</span>}
                     </span>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3A2E25]">{renderRows()}</tbody>
+            <tbody className="divide-y divide-[#203653]">{renderRows()}</tbody>
           </table>
         </div>
         {!isLoading && !loadError && (
-          <div className="flex flex-col gap-3 border-t border-[#3A2E25] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] font-semibold text-[#A89582]">
-              Showing <span className="font-black text-[#E4D2C0]">{sortedAndFilteredTeam.length ? indexOfFirst + 1 : 0}</span>
-              {" "}to <span className="font-black text-[#E4D2C0]">{Math.min(indexOfLast, sortedAndFilteredTeam.length)}</span>
-              {" "}of <span className="font-black text-[#E4D2C0]">{sortedAndFilteredTeam.length}</span> members
+          <div className="flex flex-col gap-3 border-t border-[#203653] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-semibold text-[#B3C2D4]">
+              Showing <span className="font-black text-[#F3F6FB]">{sortedAndFilteredTeam.length ? indexOfFirst + 1 : 0}</span>
+              {" "}to <span className="font-black text-[#F3F6FB]">{Math.min(indexOfLast, sortedAndFilteredTeam.length)}</span>
+              {" "}of <span className="font-black text-[#F3F6FB]">{sortedAndFilteredTeam.length}</span> members
             </p>
             <Pagination />
           </div>
         )}
       </section>
-      <div className="mt-3 flex items-center gap-2 px-1 text-[10px] text-[#897766]">
-        <UserRound size={13} className="text-[#B69A7E]" />
+      <div className="mt-3 flex items-center gap-2 px-1 text-[10px] text-[#A9B9CC]">
+        <UserRound size={13} className="text-[#D6A93A]" />
         <span>Team data for user #{user?.userId || "-"}</span>
       </div>
     </div>

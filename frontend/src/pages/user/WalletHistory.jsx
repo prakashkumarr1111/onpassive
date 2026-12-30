@@ -1110,7 +1110,7 @@ const WalletHistory = () => {
 
     return transactions.map((txn) => {
       let mathImpact = 0;
-      let colorStyle = "text-slate-800";
+      let colorStyle = "text-blue-100";
       let operator = "";
       let finalDescription = txn.description || "";
       let displayTypeUI = "UNKNOWN";
@@ -1128,34 +1128,34 @@ const WalletHistory = () => {
         case "credit_to_wallet":
         case "credit":
           mathImpact = amt;
-          colorStyle = "text-green-600";
+          colorStyle = "text-emerald-300";
           operator = "+";
           displayTypeUI = "CREDIT";
-          icon = <ArrowDownLeft size={14} className="text-green-600" />;
+          icon = <ArrowDownLeft size={14} className="text-emerald-300" />;
           break;
 
         case "fast_track":
           mathImpact = amt;
-          colorStyle = "text-blue-600";
+          colorStyle = "text-sky-300";
           operator = "+";
           displayTypeUI = "FAST TRACK";
-          icon = <Zap size={14} className="text-blue-600" />;
+          icon = <Zap size={14} className="text-sky-300" />;
           break;
 
         case "convert_to_cct":
           mathImpact = -amt;
-          colorStyle = "text-purple-600";
+          colorStyle = "text-violet-300";
           operator = "-";
           displayTypeUI = "CONVERTED";
-          icon = <ArrowRightLeft size={14} className="text-purple-600" />;
+          icon = <ArrowRightLeft size={14} className="text-violet-300" />;
           break;
 
         case "manual_debit":
           mathImpact = -amt;
-          colorStyle = "text-red-600";
+          colorStyle = "text-rose-300";
           operator = "-";
           displayTypeUI = "DEBIT";
-          icon = <ArrowUpRight size={14} className="text-red-600" />;
+          icon = <ArrowUpRight size={14} className="text-rose-300" />;
           break;
 
         case "withdrawal":
@@ -1164,36 +1164,36 @@ const WalletHistory = () => {
               ? -amt
               : 0;
 
-          colorStyle = "text-slate-500";
+          colorStyle = "text-blue-200";
           operator = mathImpact < 0 ? "-" : "";
           displayTypeUI = "WITHDRAWAL";
-          icon = <Landmark size={14} className="text-slate-500" />;
+          icon = <Landmark size={14} className="text-blue-200" />;
           break;
 
         case "transfer":
           if (toId === myId) {
             mathImpact = amt;
-            colorStyle = "text-green-600";
+            colorStyle = "text-emerald-300";
             operator = "+";
             displayTypeUI = "RECEIVED";
-            icon = <ArrowDownLeft size={14} className="text-green-600" />;
+            icon = <ArrowDownLeft size={14} className="text-emerald-300" />;
             finalDescription = `Received $${amt} from ID #${fromId || txnOwnerId}`;
           } else if (
             fromId === myId ||
             (!fromId && txnOwnerId === myId)
           ) {
             mathImpact = -amt;
-            colorStyle = "text-red-600";
+            colorStyle = "text-rose-300";
             operator = "-";
             displayTypeUI = "SENT P2P";
-            icon = <ArrowRightLeft size={14} className="text-red-600" />;
+            icon = <ArrowRightLeft size={14} className="text-rose-300" />;
           }
           break;
 
         case "topup":
         case "debit_topup": {
           displayTypeUI = "TOPUP";
-          icon = <Zap size={14} className="text-yellow-600" />;
+          icon = <Zap size={14} className="text-amber-300" />;
 
           const isMyMoneySpent =
             fromId === myId || (!fromId && txnOwnerId === myId);
@@ -1201,23 +1201,23 @@ const WalletHistory = () => {
           if (isMyMoneySpent) {
             if (amt === 10 && finalDescription.includes("Pre-launch")) {
               mathImpact = 0;
-              colorStyle = "text-yellow-600";
+              colorStyle = "text-amber-300";
               operator = "";
             } else if (
               userRole === "leader" ||
               finalDescription.toLowerCase().includes("leader")
             ) {
               mathImpact = 0;
-              colorStyle = "text-slate-500";
+              colorStyle = "text-blue-200";
               operator = "";
             } else {
               mathImpact = -amt;
-              colorStyle = "text-red-600";
+              colorStyle = "text-rose-300";
               operator = "-";
             }
           } else {
             mathImpact = 0;
-            colorStyle = "text-slate-500";
+            colorStyle = "text-blue-200";
             operator = "";
           }
           break;
@@ -1373,35 +1373,35 @@ const WalletHistory = () => {
   return (
     <div className="usdt-wallet-history w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 pb-8">
       <style>{`
-        .usdt-wallet-history{color:#eee3d7}
+        .usdt-wallet-history{color:#eaf2ff}
         .usdt-wallet-history *{box-sizing:border-box}
-        .wh-panel{overflow:hidden;border:1px solid #5c4939;border-radius:16px;background:linear-gradient(145deg,#30251f,#211b17)}
-        .wh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #49392d}
-        .wh-control{height:39px;border:1px solid #514235;border-radius:9px;background:#191614;color:#e8d9ca;font-size:11px;outline:none}
-        .wh-control:focus{border-color:#b69a7e;box-shadow:0 0 0 2px #b69a7e20}
+        .wh-panel{overflow:hidden;border:1px solid #d9ad3c88;border-radius:16px;background:linear-gradient(145deg,#103b70,#0a2d57)}
+        .wh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #ffffff17}
+        .wh-control{height:39px;border:1px solid #32608b;border-radius:9px;background:#061a39;color:#eaf2ff;font-size:11px;outline:none}
+        .wh-control:focus{border-color:#ffda75;box-shadow:0 0 0 2px #ffda7520}
         .wh-search{width:min(100%,410px);padding:0 12px 0 36px}
         .wh-select{min-width:130px;padding:0 10px}
-        .wh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #191614}
+        .wh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #061a39}
         .wh-table-scroll::-webkit-scrollbar{height:7px}
-        .wh-table-scroll::-webkit-scrollbar-track{background:#191614}
+        .wh-table-scroll::-webkit-scrollbar-track{background:#061a39}
         .wh-table-scroll::-webkit-scrollbar-thumb{background:#806b56;border-radius:20px}
         .wh-table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0;text-align:left}
-        .wh-table thead th{padding:13px 12px;background:#191614;border-bottom:1px solid #6a5542;color:#c2a98f;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
-        .wh-table tbody td{padding:13px 12px;border-bottom:1px solid #49392d;color:#d8c8b8;font-size:10px;vertical-align:middle}
+        .wh-table thead th{padding:13px 12px;background:#061a39;border-bottom:1px solid #d9ad3c66;color:#ffda75;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+        .wh-table tbody td{padding:13px 12px;border-bottom:1px solid #ffffff17;color:#dce8f8;font-size:10px;vertical-align:middle}
         .wh-table tbody tr:last-child td{border-bottom:0}
         .wh-table tbody tr{background:rgba(25,22,20,.18);transition:background .15s}
         .wh-table tbody tr:hover{background:rgba(194,169,143,.07)}
         .wh-date{color:#e6d7c8;font:800 10px ui-monospace,monospace;white-space:nowrap}
-        .wh-time{display:block;margin-top:4px;color:#968474;font:9px ui-monospace,monospace;white-space:nowrap}
-        .wh-type{display:inline-flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid #6a5542;border-radius:6px;background:#30251f;color:#c2a98f;font-size:8px;font-weight:900;white-space:nowrap}
+        .wh-time{display:block;margin-top:4px;color:#8fa8c6;font:9px ui-monospace,monospace;white-space:nowrap}
+        .wh-type{display:inline-flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid #d9ad3c66;border-radius:6px;background:#103b70;color:#ffda75;font-size:8px;font-weight:900;white-space:nowrap}
         .wh-amount{font:900 11px ui-monospace,monospace;white-space:nowrap}
-        .wh-balance{color:#ead7c4;font:850 10px ui-monospace,monospace;white-space:nowrap}
+        .wh-balance{color:#ffffff;font:850 10px ui-monospace,monospace;white-space:nowrap}
         .wh-party{color:#c7b5a4;font-size:9px;white-space:nowrap}
-        .wh-details{min-width:210px;max-width:360px;color:#cdbdab;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
-        .wh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #49392d;background:#211b17}
-        .wh-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #514235;border-radius:8px;background:#30251f;color:#d8c8b8}
+        .wh-details{min-width:210px;max-width:360px;color:#c8d9ee;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+        .wh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #ffffff17;background:#0a2d57}
+        .wh-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #32608b;border-radius:8px;background:#103b70;color:#dce8f8}
         .wh-page-btn:disabled{opacity:.35;cursor:not-allowed}
-        .wh-empty{padding:42px 15px!important;text-align:center;color:#a99582!important}
+        .wh-empty{padding:42px 15px!important;text-align:center;color:#9eb4cf!important}
         @media(max-width:640px){
           .wh-toolbar{align-items:stretch;flex-direction:column;padding:10px;gap:8px}
           .wh-search{width:100%}
@@ -1415,7 +1415,7 @@ const WalletHistory = () => {
       `}</style>
 
       {error && (
-        <div className="mb-3 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs" style={{borderColor:"#765046",background:"#30211d",color:"#d58c78"}}>
+        <div className="mb-3 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs" style={{borderColor:"#8c5360",background:"#16385f",color:"#ffd0a8"}}>
           <AlertCircle size={15}/><span>{error}</span>
           <button type="button" onClick={() => userId && fetchWalletHistory(userId)} className="ml-auto font-extrabold underline">Retry</button>
         </div>
@@ -1424,7 +1424,7 @@ const WalletHistory = () => {
       <section className="wh-panel">
         <div className="wh-toolbar">
           <div className="relative min-w-0 flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#a99582"}}/>
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#9eb4cf"}}/>
             <input
               type="text"
               placeholder="Search ID, transaction type or details..."
@@ -1433,13 +1433,13 @@ const WalletHistory = () => {
               className="wh-control wh-search"
             />
             {searchTerm && (
-              <button type="button" onClick={() => setSearchTerm("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#b69a7e"}} aria-label="Clear search">
+              <button type="button" onClick={() => setSearchTerm("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#ffda75"}} aria-label="Clear search">
                 <X size={14}/>
               </button>
             )}
           </div>
           <div className="wh-filter-row flex items-center gap-2 shrink-0">
-            <span className="wh-count text-[9px] font-bold whitespace-nowrap" style={{color:"#a99582"}}>{filtered.length} records</span>
+            <span className="wh-count text-[9px] font-bold whitespace-nowrap" style={{color:"#9eb4cf"}}>{filtered.length} records</span>
             <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="wh-control wh-select">
               {dropdownTypes.map((type) => (
                 <option key={type} value={type}>{type === "all" ? "All Types" : type.replace(/_/g, " ")}</option>
@@ -1448,9 +1448,9 @@ const WalletHistory = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{borderBottom:"1px solid #49392d"}}>
-          <span className="text-[9px] font-bold" style={{color:"#a99582"}}>Main wallet ledger · Balance calculated from transaction records</span>
-          <span className="text-[10px] font-extrabold whitespace-nowrap" style={{color:"#c2a98f"}}>Balance: ${currentWalletBalance}</span>
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{borderBottom:"1px solid #ffffff17"}}>
+          <span className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>Main wallet ledger · Balance calculated from transaction records</span>
+          <span className="text-[10px] font-extrabold whitespace-nowrap" style={{color:"#ffda75"}}>Balance: ${currentWalletBalance}</span>
         </div>
 
         <div className="wh-table-scroll">
@@ -1468,11 +1468,11 @@ const WalletHistory = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="7" className="wh-empty"><RefreshCw size={19} className="animate-spin mx-auto mb-2" style={{color:"#c2a98f"}}/>Loading wallet history...</td></tr>
+                <tr><td colSpan="7" className="wh-empty"><RefreshCw size={19} className="animate-spin mx-auto mb-2" style={{color:"#ffda75"}}/>Loading wallet history...</td></tr>
               ) : error ? (
                 <tr><td colSpan="7" className="wh-empty">Unable to load wallet records.</td></tr>
               ) : currentItems.length === 0 ? (
-                <tr><td colSpan="7" className="wh-empty"><Wallet size={20} className="mx-auto mb-2" style={{color:"#a99582"}}/>No transactions found.</td></tr>
+                <tr><td colSpan="7" className="wh-empty"><Wallet size={20} className="mx-auto mb-2" style={{color:"#9eb4cf"}}/>No transactions found.</td></tr>
               ) : currentItems.map((txn, idx) => {
                 const serialNumber = indexOfFirstItem + idx + 1;
                 const partyInfo = getPartyInfo(txn);
@@ -1496,8 +1496,8 @@ const WalletHistory = () => {
 
         {!loading && !error && filtered.length > 0 && (
           <footer className="wh-pagination">
-            <div className="text-[9px] font-bold" style={{color:"#a99582"}}>
-              Showing <span style={{color:"#ead7c4"}}>{indexOfFirstItem + 1}–{Math.min(indexOfLastItem, filtered.length)}</span> of {filtered.length}
+            <div className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>
+              Showing <span style={{color:"#ffffff"}}>{indexOfFirstItem + 1}–{Math.min(indexOfLastItem, filtered.length)}</span> of {filtered.length}
             </div>
             <div className="flex items-center gap-2">
               <select value={itemsPerPage} onChange={(e) => {setItemsPerPage(Number(e.target.value));setCurrentPage(1);}} className="wh-control px-2" aria-label="Rows per page">
@@ -1507,7 +1507,7 @@ const WalletHistory = () => {
                 <option value={100}>100 rows</option>
               </select>
               <button type="button" onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="wh-page-btn" aria-label="Previous page"><ChevronLeft size={17}/></button>
-              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#c2a98f"}}>{currentPage} / {totalPages}</span>
+              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#ffda75"}}>{currentPage} / {totalPages}</span>
               <button type="button" onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="wh-page-btn" aria-label="Next page"><ChevronRight size={17}/></button>
             </div>
           </footer>

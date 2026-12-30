@@ -869,7 +869,6 @@
  
 
 
-
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import {
@@ -1145,7 +1144,7 @@ function UserWithdrawalHistory() {
       return {
         label: group.status,
         icon: ShieldCheck,
-        className: "bg-green-50 text-green-700 border-green-200",
+        className: "bg-emerald-900/40 text-emerald-200 border-green-200",
       };
     }
 
@@ -1153,7 +1152,7 @@ function UserWithdrawalHistory() {
       return {
         label: group.status,
         icon: Clock3,
-        className: "bg-amber-50 text-amber-700 border-amber-200",
+        className: "bg-amber-900/40 text-amber-200 border-amber-200",
       };
     }
 
@@ -1161,14 +1160,14 @@ function UserWithdrawalHistory() {
       return {
         label: group.status,
         icon: XCircle,
-        className: "bg-red-50 text-red-700 border-red-200",
+        className: "bg-rose-900/40 text-rose-200 border-rose-700",
       };
     }
 
     return {
       label: group.status || "UNKNOWN",
       icon: FileText,
-      className: "bg-slate-50 text-slate-600 border-slate-200",
+      className: "bg-blue-900/40 text-blue-200 border-blue-700",
     };
   };
 
@@ -1205,7 +1204,7 @@ function UserWithdrawalHistory() {
 
   const WalletAddress = ({ address }) => {
     if (!address) {
-      return <span className="text-[10px]" style={{color:"#968474"}}>N/A</span>;
+      return <span className="text-[10px]" style={{color:"#8fa8c6"}}>N/A</span>;
     }
 
     const isCopied = copiedAddress === address;
@@ -1222,9 +1221,9 @@ function UserWithdrawalHistory() {
         </span>
 
         {isCopied ? (
-          <Check size={13} style={{color:"#c2a98f"}} className="shrink-0" />
+          <Check size={13} style={{color:"#ffda75"}} className="shrink-0" />
         ) : (
-          <Copy size={13} style={{color:"#a99582"}} className="shrink-0" />
+          <Copy size={13} style={{color:"#9eb4cf"}} className="shrink-0" />
         )}
       </button>
     );
@@ -1239,25 +1238,25 @@ function UserWithdrawalHistory() {
   }) => {
     const themes = {
       green: {
-        icon: "bg-green-50 text-green-700",
-        value: "text-[#17613b]",
+        icon: "bg-emerald-900/40 text-emerald-200",
+        value: "text-[#a7f3d0]",
       },
       gold: {
-        icon: "bg-amber-50 text-amber-700",
+        icon: "bg-amber-900/40 text-amber-200",
         value: "text-amber-800",
       },
       blue: {
-        icon: "bg-blue-50 text-blue-700",
-        value: "text-slate-800",
+        icon: "bg-blue-900/50 text-sky-200",
+        value: "text-blue-50",
       },
     };
 
     const theme = themes[accent];
 
     return (
-      <div className="rounded-xl border border-[#e0ebe3] bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#d9ad3c66] bg-[#103b70] p-4 shadow-sm">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-200">
             {title}
           </p>
 
@@ -1274,7 +1273,7 @@ function UserWithdrawalHistory() {
           {value}
         </p>
 
-        <p className="text-[10px] text-slate-400 mt-1">{subtitle}</p>
+        <p className="text-[10px] text-blue-300 mt-1">{subtitle}</p>
       </div>
     );
   };
@@ -1282,40 +1281,40 @@ function UserWithdrawalHistory() {
   return (
     <div className="usdt-withdrawal-history w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 pb-8">
       <style>{`
-        .usdt-withdrawal-history{color:#eee3d7}
+        .usdt-withdrawal-history{color:#eaf2ff}
         .usdt-withdrawal-history *{box-sizing:border-box}
-        .wh-panel{overflow:hidden;border:1px solid #5c4939;border-radius:16px;background:linear-gradient(145deg,#30251f,#211b17)}
-        .wh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #49392d}
-        .wh-control{height:40px;border:1px solid #514235;border-radius:9px;background:#191614;color:#e8d9ca;font-size:11px;outline:none}
-        .wh-control:focus{border-color:#b69a7e;box-shadow:0 0 0 2px #b69a7e20}
+        .wh-panel{overflow:hidden;border:1px solid #d9ad3c88;border-radius:16px;background:linear-gradient(145deg,#103b70,#0a2d57)}
+        .wh-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #ffffff17}
+        .wh-control{height:40px;border:1px solid #32608b;border-radius:9px;background:#061a39;color:#eaf2ff;font-size:11px;outline:none}
+        .wh-control:focus{border-color:#ffda75;box-shadow:0 0 0 2px #ffda7520}
         .wh-search{width:min(100%,420px);padding:0 12px 0 36px}
-        .wh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#806b56 #191614}
+        .wh-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#47729e #061a39}
         .wh-table-scroll::-webkit-scrollbar{height:7px}
-        .wh-table-scroll::-webkit-scrollbar-track{background:#191614}
-        .wh-table-scroll::-webkit-scrollbar-thumb{background:#806b56;border-radius:20px}
+        .wh-table-scroll::-webkit-scrollbar-track{background:#061a39}
+        .wh-table-scroll::-webkit-scrollbar-thumb{background:#47729e;border-radius:20px}
         .wh-table{width:100%;min-width:930px;border-collapse:separate;border-spacing:0;text-align:left}
-        .wh-table thead th{padding:13px 12px;background:#191614;border-bottom:1px solid #6a5542;color:#c2a98f;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
-        .wh-table tbody td{padding:13px 12px;border-bottom:1px solid #49392d;color:#d8c8b8;font-size:10px;vertical-align:middle}
+        .wh-table thead th{padding:13px 12px;background:#061a39;border-bottom:1px solid #d9ad3c66;color:#ffda75;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+        .wh-table tbody td{padding:13px 12px;border-bottom:1px solid #ffffff17;color:#dce8f8;font-size:10px;vertical-align:middle}
         .wh-table tbody tr:last-child td{border-bottom:0}
         .wh-table tbody tr{background:rgba(25,22,20,.18);transition:background .15s}
         .wh-table tbody tr:hover{background:rgba(194,169,143,.07)}
-        .wh-date{color:#e6d7c8;font:800 10px ui-monospace,monospace;white-space:nowrap}
-        .wh-time{display:block;margin-top:4px;color:#968474;font:9px ui-monospace,monospace;white-space:nowrap}
+        .wh-date{color:#eaf2ff;font:800 10px ui-monospace,monospace;white-space:nowrap}
+        .wh-time{display:block;margin-top:4px;color:#8fa8c6;font:9px ui-monospace,monospace;white-space:nowrap}
         .wh-money{font:900 10px ui-monospace,monospace;white-space:nowrap}
-        .wh-amount{color:#c2a98f;font:950 11px ui-monospace,monospace;white-space:nowrap}
-        .wh-address{display:inline-flex;align-items:center;gap:7px;max-width:205px;padding:7px 8px;border:1px solid #6a5542;border-radius:7px;background:#191614;color:#d5bea5;text-align:left}
-        .wh-address-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5bea5}
-        .wh-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;border:1px solid #6a5542;border-radius:6px;background:#30251f;color:#c2a98f;font-size:8px;font-weight:950;text-transform:uppercase;white-space:nowrap}
+        .wh-amount{color:#ffda75;font:950 11px ui-monospace,monospace;white-space:nowrap}
+        .wh-address{display:inline-flex;align-items:center;gap:7px;max-width:205px;padding:7px 8px;border:1px solid #d9ad3c66;border-radius:7px;background:#061a39;color:#dce8f8;text-align:left}
+        .wh-address-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dce8f8}
+        .wh-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;border:1px solid #d9ad3c66;border-radius:6px;background:#103b70;color:#ffda75;font-size:8px;font-weight:950;text-transform:uppercase;white-space:nowrap}
         .wh-status-approved,.wh-status-success{border-color:#6b8060;color:#b9c99d}
         .wh-status-pending{border-color:#92794f;color:#d9bd83}
-        .wh-status-rejected,.wh-status-failed{border-color:#80534b;color:#d68e7c}
-        .wh-stat{padding:12px 14px;border:1px solid #514235;border-radius:12px;background:linear-gradient(135deg,#30251f,#241e19)}
-        .wh-stat-label{color:#a99582;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
-        .wh-stat-value{margin-top:6px;color:#ead7c4;font:950 clamp(16px,2vw,22px) ui-monospace,monospace;overflow-wrap:anywhere}
-        .wh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #49392d;background:#211b17}
-        .wh-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #514235;border-radius:8px;background:#30251f;color:#d8c8b8}
+        .wh-status-rejected,.wh-status-failed{border-color:#80534b;color:#ffb6a6}
+        .wh-stat{padding:12px 14px;border:1px solid #32608b;border-radius:12px;background:linear-gradient(135deg,#103b70,#241e19)}
+        .wh-stat-label{color:#9eb4cf;font-size:8px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+        .wh-stat-value{margin-top:6px;color:#ffffff;font:950 clamp(16px,2vw,22px) ui-monospace,monospace;overflow-wrap:anywhere}
+        .wh-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #ffffff17;background:#0a2d57}
+        .wh-page-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #32608b;border-radius:8px;background:#103b70;color:#dce8f8}
         .wh-page-btn:disabled{opacity:.35;cursor:not-allowed}
-        .wh-empty{padding:40px 15px!important;text-align:center;color:#a99582!important}
+        .wh-empty{padding:40px 15px!important;text-align:center;color:#9eb4cf!important}
         @media(max-width:640px){
           .wh-toolbar{align-items:stretch;flex-direction:column;padding:10px;gap:8px}
           .wh-search{width:100%}
@@ -1330,24 +1329,24 @@ function UserWithdrawalHistory() {
         <div className="wh-stat">
           <div className="wh-stat-label">Total withdrawn</div>
           <div className="wh-stat-value">${formatAmount(totalAmount)}</div>
-          <div className="mt-1 text-[8px]" style={{color:"#968474"}}>Approved / successful</div>
+          <div className="mt-1 text-[8px]" style={{color:"#8fa8c6"}}>Approved / successful</div>
         </div>
         <div className="wh-stat">
           <div className="wh-stat-label">Total requests</div>
           <div className="wh-stat-value">{grouped.length.toLocaleString("en-IN")}</div>
-          <div className="mt-1 text-[8px]" style={{color:"#968474"}}>Grouped requests</div>
+          <div className="mt-1 text-[8px]" style={{color:"#8fa8c6"}}>Grouped requests</div>
         </div>
         <div className="wh-stat col-span-2 sm:col-span-1">
           <div className="wh-stat-label">Matching records</div>
           <div className="wh-stat-value">{filtered.length.toLocaleString("en-IN")}</div>
-          <div className="mt-1 text-[8px]" style={{color:"#968474"}}>Current filters</div>
+          <div className="mt-1 text-[8px]" style={{color:"#8fa8c6"}}>Current filters</div>
         </div>
       </section>
 
       <section className="wh-panel">
         <div className="wh-toolbar">
           <div className="relative min-w-0 flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#a99582"}}/>
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{color:"#9eb4cf"}}/>
             <input
               type="text"
               value={search}
@@ -1355,10 +1354,10 @@ function UserWithdrawalHistory() {
               placeholder="Search amount, wallet address or status..."
               className="wh-control wh-search"
             />
-            {search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#b69a7e"}} aria-label="Clear search"><XCircle size={14}/></button>}
+            {search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2" style={{color:"#ffda75"}} aria-label="Clear search"><XCircle size={14}/></button>}
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="withdraw-status-filter" className="text-[9px] font-bold whitespace-nowrap" style={{color:"#a99582"}}>STATUS</label>
+            <label htmlFor="withdraw-status-filter" className="text-[9px] font-bold whitespace-nowrap" style={{color:"#9eb4cf"}}>STATUS</label>
             <select id="withdraw-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="wh-control px-2 min-w-[125px]">
               <option value="all">All statuses</option>
               <option value="pending">Pending</option>
@@ -1385,20 +1384,20 @@ function UserWithdrawalHistory() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="7" className="wh-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#c2a98f"}}/>Loading withdrawal history...</td></tr>
+                <tr><td colSpan="7" className="wh-empty"><RefreshCw size={20} className="animate-spin mx-auto mb-2" style={{color:"#ffda75"}}/>Loading withdrawal history...</td></tr>
               ) : paginated.length === 0 ? (
-                <tr><td colSpan="7" className="wh-empty"><FileText size={21} className="mx-auto mb-2" style={{color:"#a99582"}}/>No withdrawal records found.</td></tr>
+                <tr><td colSpan="7" className="wh-empty"><FileText size={21} className="mx-auto mb-2" style={{color:"#9eb4cf"}}/>No withdrawal records found.</td></tr>
               ) : paginated.map((group,idx) => {
                 const date = formatDate(group.createdAt);
                 const statusDetails = getStatusDetails(group);
                 const StatusIcon = statusDetails.icon;
                 return (
                   <tr key={group._id || idx}>
-                    <td className="text-center" style={{color:"#8e7d6d"}}>{startIdx+idx+1}</td>
+                    <td className="text-center" style={{color:"#91a9c8"}}>{startIdx+idx+1}</td>
                     <td><span className="wh-date">{date.date}</span><span className="wh-time">{date.time}</span></td>
-                    <td><span className="wh-money" style={{color:"#ead7c4"}}>${formatAmount(group.totalGross)}</span></td>
-                    <td><span className="wh-money" style={{color:"#d68e7c"}}>-${formatAmount(group.totalFee)}</span></td>
-                    <td><span className="wh-amount">${formatAmount(getCombinedWithdrawalAmount(group))}</span><span className="block mt-1 text-[8px]" style={{color:"#968474"}}>USDT + wallet</span></td>
+                    <td><span className="wh-money" style={{color:"#ffffff"}}>${formatAmount(group.totalGross)}</span></td>
+                    <td><span className="wh-money" style={{color:"#ffb6a6"}}>-${formatAmount(group.totalFee)}</span></td>
+                    <td><span className="wh-amount">${formatAmount(getCombinedWithdrawalAmount(group))}</span><span className="block mt-1 text-[8px]" style={{color:"#8fa8c6"}}>USDT + wallet</span></td>
                     <td><WalletAddress address={group.walletAddress}/></td>
                     <td><span className={`wh-status wh-status-${group.status?.toLowerCase() || "unknown"}`}><StatusIcon size={11}/>{statusDetails.label}</span></td>
                   </tr>
@@ -1410,12 +1409,12 @@ function UserWithdrawalHistory() {
 
         {!loading && sortedFiltered.length > 0 && (
           <footer className="wh-pagination">
-            <span className="text-[9px] font-bold" style={{color:"#a99582"}}>
+            <span className="text-[9px] font-bold" style={{color:"#9eb4cf"}}>
               Showing {startIdx+1}–{Math.min(startIdx+itemsPerPage,sortedFiltered.length)} of {sortedFiltered.length}
             </span>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setCurrentPage((page)=>Math.max(page-1,1))} disabled={currentPage===1} className="wh-page-btn" aria-label="Previous page"><ChevronLeft size={17}/></button>
-              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#c2a98f"}}>{currentPage} / {totalPages}</span>
+              <span className="min-w-[55px] text-center text-[10px] font-extrabold" style={{color:"#ffda75"}}>{currentPage} / {totalPages}</span>
               <button type="button" onClick={() => setCurrentPage((page)=>Math.min(page+1,totalPages))} disabled={currentPage===totalPages} className="wh-page-btn" aria-label="Next page"><ChevronRight size={17}/></button>
             </div>
           </footer>
@@ -1423,12 +1422,12 @@ function UserWithdrawalHistory() {
       </section>
 
       {!loading && grouped.length > 0 && (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-3" style={{borderColor:"#806b56",background:"linear-gradient(110deg,#30251f,#241e19)"}}>
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border px-4 py-3" style={{borderColor:"#47729e",background:"linear-gradient(110deg,#103b70,#241e19)"}}>
           <div>
-            <div className="text-[9px] font-black uppercase tracking-wider" style={{color:"#c2a98f"}}>Approved withdrawal total</div>
-            <div className="mt-1 text-[9px]" style={{color:"#a99582"}}>Successful and approved requests only</div>
+            <div className="text-[9px] font-black uppercase tracking-wider" style={{color:"#ffda75"}}>Approved withdrawal total</div>
+            <div className="mt-1 text-[9px]" style={{color:"#9eb4cf"}}>Successful and approved requests only</div>
           </div>
-          <div className="font-mono text-lg font-black whitespace-nowrap" style={{color:"#ead7c4"}}>${formatAmount(totalAmount)} <span className="text-[9px]">USDT</span></div>
+          <div className="font-mono text-lg font-black whitespace-nowrap" style={{color:"#ffffff"}}>${formatAmount(totalAmount)} <span className="text-[9px]">USDT</span></div>
         </div>
       )}
     </div>
