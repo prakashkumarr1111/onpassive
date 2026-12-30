@@ -1,62 +1,5 @@
  
 
-// import React from "react";
-// import { PiggyBank, PackagePlus, ArrowLeftRight, HandCoins, WalletCards } from "lucide-react";
-
-// const QuickActions = ({ onDepositClick, onTopUpClick, onWalletTransferClick, onWithdrawClick, onCreditToWalletClick, disabled = false }) => {
-//   const actions = [
-//     { label: "Deposit", hint: "Add funds", icon: PiggyBank, onClick: onDepositClick },
-//     { label: "Top-Up", hint: "Activate", icon: PackagePlus, onClick: onTopUpClick },
-//     { label: "Transfer", hint: "Move funds", icon: ArrowLeftRight, onClick: onWalletTransferClick },
-//     { label: "Withdraw", hint: "Cash out", icon: HandCoins, onClick: onWithdrawClick },
-//     { label: "To Wallet", hint: "Credit funds", icon: WalletCards, onClick: onCreditToWalletClick },
-//   ];
-
-//   return (
-//     <>
-//       <style>{`
-//         .og-quick-actions,.og-quick-actions *{box-sizing:border-box}
-//         .og-quick-actions{width:100%;min-width:0;font-family:inherit}
-//         .og-quick-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%}
-//         .og-quick-action{position:relative;display:flex;min-width:0;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:13px 6px 11px;border:1px solid #D6A51D66;border-radius:17px;color:#082E70;background:linear-gradient(155deg,#FFFFFF 0%,#F5F9FF 62%,#EAF2FF 100%);box-shadow:0 7px 20px rgba(8,46,112,.09),inset 0 1px 0 #FFFFFF;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease,opacity .2s ease}
-//         .og-quick-action:before{content:"";position:absolute;top:0;left:16%;right:16%;height:2px;background:linear-gradient(90deg,transparent,#D6A51D,transparent);opacity:.9;pointer-events:none}
-//         .og-quick-action:not(:disabled):hover{transform:translateY(-3px);border-color:#D6A51D;background:linear-gradient(145deg,#FFFFFF 0%,#EEF5FF 100%);box-shadow:0 13px 26px rgba(8,46,112,.15),0 0 0 2px rgba(214,165,29,.10)}
-//         .og-quick-action:not(:disabled):active{transform:scale(.97)}
-//         .og-quick-action:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.2)}
-//         .og-quick-action:focus-visible{outline:2px solid #D6A51D;outline-offset:3px}
-//         .og-quick-icon{position:relative;display:grid;width:49px;height:49px;flex:0 0 auto;place-items:center;border:1px solid #D6A51D80;border-radius:15px;color:#FFFFFF;background:linear-gradient(145deg,#1454A6 0%,#082E70 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 14px rgba(8,46,112,.20);transition:transform .2s ease,color .2s ease,border-color .2s ease,background .2s ease}
-//         .og-quick-icon:after{content:"";position:absolute;right:50%;bottom:-5px;width:18px;height:2px;border-radius:10px;background:#D6A51D;transform:translateX(50%)}
-//         .og-quick-action:not(:disabled):hover .og-quick-icon{transform:translateY(-2px);color:#FFE58A;border-color:#F4D46A;background:linear-gradient(145deg,#1B62B8 0%,#0A367C 100%)}
-//         .og-quick-label{display:block;width:100%;min-height:13px;color:#082E70;font-size:10px;font-weight:900;letter-spacing:.65px;line-height:1.25;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;transition:color .2s ease}
-//         .og-quick-hint{display:block;width:100%;margin-top:-6px;color:#607493;font-size:9px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
-//         .og-quick-action:not(:disabled):hover .og-quick-label{color:#B18412}
-//         @media(min-width:600px){.og-quick-grid{gap:12px}.og-quick-action{min-height:124px;gap:11px;padding:15px 8px 13px;border-radius:18px}.og-quick-icon{width:54px;height:54px;border-radius:16px}.og-quick-label{font-size:11px;letter-spacing:.8px}.og-quick-hint{font-size:10px}}
-//         @media(max-width:420px){.og-quick-grid{gap:6px}.og-quick-action{min-height:96px;gap:8px;padding:9px 2px 8px;border-radius:13px}.og-quick-icon{width:40px;height:40px;border-radius:12px}.og-quick-icon svg{width:19px;height:19px}.og-quick-label{font-size:8px;letter-spacing:.15px;line-height:1.3}.og-quick-hint{margin-top:-5px;font-size:7px}}
-//         @media(max-width:350px){.og-quick-grid{gap:4px}.og-quick-action{min-height:88px;padding:8px 1px 7px;border-radius:11px}.og-quick-icon{width:36px;height:36px;border-radius:10px}.og-quick-icon svg{width:17px;height:17px}.og-quick-label{font-size:7px;letter-spacing:0}.og-quick-hint{font-size:6.5px}}
-//         @media(prefers-reduced-motion:reduce){.og-quick-action,.og-quick-icon,.og-quick-label{transition:none}}
-//       `}</style>
-//       <div className="og-quick-actions" aria-label="Quick wallet actions">
-//         <div className="og-quick-grid">
-//           {actions.map((action) => {
-//             const Icon = action.icon;
-//             const isDisabled = disabled || typeof action.onClick !== "function";
-//             return (
-//               <button key={action.label} type="button" onClick={action.onClick} disabled={isDisabled} className="og-quick-action" aria-label={`${action.label}: ${action.hint}`} title={action.label}>
-//                 <span className="og-quick-icon" aria-hidden="true"><Icon size={23} strokeWidth={1.9} /></span>
-//                 <span className="og-quick-label">{action.label}</span>
-//                 <span className="og-quick-hint">{action.hint}</span>
-//               </button>
-//             );
-//           })}
-//         </div>
-//       </div>
-//     </>
-//   );
-// };
-
-// export default QuickActions;
-
-
 
 import React from "react";
 import {
@@ -101,7 +44,7 @@ const QuickActions = ({
       onClick: onWithdrawClick,
     },
     {
-      label: "To Wallet",
+      label: "Fund to Wallet",
       hint: "Credit Funds",
       icon: Wallet,
       onClick: onCreditToWalletClick,

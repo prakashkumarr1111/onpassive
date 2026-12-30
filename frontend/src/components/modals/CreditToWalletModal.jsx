@@ -2566,7 +2566,7 @@ const CreditToWalletModal = ({ userId, onClose }) => {
                 <div className="up-mark"><Wallet size={20}/></div>
                 <div>
                   <div className="up-kicker">ONPASSIVE GLOBAL · WALLET</div>
-                  <h2 className="up-title">{confirmData ? "Review wallet credit" : "Credit to wallet"}</h2>
+                  <h2 className="up-title">{confirmData ? "Review wallet credit" : "Fund to wallet"}</h2>
                   <div className="up-sub">{confirmData ? "Verify the details before confirming" : "Transfer eligible income into your wallet balance"}</div>
                 </div>
               </div>
