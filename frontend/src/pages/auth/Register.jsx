@@ -454,19 +454,7 @@ function Register() {
       </header>
 
       <main className="ur-shell">
-        <aside className="ur-intro">
-          <div className="ur-intro-content">
-            <div className="ur-eyebrow"><Sparkles size={14}/> GET STARTED</div>
-            <h1>Join the<br/><span>ONPASSIVE GLOBAL.</span></h1>
-            <p className="ur-intro-copy">Complete your member details to register with ONPASSIVE GLOBAL. Please review your information before submitting.</p>
-            <div className="ur-steps">
-              <div className="ur-step"><span className="ur-step-no">01</span><span>Referral details</span></div>
-              <div className="ur-step"><span className="ur-step-no">02</span><span>Personal information</span></div>
-              <div className="ur-step"><span className="ur-step-no">03</span><span>Wallet & account setup</span></div>
-            </div>
-          </div>
-          <div className="ur-intro-foot"><ShieldCheck size={16}/> Enter accurate details and keep your login credentials private.</div>
-        </aside>
+       
 
         <section className="ur-form-wrap">
           <div className="ur-heading">

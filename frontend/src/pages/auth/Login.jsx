@@ -265,8 +265,7 @@ const UserLogin = () => {
             <div className="usdt-story-center">
               <div className="usdt-emblem"><ShieldCheck size={39}/></div>
               <div>
-                <h1>Welcome to<br/><span>ONPASSIVE GLOBAL.</span></h1>
-                <p className="usdt-story-copy">Sign in to access your member account and explore your ONPASSIVE GLOBAL dashboard.</p>
+                 <p className="usdt-story-copy">Sign in to access your member account and explore your ONPASSIVE GLOBAL dashboard.</p>
                 <div className="usdt-note">Your global member journey starts here. Please use your registered credentials to securely access your account.</div>
               </div>
             </div>
@@ -274,10 +273,7 @@ const UserLogin = () => {
           </section>
 
           <section className="usdt-form-panel">
-            <div className="usdt-form-kicker"><User size={13}/> MEMBER SIGN IN</div>
-            <h2 className="usdt-form-title">Welcome back</h2>
-            <p className="usdt-form-subtitle">Enter your account details to continue to your dashboard.</p>
-
+ 
             {error && <div className="usdt-error" role="alert">{error}</div>}
 
             <form onSubmit={handleLogin}>
