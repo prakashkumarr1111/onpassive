@@ -28,6 +28,8 @@ import SuccessModal from "../../components/modals/SuccessModal";
 import TelegramPopup from "../../components/TelegramPopup";
  import AllWithdrawals from "./AllWithdrawals";
 
+ import QuickActions from "../../components/dashboard/QuickActions";
+
 const Dashboard = ({ setModalState }) => {
   const { user, token, setUser, logout } = useAuth();
 
@@ -498,6 +500,30 @@ const Dashboard = ({ setModalState }) => {
             <IncomeSummary income={income} user={user} />
           </div>
         </section>
+
+
+
+<section className="pd-section">
+  <div className="pd-surface pd-inner-component">
+    <QuickActions
+      onDepositClick={() =>
+        setModalState((prev) => ({ ...prev, showDeposit: true }))
+      }
+      onTopUpClick={() =>
+        setModalState((prev) => ({ ...prev, showTopUpForm: true }))
+      }
+      onWalletTransferClick={() =>
+        setModalState((prev) => ({ ...prev, showWalletTransfer: true }))
+      }
+      onWithdrawClick={() =>
+        setModalState((prev) => ({ ...prev, showWithdrawalModal: true }))
+      }
+      onCreditToWalletClick={() =>
+        setModalState((prev) => ({ ...prev, showCreditToWallet: true }))
+      }
+    />
+  </div>
+</section>
 
         <div className="pd-grid-two">
       

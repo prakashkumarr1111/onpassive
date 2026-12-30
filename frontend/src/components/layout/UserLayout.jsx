@@ -50,8 +50,8 @@ const UserLayout = ({ children }) => {
 
         {/* MAIN CONTENT */}
         <main
-          className={`flex-1 w-full min-w-0 relative pb-28 transition-all duration-300 ${
-            sidebarOpen ? "lg:ml-64" : "ml-0"
+className={`flex-1 w-full min-w-0 relative transition-all duration-300 ${
+              sidebarOpen ? "lg:ml-64" : "ml-0"
           }`}
         >
           <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_-10%,_rgba(34,197,94,0.15),_transparent_50%)] z-0"></div>
@@ -70,48 +70,7 @@ const UserLayout = ({ children }) => {
         </main>
       </div>
 
-      {/* GLOBAL BOTTOM BAR */}
-      <div
-        className={`fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-[90] pt-2 pb-4 px-2 transition-all duration-300 ${
-          sidebarOpen ? "lg:pl-64" : ""
-        }`}
-      >
-        <div className="max-w-7xl mx-auto">
-          <QuickActions
-            onDepositClick={() =>
-              setModalState((prev) => ({
-                ...prev,
-                showDeposit: true,
-              }))
-            }
-            onTopUpClick={() =>
-              setModalState((prev) => ({
-                ...prev,
-                showTopUpForm: true,
-              }))
-            }
-            onWalletTransferClick={() =>
-              setModalState((prev) => ({
-                ...prev,
-                showWalletTransfer: true,
-              }))
-            }
-            onWithdrawClick={() =>
-              setModalState((prev) => ({
-                ...prev,
-                showWithdrawalModal: true,
-              }))
-            }
-            onCreditToWalletClick={() =>
-              setModalState((prev) => ({
-                ...prev,
-                showCreditToWallet: true,
-              }))
-            }
-          />
-        </div>
-      </div>
-
+  
       {/* ========================================================
           GLOBAL MODALS
           ======================================================== */}
