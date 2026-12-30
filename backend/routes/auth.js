@@ -300,9 +300,19 @@ if (isFakeSponsor) {
     try {
        
 
+const escapeHtml = (value) =>
+    String(value || '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+
 await sendEmail({
     email: user.email,
-    subject: '🎉 Welcome to HelpingPools – Your Account is Ready!',
+    subject: 'Welcome to ONPASSIVE GLOBAL | Your Account is Ready',
+
     html: `
     <!DOCTYPE html>
     <html>
@@ -310,134 +320,144 @@ await sendEmail({
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
-    <body style="margin:0;padding:0;background:#f3f6f4;font-family:Arial,Helvetica,sans-serif;">
+
+    <body style="margin:0;padding:0;background:#f3f6fc;font-family:Arial,Helvetica,sans-serif;">
 
         <div style="display:none;max-height:0;overflow:hidden;">
-            Welcome to HelpingPools! Your account has been successfully created.
+            Welcome to ONPASSIVE GLOBAL. Your membership has been successfully created.
         </div>
 
         <table width="100%" cellpadding="0" cellspacing="0" border="0"
-            style="background:#f3f6f4;padding:30px 12px;">
+            style="background:#f3f6fc;padding:30px 12px;">
             <tr>
                 <td align="center">
 
                     <table width="600" cellpadding="0" cellspacing="0" border="0"
-                        style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5eee8;">
+                        style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce5f2;">
 
                         <!-- HEADER -->
                         <tr>
                             <td align="center"
-                                style="background:#087443;padding:38px 25px;color:#ffffff;">
+                                style="background:linear-gradient(135deg,#082e70,#1454a6);padding:42px 25px;border-bottom:4px solid #d6a51d;">
 
-                                <div style="font-size:38px;margin-bottom:12px;">
-                                    🌱
+                                <div style="font-size:38px;margin-bottom:14px;">
+                                    ✨
                                 </div>
 
-                                <h1 style="margin:0;font-size:30px;font-weight:700;color:#ffffff;">
-                                    Welcome to HelpingPools!
+                                <h1 style="margin:0;font-size:29px;font-weight:800;color:#ffffff;">
+                                    Welcome Aboard!
                                 </h1>
 
-                                <p style="margin:12px 0 0;font-size:15px;line-height:24px;color:#e2f5e9;">
-                                    Together We Grow, Together We Help
+                                <p style="margin:13px 0 0;font-size:14px;line-height:24px;color:#f4d46a;letter-spacing:1px;">
+                                    ONPASSIVE GLOBAL
                                 </p>
+
+                                <p style="margin:8px 0 0;font-size:13px;color:#e2ecff;">
+                                    Your Journey Starts Here
+                                </p>
+
                             </td>
                         </tr>
 
                         <!-- BODY -->
                         <tr>
-                            <td style="padding:35px 30px;color:#333333;">
+                            <td style="padding:35px 30px;color:#263b59;">
 
-                                <h2 style="margin:0 0 15px;font-size:22px;color:#173c2b;">
-                                    Hello ${String(user.name || 'Member').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}! 👋
+                                <h2 style="margin:0 0 16px;font-size:23px;color:#0b3478;">
+                                    Hello ${escapeHtml(user.name || 'Member')}!
                                 </h2>
 
-                                <p style="font-size:15px;line-height:26px;color:#58665e;margin:0 0 18px;">
-                                    Congratulations! Your HelpingPools account has been
-                                    successfully created.
+                                <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 17px;">
+                                    Congratulations! Your ONPASSIVE GLOBAL membership
+                                    registration has been completed successfully.
                                 </p>
 
-                                <p style="font-size:15px;line-height:26px;color:#58665e;margin:0 0 25px;">
-                                    We're delighted to welcome you to our community.
-                                    Get started by exploring HelpingPools, connecting
-                                    with the community and discovering the features
-                                    available in your account.
+                                <p style="font-size:15px;line-height:27px;color:#536782;margin:0 0 25px;">
+                                    We are pleased to welcome you to our growing community.
+                                    Your account is now ready, and you can sign in using
+                                    the credentials provided below.
                                 </p>
 
                                 <!-- ACCOUNT DETAILS -->
-                                <div style="background:#f0f8f3;border:1px solid #dceee2;border-radius:10px;padding:22px;margin-bottom:25px;">
+                                <table width="100%" cellpadding="0" cellspacing="0"
+                                    style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:12px;margin-bottom:25px;">
 
-                                    <h3 style="margin:0 0 18px;color:#087443;font-size:18px;">
-                                        Your Account Details
-                                    </h3>
+                                    <tr>
+                                        <td style="padding:22px;">
 
-                                    <p style="margin:0 0 12px;font-size:15px;color:#46554b;">
-                                        <strong>👤 User ID:</strong>
-                                        ${String(user.userId || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-                                    </p>
+                                            <h3 style="margin:0 0 20px;font-size:18px;color:#0d4a9b;border-bottom:1px solid #d8e3f3;padding-bottom:13px;">
+                                                Your Membership Details
+                                            </h3>
 
-                                    <p style="margin:0 0 12px;font-size:15px;color:#46554b;">
-                                        <strong>✉️ Registered Email:</strong>
-                                        ${String(user.email || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-                                    </p>
+                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+                                                <strong style="color:#173d78;">Member Name:</strong><br>
+                                                ${escapeHtml(user.name || 'Member')}
+                                            </p>
 
-                                    <p style="margin:0 0 12px;font-size:15px;color:#46554b;">
-                                        <strong>🔑 Login Password:</strong>
-                                        <span style="color:#087443;font-weight:bold;">
-                                            ${String(generatedPassword || '').replace(/[&<>"']/g, c => ({
-                                                '&':'&amp;',
-                                                '<':'&lt;',
-                                                '>':'&gt;',
-                                                '"':'&quot;',
-                                                "'":'&#39;'
-                                            }[c]))}
-                                        </span>
-                                    </p>
+                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+                                                <strong style="color:#173d78;">User ID:</strong><br>
+                                                <span style="font-size:17px;font-weight:bold;color:#0d4a9b;">
+                                                    ${escapeHtml(user.userId)}
+                                                </span>
+                                            </p>
 
-                                    <p style="margin:0;font-size:15px;color:#46554b;">
-                                        <strong>🛡️ Transaction Password:</strong>
-                                        <span style="color:#087443;font-weight:bold;">
-                                            ${String(generatedPassword || '').replace(/[&<>"']/g, c => ({
-                                                '&':'&amp;',
-                                                '<':'&lt;',
-                                                '>':'&gt;',
-                                                '"':'&quot;',
-                                                "'":'&#39;'
-                                            }[c]))}
-                                        </span>
-                                    </p>
+                                            <p style="margin:0 0 15px;font-size:14px;color:#465b78;line-height:23px;">
+                                                <strong style="color:#173d78;">Registered Email:</strong><br>
+                                                ${escapeHtml(user.email)}
+                                            </p>
 
-                                </div>
+                                            <p style="margin:0;font-size:14px;color:#465b78;line-height:23px;">
+                                                <strong style="color:#173d78;">Login Password:</strong><br>
+                                                <span style="font-size:16px;font-weight:bold;color:#0d4a9b;overflow-wrap:anywhere;">
+                                                    ${escapeHtml(generatedPassword)}
+                                                </span>
+                                            </p>
+
+                                        </td>
+                                    </tr>
+                                </table>
 
                                 <!-- LOGIN BUTTON -->
-                                <div style="text-align:center;margin:30px 0;">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                        <td align="center" style="padding:10px 0 28px;">
 
-                                    <a href="https://onpassiveglobal.live/login"
-                                        style="display:inline-block;background:#087443;color:#ffffff;text-decoration:none;padding:15px 35px;border-radius:8px;font-size:16px;font-weight:bold;">
-                                        🚀 Login to Your Account
-                                    </a>
+                                            <a href="https://onpassiveglobal.live/login"
+                                                style="display:inline-block;background:#0d4a9b;color:#ffffff;text-decoration:none;padding:16px 36px;border-radius:9px;font-size:15px;font-weight:bold;border-bottom:3px solid #d6a51d;">
+                                                ACCESS YOUR ACCOUNT →
+                                            </a>
 
-                                </div>
+                                        </td>
+                                    </tr>
+                                </table>
 
-                                <!-- SECURITY NOTICE -->
-                                <div style="background:#fff8e8;border-left:4px solid #e5a52b;padding:15px;border-radius:5px;margin-bottom:25px;">
+                                <!-- SECURITY -->
+                                <table width="100%" cellpadding="0" cellspacing="0"
+                                    style="background:#fff9e9;border-left:4px solid #d6a51d;border-radius:7px;margin-bottom:25px;">
+                                    <tr>
+                                        <td style="padding:16px;">
+                                            <p style="margin:0 0 7px;font-size:14px;font-weight:bold;color:#765600;">
+                                                🔐 Important Security Notice
+                                            </p>
 
-                                    <p style="margin:0;font-size:13px;line-height:22px;color:#72551b;">
-                                        <strong>🔒 Security Reminder</strong><br>
-                                        Never share your login password or transaction
-                                        password with anyone. For your security, change
-                                        your passwords after your first login.
-                                    </p>
+                                            <p style="margin:0;font-size:12px;line-height:22px;color:#765600;">
+                                                Keep your login credentials confidential.
+                                                Never share your password with anyone.
+                                                We recommend changing your temporary
+                                                password after your first login.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
 
-                                </div>
-
-                                <p style="font-size:14px;line-height:24px;color:#68756c;margin:0;">
-                                    If you have any questions or need assistance,
-                                    please contact our support team.
+                                <p style="font-size:14px;line-height:24px;color:#536782;margin:0;">
+                                    Thank you for becoming a member of ONPASSIVE GLOBAL.
+                                    We wish you a positive experience with our platform.
                                 </p>
 
-                                <p style="font-size:15px;color:#34483b;margin:22px 0 0;">
-                                    Best Regards,<br>
-                                    <strong style="color:#087443;">Team HelpingPools</strong>
+                                <p style="font-size:15px;line-height:25px;color:#173d78;margin:23px 0 0;">
+                                    Warm Regards,<br>
+                                    <strong>ONPASSIVE GLOBAL Team</strong>
                                 </p>
 
                             </td>
@@ -446,26 +466,26 @@ await sendEmail({
                         <!-- FOOTER -->
                         <tr>
                             <td align="center"
-                                style="background:#173c2b;padding:25px 20px;color:#d5e8dc;">
+                                style="background:#082e70;border-top:3px solid #d6a51d;padding:27px 20px;color:#dce9ff;">
 
-                                <h3 style="margin:0 0 10px;color:#ffffff;font-size:19px;">
-                                    HelpingPools
+                                <h3 style="margin:0 0 10px;color:#ffffff;font-size:20px;letter-spacing:1px;">
+                                    ONPASSIVE GLOBAL
                                 </h3>
 
-                                <p style="margin:0 0 12px;font-size:13px;line-height:22px;">
-                                    Building a Better Community Together.
+                                <p style="margin:0 0 14px;font-size:12px;line-height:22px;color:#dce9ff;">
+                                    Thank you for joining our community.
                                 </p>
 
-                                <p style="margin:0;font-size:12px;color:#b7cbbd;">
-                                    Website:
+                                <p style="margin:0;font-size:12px;">
                                     <a href="https://onpassiveglobal.live"
-                                        style="color:#ffffff;text-decoration:none;">
-                                      onpassiveglobal.live
+                                        style="color:#f4d46a;text-decoration:none;">
+                                        www.onpassiveglobal.live
                                     </a>
                                 </p>
 
-                                <p style="margin:15px 0 0;font-size:11px;color:#a9beb0;">
-                                    © ${new Date().getFullYear()} HelpingPools. All rights reserved.<br>
+                                <p style="margin:18px 0 0;font-size:11px;line-height:20px;color:#aebfdb;">
+                                    © ${new Date().getFullYear()} ONPASSIVE GLOBAL.<br>
+                                    All rights reserved.<br>
                                     This is an automated email. Please do not reply directly.
                                 </p>
 
@@ -482,6 +502,7 @@ await sendEmail({
     </html>
     `
 });
+
 
 
     } catch (emailErr) { 
@@ -686,14 +707,15 @@ router.post('/forgot-password', checkFeature(), async (req, res) => {
       })[char]
     );
 
-    await sendEmail({
-      email: user.email,
-      subject: 'Password Reset Request | Helping Pools',
+ 
+await sendEmail({
+  email: user.email,
+  subject: 'Password Reset | ONPASSIVE GLOBAL',
 
-      message: `
+  message: `
 Hello ${user.name || 'Member'},
 
-We received a request to reset your Helping Pools account passwords.
+We received a request to reset your ONPASSIVE GLOBAL account passwords.
 
 LOGIN PASSWORD RESET:
 ${loginResetLink}
@@ -703,200 +725,64 @@ ${transactionResetLink}
 
 Both links expire in 1 hour.
 
-If you did not request this, please ignore this email.
-      `,
+If you did not request this change, please ignore this email.
 
-      html: `
-      <div style="
-        margin:0;
-        padding:35px 12px;
-        background:#f1f8f4;
-        font-family:Arial,sans-serif;
-      ">
-        <div style="
-          max-width:560px;
-          margin:auto;
-          background:#ffffff;
-          border-radius:18px;
-          overflow:hidden;
-          border:1px solid #dcebe1;
-          box-shadow:0 10px 35px rgba(0,60,35,.08);
-        ">
+ONPASSIVE GLOBAL Security Team
+  `,
 
-          <div style="
-            padding:28px 20px;
-            text-align:center;
-            background:linear-gradient(120deg,#075b42,#119363);
-          ">
-            <h1 style="
-              margin:0;
-              color:#ffffff;
-              font-size:25px;
-              font-weight:900;
-            ">
-              HELPING <span style="color:#f5d98a;">POOLS</span>
-            </h1>
+  html: `
+  <!DOCTYPE html>
+  <html>
+  <body style="margin:0;padding:25px 10px;background:#f3f6fc;font-family:Arial,sans-serif;">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td align="center">
+        <table width="560" style="max-width:560px;width:100%;background:#fff;border:1px solid #dce5f2;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="background:#082e70;padding:30px 20px;text-align:center;border-bottom:4px solid #d6a51d;">
+              <h1 style="color:#fff;margin:0;font-size:25px;">ONPASSIVE GLOBAL</h1>
+              <p style="color:#f4d46a;margin:10px 0 0;font-size:12px;letter-spacing:2px;">ACCOUNT SECURITY</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:30px 24px;">
+              <h2 style="color:#0d4a9b;margin:0 0 15px;">Password Reset Request</h2>
+              <p style="color:#526782;line-height:1.8;">Hello <strong>${safeName}</strong>,</p>
+              <p style="color:#526782;line-height:1.8;">We received a request to reset your account passwords. Select the password you want to update below.</p>
 
-            <p style="
-              margin:9px 0 0;
-              color:#d9f2e3;
-              font-size:12px;
-              letter-spacing:2px;
-              font-weight:bold;
-            ">
-              ACCOUNT SECURITY
-            </p>
-          </div>
+              <div style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:10px;padding:20px;margin:20px 0;">
+                <h3 style="color:#0d4a9b;margin-top:0;">Login Password</h3>
+                <p style="color:#526782;font-size:13px;line-height:1.7;">Create a new password for accessing your member account.</p>
+                <a href="${loginResetLink}" style="display:inline-block;background:#0d4a9b;color:#fff;text-decoration:none;padding:13px 20px;border-radius:7px;font-weight:bold;">RESET LOGIN PASSWORD</a>
+              </div>
 
-          <div style="padding:32px 25px;text-align:center;">
+              <div style="background:#fff9e9;border:1px solid #ead9a8;border-radius:10px;padding:20px;margin:20px 0;">
+                <h3 style="color:#896515;margin-top:0;">Transaction Password</h3>
+                <p style="color:#76613a;font-size:13px;line-height:1.7;">Secure your account transactions by setting a new transaction password.</p>
+                <a href="${transactionResetLink}" style="display:inline-block;background:#b8860b;color:#fff;text-decoration:none;padding:13px 20px;border-radius:7px;font-weight:bold;">RESET TRANSACTION PASSWORD</a>
+              </div>
 
-            <h2 style="
-              color:#075b42;
-              font-size:23px;
-              margin:0 0 15px;
-            ">
-              Password Reset Request
-            </h2>
+              <div style="background:#fff9e9;border-left:4px solid #d6a51d;padding:14px;color:#765600;font-size:12px;line-height:1.7;">
+                <strong>Security Reminder</strong><br>
+                Both links expire in 1 hour. Never share your reset links with anyone.
+              </div>
 
-            <p style="
-              color:#52665a;
-              font-size:14px;
-              line-height:1.7;
-            ">
-              Hello <strong>${safeName}</strong>,
-            </p>
+              <p style="color:#77869b;font-size:12px;line-height:1.7;margin-top:22px;">If you did not request a password reset, you can safely ignore this email.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#082e70;border-top:3px solid #d6a51d;text-align:center;padding:22px;color:#dce9ff;">
+              <strong style="color:#fff;">ONPASSIVE GLOBAL</strong>
+              <p style="font-size:11px;margin-bottom:0;">© ${new Date().getFullYear()} ONPASSIVE GLOBAL. All rights reserved.</p>
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+  </html>
+  `
+});
 
-            <p style="
-              color:#64756a;
-              font-size:14px;
-              line-height:1.7;
-            ">
-              We received a request to reset your Helping Pools
-              account passwords. Please select the password
-              you want to reset below.
-            </p>
-
-            <!-- LOGIN PASSWORD -->
-            <div style="
-              margin:25px 0 12px;
-              padding:20px;
-              background:#f1f8f4;
-              border:1px solid #dcebe1;
-              border-radius:12px;
-            ">
-              <h3 style="
-                color:#075b42;
-                margin:0 0 12px;
-                font-size:17px;
-              ">
-                Login Password
-              </h3>
-
-              <p style="
-                color:#64756a;
-                font-size:13px;
-                line-height:1.6;
-                margin:0 0 15px;
-              ">
-                Use this button to reset your account login password.
-              </p>
-
-              <a href="${loginResetLink}" style="
-                display:inline-block;
-                padding:14px 24px;
-                background:linear-gradient(110deg,#075b42,#119363);
-                color:#ffffff;
-                text-decoration:none;
-                border-radius:10px;
-                font-size:14px;
-                font-weight:bold;
-              ">
-                RESET LOGIN PASSWORD
-              </a>
-            </div>
-
-            <!-- TRANSACTION PASSWORD -->
-            <div style="
-              margin:15px 0 25px;
-              padding:20px;
-              background:#fff8e6;
-              border:1px solid #f0e0b7;
-              border-radius:12px;
-            ">
-              <h3 style="
-                color:#8b6a22;
-                margin:0 0 12px;
-                font-size:17px;
-              ">
-                Transaction Password
-              </h3>
-
-              <p style="
-                color:#7c6b46;
-                font-size:13px;
-                line-height:1.6;
-                margin:0 0 15px;
-              ">
-                Use this button to reset your transaction password.
-              </p>
-
-              <a href="${transactionResetLink}" style="
-                display:inline-block;
-                padding:14px 24px;
-                background:linear-gradient(110deg,#b8860b,#d6a62b);
-                color:#ffffff;
-                text-decoration:none;
-                border-radius:10px;
-                font-size:14px;
-                font-weight:bold;
-              ">
-                RESET TRANSACTION PASSWORD
-              </a>
-            </div>
-
-            <div style="
-              padding:14px;
-              background:#fff8e6;
-              border:1px solid #f0e0b7;
-              border-radius:10px;
-              color:#8b6a22;
-              font-size:12px;
-              line-height:1.6;
-              text-align:left;
-            ">
-              <strong>Security Notice</strong><br/>
-              Both reset links expire in 1 hour.
-              Do not share these links with anyone.
-            </div>
-
-            <p style="
-              color:#87958b;
-              font-size:12px;
-              line-height:1.6;
-              margin-top:22px;
-            ">
-              If you did not request a password reset,
-              please ignore this email.
-            </p>
-
-          </div>
-
-          <div style="
-            padding:17px;
-            text-align:center;
-            background:#f5f9f6;
-            border-top:1px solid #e5eee7;
-            color:#829187;
-            font-size:11px;
-          ">
-            &copy; ${new Date().getFullYear()} Helping Pools.
-            All rights reserved.
-          </div>
-
-        </div>
-      </div>
-      `
-    });
 
     return res.json({
       message: 'Password reset links sent to your registered email.'
@@ -962,77 +848,51 @@ router.post('/reset-password/:token', async (req, res) => {
 
     // Send confirmation email
     try {
-      await sendEmail({
-        email: user.email,
-        subject: 'Login Password Changed | Helping Pools',
+     
+await sendEmail({
+  email: user.email,
+  subject: 'Login Password Updated | ONPASSIVE GLOBAL',
 
-        message: `
+  message: `
 Hello ${user.name || 'Member'},
 
-Your Helping Pools login password has been changed successfully.
+Your ONPASSIVE GLOBAL login password has been successfully updated.
 
 User ID: ${user.userId}
 
-If you did not make this change, contact support immediately.
-
-Login:
+You can now access your account using your new password:
 https://onpassiveglobal.live/login
-        `,
 
-        html: `
-        <div style="
-          font-family:Arial,sans-serif;
-          background:#f1f8f4;
-          padding:30px 12px;
-        ">
-          <div style="
-            max-width:500px;
-            margin:auto;
-            background:#ffffff;
-            padding:30px;
-            border-radius:15px;
-            text-align:center;
-          ">
-            <h2 style="color:#075b42;">
-              Login Password Changed Successfully
-            </h2>
+If you did not make this change, please contact support immediately.
 
-            <p>
-              Hello <strong>${user.name || 'Member'}</strong>,
-            </p>
+ONPASSIVE GLOBAL Security Team
+  `,
 
-            <p>
-              Your login password has been successfully updated.
-            </p>
-
-            <p>
-              <strong>User ID:</strong> ${user.userId}
-            </p>
-
-            <a href="https://onpassiveglobal.live/login"
-              style="
-                display:inline-block;
-                padding:14px 25px;
-                background:#08734d;
-                color:#ffffff;
-                text-decoration:none;
-                border-radius:8px;
-                font-weight:bold;
-              ">
-              LOGIN NOW
-            </a>
-
-            <p style="
-              font-size:12px;
-              color:#888;
-              margin-top:25px;
-            ">
-              If you did not make this change, contact support immediately.
-            </p>
-          </div>
+  html: `
+  <div style="margin:0;background:#f3f6fc;padding:30px 12px;font-family:Arial,sans-serif;">
+    <div style="max-width:520px;margin:auto;background:#fff;border:1px solid #dce5f2;border-radius:14px;overflow:hidden;">
+      <div style="background:#082e70;border-bottom:4px solid #d6a51d;text-align:center;padding:30px 20px;">
+        <h1 style="color:#fff;margin:0;font-size:23px;">ONPASSIVE GLOBAL</h1>
+        <p style="color:#f4d46a;font-size:11px;letter-spacing:2px;margin-bottom:0;">SECURITY NOTIFICATION</p>
+      </div>
+      <div style="padding:30px 25px;text-align:center;">
+        <div style="font-size:38px;">✓</div>
+        <h2 style="color:#0d4a9b;">Login Password Updated</h2>
+        <p style="color:#526782;line-height:1.8;">Hello <strong>${safeName}</strong>, your login password has been successfully changed.</p>
+        <div style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:9px;padding:17px;margin:22px 0;text-align:left;">
+          <p style="margin:0;color:#526782;"><strong style="color:#173d78;">User ID:</strong><br>${escapeHtml(user.userId)}</p>
         </div>
-        `
-      });
+        <a href="https://onpassiveglobal.live/login" style="display:inline-block;background:#0d4a9b;color:#fff;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold;">LOGIN TO YOUR ACCOUNT</a>
+        <p style="margin-top:25px;background:#fff9e9;padding:14px;color:#765600;font-size:12px;line-height:1.7;text-align:left;border-left:4px solid #d6a51d;">
+          <strong>Security Alert</strong><br>If you did not make this change, contact support immediately and secure your account.
+        </p>
+      </div>
+      <div style="background:#082e70;border-top:3px solid #d6a51d;padding:20px;text-align:center;color:#dce9ff;font-size:11px;">© ${new Date().getFullYear()} ONPASSIVE GLOBAL. All rights reserved.</div>
+    </div>
+  </div>
+  `
+});
+
     } catch (emailError) {
       console.error(
         'Login password confirmation email failed:',
@@ -1099,84 +959,54 @@ router.post('/reset-transaction-password/:token', async (req, res) => {
 
     // Send confirmation email
     try {
-      await sendEmail({
-        email: user.email,
-        subject: 'Transaction Password Changed | Helping Pools',
+    
+await sendEmail({
+  email: user.email,
+  subject: 'Transaction Password Updated | ONPASSIVE GLOBAL',
 
-        message: `
+  message: `
 Hello ${user.name || 'Member'},
 
-Your Helping Pools transaction password has been changed successfully.
+Your ONPASSIVE GLOBAL transaction password has been successfully updated.
 
 User ID: ${user.userId}
 
+Your transaction password is private. Never share it with anyone.
+
 If you did not make this change, contact support immediately.
-        `,
 
-        html: `
-        <div style="
-          font-family:Arial,sans-serif;
-          background:#f1f8f4;
-          padding:30px 12px;
-        ">
-          <div style="
-            max-width:500px;
-            margin:auto;
-            background:#ffffff;
-            padding:30px;
-            border-radius:15px;
-            text-align:center;
-          ">
-            <h2 style="color:#075b42;">
-              Transaction Password Changed Successfully
-            </h2>
+https://onpassiveglobal.live/login
 
-            <p>
-              Hello <strong>${user.name || 'Member'}</strong>,
-            </p>
+ONPASSIVE GLOBAL Security Team
+  `,
 
-            <p>
-              Your transaction password has been successfully updated.
-            </p>
-
-            <p>
-              <strong>User ID:</strong> ${user.userId}
-            </p>
-
-            <p style="
-              background:#fff8e6;
-              padding:15px;
-              border-radius:8px;
-              color:#8b6a22;
-            ">
-              Your transaction password is private.
-              Never share it with anyone.
-            </p>
-
-            <a href="https://onpassiveglobal.live/login"
-              style="
-                display:inline-block;
-                padding:14px 25px;
-                background:#08734d;
-                color:#ffffff;
-                text-decoration:none;
-                border-radius:8px;
-                font-weight:bold;
-              ">
-              LOGIN NOW
-            </a>
-
-            <p style="
-              font-size:12px;
-              color:#888;
-              margin-top:25px;
-            ">
-              If you did not make this change, contact support immediately.
-            </p>
-          </div>
+  html: `
+  <div style="margin:0;background:#f3f6fc;padding:30px 12px;font-family:Arial,sans-serif;">
+    <div style="max-width:520px;margin:auto;background:#fff;border:1px solid #dce5f2;border-radius:14px;overflow:hidden;">
+      <div style="background:#082e70;border-bottom:4px solid #d6a51d;text-align:center;padding:30px 20px;">
+        <h1 style="color:#fff;margin:0;font-size:23px;">ONPASSIVE GLOBAL</h1>
+        <p style="color:#f4d46a;font-size:11px;letter-spacing:2px;margin-bottom:0;">ACCOUNT PROTECTION</p>
+      </div>
+      <div style="padding:30px 25px;text-align:center;">
+        <div style="font-size:38px;">✓</div>
+        <h2 style="color:#0d4a9b;">Transaction Password Updated</h2>
+        <p style="color:#526782;line-height:1.8;">Hello <strong>${safeName}</strong>, your transaction password has been successfully updated.</p>
+        <div style="background:#f4f8ff;border:1px solid #d8e3f3;border-radius:9px;padding:17px;margin:22px 0;text-align:left;">
+          <p style="margin:0;color:#526782;"><strong style="color:#173d78;">User ID:</strong><br>${escapeHtml(user.userId)}</p>
         </div>
-        `
-      });
+        <div style="background:#fff9e9;border:1px solid #ead9a8;border-radius:9px;padding:16px;text-align:left;color:#765600;font-size:12px;line-height:1.8;">
+          <strong>Important Security Notice</strong><br>
+          Your transaction password is confidential. Never share it with anyone. ONPASSIVE GLOBAL will never ask you to disclose it.
+        </div>
+        <a href="https://onpassiveglobal.live/login" style="display:inline-block;background:#0d4a9b;color:#fff;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold;margin-top:22px;">ACCESS YOUR ACCOUNT</a>
+        <p style="font-size:12px;color:#77869b;line-height:1.7;margin-top:22px;">If you did not make this change, contact support immediately.</p>
+      </div>
+      <div style="background:#082e70;border-top:3px solid #d6a51d;padding:20px;text-align:center;color:#dce9ff;font-size:11px;">© ${new Date().getFullYear()} ONPASSIVE GLOBAL. All rights reserved.</div>
+    </div>
+  </div>
+  `
+});
+
     } catch (emailError) {
       console.error(
         'Transaction password confirmation email failed:',

@@ -5,7 +5,6 @@ import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import Select from "react-select";
-import Confetti from "react-confetti";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 
 import {
@@ -24,8 +23,6 @@ import {
   BadgeCheck,
   RefreshCw,
   ChevronRight,
-  Eye,
-  EyeOff,
   ShieldCheck,
 } from "lucide-react";
 
@@ -45,10 +42,8 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [registeredData, setRegisteredData] = useState(null);
-  const [showConfetti, setShowConfetti] = useState(false);
 
   // New popup states
-  const [showPassword, setShowPassword] = useState(true);
   const [copyMessage, setCopyMessage] = useState("");
 
   const countryOptions = [
@@ -208,8 +203,6 @@ function Register() {
       });
 
       setShowPopup(true);
-      setShowConfetti(true);
-      setShowPassword(true);
       setLoading(false);
     } catch (err) {
       setErrorMsg(
@@ -222,7 +215,6 @@ function Register() {
 
   const handlePopupClose = () => {
     setShowPopup(false);
-    setShowConfetti(false);
     navigate("/login");
   };
 
@@ -555,7 +547,6 @@ function Register() {
 
       {showPopup && registeredData && (
         <div className="ur-overlay">
-          {showConfetti && <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={180}/>}
           <section className="ur-modal" role="dialog" aria-modal="true" aria-labelledby="ur-success-title">
             <div className="ur-modal-head">
               <div className="ur-modal-success"><CheckCircle2 size={29}/></div>
@@ -571,8 +562,7 @@ function Register() {
               <div className="ur-credential">
                 <div className="ur-credential-info">
                   <div className="ur-credential-label">PASSWORD</div>
-                  <div className="ur-credential-value">{showPassword?registeredData.password:"••••••••••••"}</div>
-                  <button type="button" className="ur-reveal" onClick={()=>setShowPassword(!showPassword)}>{showPassword?<><EyeOff size={13}/> HIDE PASSWORD</>:<><Eye size={13}/> SHOW PASSWORD</>}</button>
+                  <div className="ur-credential-value">{registeredData.password}</div>
                 </div>
                 <button type="button" className="ur-copy" onClick={()=>copyToClipboard(registeredData.password,"Password")} aria-label="Copy password" title="Copy password"><Copy size={16}/></button>
               </div>
