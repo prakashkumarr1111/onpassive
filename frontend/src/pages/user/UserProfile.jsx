@@ -122,7 +122,7 @@
 //   };
 
 //   // Support email logic
-//   const supportEmail = "support@onpassive.live";
+//   const supportEmail = "support@onpassiveglobal.live";
 
 //   const mailSubject = encodeURIComponent(
 //     `Wallet Address Update Request - User ID: ${user?.userId}`
@@ -793,7 +793,7 @@ function UserProfile() {
   };
 
   // Support email logic
-  const supportEmail = "support@onpassive.live";
+  const supportEmail = "support@onpassiveglobal.live";
 
   const mailSubject = encodeURIComponent(
     `Wallet Address Update Request - User ID: ${user?.userId}`

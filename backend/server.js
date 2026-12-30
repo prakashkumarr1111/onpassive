@@ -56,9 +56,9 @@ const allowedOrigins = [
     'http://127.0.0.1:5173',
     'http://good.localhost:5173',
 
-    'https://onpassive.live',
-    'https://www.onpassive.live',
-    'https://good.onpassive.live'
+    'https://onpassiveglobal.live',
+    'https://www.onpassiveglobal.live',
+    'https://good.onpassiveglobal.live'
 ];
 
 app.use(cors({
