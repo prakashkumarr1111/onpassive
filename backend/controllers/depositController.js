@@ -368,7 +368,7 @@ const verifyAndProcessDeposit = async (req, res) => {
         // Fund mil gaya! Frontend ko turant success message bhej do taaki loading ghoomna band ho jaye
         res.json({ 
             success: true, 
-            message: `Success! ${amountInUSDT} USDT detected. It is being credited to your wallet in a few seconds.` 
+            message: `Success! ${amountInUSDT} USDT . It will credited in your wallet.` 
         });
 
         // Background mein automatically sweep chalu kar do (User ko wait nahi karna padega)

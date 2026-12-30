@@ -165,7 +165,7 @@ function Register() {
       cleanMobile.length < 10 ||
       cleanMobile.length > 15
     ) {
-      setErrorMsg("Mobile number must be between 10 to 15 digits.");
+      setErrorMsg("Mobile number is invalid.");
       return;
     }
 

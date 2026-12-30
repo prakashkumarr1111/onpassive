@@ -85,6 +85,7 @@ const levelProgressSchema = new mongoose.Schema({
     default: 0,
     min: 0
   },
+  
 
   totalIncome: {
     type: Number,

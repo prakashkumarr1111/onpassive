@@ -206,20 +206,18 @@ async function recordRealTeamActivation(activatedUserId) {
         depth++;
     }
 
-    // Backfill existing FakeUsers and DemoUsers.
-    const fakeSync = await syncFakeUsersForQualifiedUser(userId);
-    const demoSync = await syncDemoUsersForQualifiedUser(userId);
+    // // Backfill existing FakeUsers and DemoUsers.
+    // const fakeSync = await syncFakeUsersForQualifiedUser(userId);
+    // const demoSync = await syncDemoUsersForQualifiedUser(userId);
 
-    console.log(
-        `[REAL TEAM] ${userId} | Real: ${processed.length} | Fake: ${fakeSync.counted} | Demo: ${demoSync.counted}`
-    );
+   console.log(
+    `[REAL TEAM] ${userId} | Real: ${processed.length}`
+);
 
     return {
         success: true,
         activatedUserId: userId,
         countedAncestors: processed.length,
-        fakeUsersAdded: fakeSync.counted,
-        demoUsersAdded: demoSync.counted,
         ancestors: processed
     };
 }
