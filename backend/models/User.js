@@ -91,6 +91,20 @@ transactionResetTokenExpiry: Date,
       min: 0
     },
 
+
+realGlobalTeamCount: {
+  type: Number,
+  default: 0,
+  min: 0
+},
+
+demoTeamCount: {
+  type: Number,
+  default: 0,
+  min: 0
+},
+
+
     todayGlobalTeamAdded: {
       type: Number,
       default: 0,
@@ -101,6 +115,11 @@ transactionResetTokenExpiry: Date,
       type: String,
       default: ''
     },
+
+    processedPackagePayouts: {
+  type: [String],
+  default: []
+},
 
     // ==========================================
     // SECURITY & DEVICE
@@ -180,22 +199,18 @@ firstTopUpAmount: {
   min: 0
 },
 
-retopupHistory: [{
-  amount: {
-    type: Number,
-    required: true,
-    min: 0
-  },
-  transactionId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Transaction",
-    required: true
-  },
-  paidAt: {
-    type: Date,
-    default: Date.now
-  }
-}],
+roiIncome: {
+  type: Number,
+  default: 0
+},
+
+totalRoiIncome: {
+  type: Number,
+  default: 0
+},
+
+ 
+ 
 
 royaltyProcessedAt: {
   type: Date,
@@ -315,6 +330,22 @@ totalRecycleDirectIncome: {
       type: Number,
       default: 0
     },
+
+    // ==========================================
+// LEADER BONUS INCOME
+// ==========================================
+
+leaderBonusIncome: {
+  type: Number,
+  default: 0,
+  min: 0
+},
+
+totalLeaderBonusIncome: {
+  type: Number,
+  default: 0,
+  min: 0
+},
 
     poolIncome: {
       type: Number,

@@ -1,19 +1,44 @@
 
 const User = require("../models/User");
+const FakeUser = require("../models/FakeUser");
 const DemoCounter = require("../models/DemoCounter");
 
+// ======================================================
 // GET COMMUNITY STATISTICS
+// REAL USERS + FAKE USERS + DEMO COUNTER
+// ======================================================
+
 exports.getCommunityStats = async (req, res) => {
   try {
-    const [totalRealUsers, activeDownline] = await Promise.all([
+    const [
+      totalRealUsers,
+      totalActiveRealUsers,
+      activeDownline,
+      totalActiveFakeUsers
+    ] = await Promise.all([
+
+      // All registered real users
       User.countDocuments({}),
+
+      // Active real users
+      User.countDocuments({
+        isBlocked: { $ne: true },
+        isToppedUp: true,
+        topUpAmount: { $gt: 0 }
+      }),
+
+      // Current user's active direct downline
       User.countDocuments({
         sponsorId: Number(req.user.userId),
-        isBlocked: false,
-        $or: [
-          { isToppedUp: true },
-          { topUpAmount: { $gt: 0 } }
-        ]
+        isBlocked: { $ne: true },
+        isToppedUp: true,
+        topUpAmount: { $gt: 0 }
+      }),
+
+      // Active FakeUsers
+      FakeUser.countDocuments({
+        isToppedUp: true,
+        topUpAmount: { $gt: 0 }
       })
     ]);
 
@@ -21,18 +46,26 @@ exports.getCommunityStats = async (req, res) => {
       name: "community"
     }).lean();
 
-    const demoUsers = demo?.demoUsers || 0;
+    const demoUsers = Number(demo?.demoUsers || 0);
+
+    const totalCommunity =
+      totalRealUsers +
+      totalActiveFakeUsers +
+      demoUsers;
 
     res.json({
       success: true,
       data: {
         totalRealUsers,
+        totalActiveRealUsers,
+        totalActiveFakeUsers,
         demoUsers,
-        totalCommunity: totalRealUsers + demoUsers,
+        totalCommunity,
         activeDownline,
         demoEnabled: demo?.enabled || false
       }
     });
+
   } catch (error) {
     console.error("Community stats error:", error);
 
@@ -44,7 +77,10 @@ exports.getCommunityStats = async (req, res) => {
 };
 
 
+// ======================================================
 // ADMIN: UPDATE DEMO SETTINGS
+// ======================================================
+
 exports.updateDemoSettings = async (req, res) => {
   try {
     const {
@@ -108,13 +144,17 @@ exports.updateDemoSettings = async (req, res) => {
 
     const demo = await DemoCounter.findOneAndUpdate(
       { name: "community" },
-      { $set: update, $setOnInsert: { name: "community" } },
-    //   { new: true, upsert: true, runValidators: true }
-    {
-    upsert: true,
-    returnDocument: 'after',
-    runValidators: true
-}
+      {
+        $set: update,
+        $setOnInsert: {
+          name: "community"
+        }
+      },
+      {
+        upsert: true,
+        returnDocument: "after",
+        runValidators: true
+      }
     );
 
     res.json({
@@ -122,6 +162,7 @@ exports.updateDemoSettings = async (req, res) => {
       message: "Demo settings updated",
       data: demo
     });
+
   } catch (error) {
     console.error("Demo settings error:", error);
 
@@ -133,7 +174,9 @@ exports.updateDemoSettings = async (req, res) => {
 };
 
 
+// ======================================================
 // AUTOMATIC DEMO COUNTER
+// ======================================================
 
 exports.incrementDemoCounter = async () => {
   try {
@@ -145,7 +188,8 @@ exports.incrementDemoCounter = async () => {
 
     if (!demo || !demo.enabled) return;
 
-    const intervalMs = demo.intervalMinutes * 60 * 1000;
+    const intervalMs =
+      Number(demo.intervalMinutes) * 60 * 1000;
 
     const isDue =
       !demo.lastIncrementAt ||
@@ -160,18 +204,22 @@ exports.incrementDemoCounter = async () => {
         lastIncrementAt: demo.lastIncrementAt
       },
       {
-        $inc: { demoUsers: demo.incrementBy },
-        $set: { lastIncrementAt: now }
+        $inc: {
+          demoUsers: demo.incrementBy
+        },
+        $set: {
+          lastIncrementAt: now
+        }
       }
     );
 
     if (result.modifiedCount > 0) {
       console.log(
-        `Demo counter increased by ${demo.incrementBy}`
+        `[DEMO COMMUNITY] Increased by ${demo.incrementBy}`
       );
     }
+
   } catch (error) {
     console.error("Demo counter error:", error);
   }
 };
-

@@ -34,65 +34,7 @@ router.get("/admin-address", (req, res) => {
  
  
 
- 
-
-
-// ==========================================
-// ✅ HELPER: Get Lifetime Incomes (Har type ki total earning)
-// ==========================================
- 
-
-// ==========================================
-// ✅ HELPER: Get Lifetime Incomes (Har type ki total earning)
-// ==========================================
-const getLifetimeIncomes = async (userId) => {
-  const numericId = Number(userId);
-
-  // Fetch sum of all incomes from Transaction history (Added "reward_income")
-  const txns = await Transaction.find({
-    userId: numericId,
-    type: { $in: ["direct_income", "level_income", "plan_income", "spin_income", "binary_income", "reward_income"] },
-  });
-
-  let direct = 0;
-  let level  = 0;
-  let plan   = 0;
-  let spin   = 0;
-  let binary = 0;
-  let reward = 0; // Naya variable reward ke liye
-
-  for (const t of txns) {
-    const amt = t.amount ? parseFloat(t.amount.toString()) : 0;
-    if (t.type === "direct_income")  direct += amt;
-    if (t.type === "level_income")   level  += amt;
-    if (t.type === "plan_income")    plan   += amt;
-    if (t.type === "spin_income")    spin   += amt;
-    if (t.type === "binary_income")  binary += amt;
-    if (t.type === "reward_income")  reward += amt; // Reward amount jodo
-  }
-
-  return { direct, level, plan, spin, binary, reward };
-};
-
-
-const packageEarnings = {
-    10: [2, 3, 5, 5, 5],
-  30: [5, 10, 15, 15, 15],
-  60: [10, 20, 30, 30, 30],
-  120: [20, 40, 60, 60, 60],
-  240: [40, 80, 120, 120, 120],
-  480: [80, 160, 240, 240, 240],
-  960: [160, 320, 480, 480, 480]
-};
-
-const unlockDays = [3, 13, 43, 73, 103];
-
-// ✅ NEW FUNCTION
-// ✅ UPDATED FUNCTION 1: calculatePackageEarnings
-// 🔥 Aaj ki date set kar di (Cut-off date)
-const RULE_CHANGE_DATE = new Date("2026-05-06T14:30:00+05:30").getTime();
-
-// ✅ UPDATED FUNCTION 1: calculatePackageEarnings
+ // ✅ UPDATED FUNCTION 1: calculatePackageEarnings
 const calculatePackageEarnings = (packages, planKey) => {
   const filtered = (packages || []).filter(p => p.plan === planKey);
   let total = 0;
@@ -133,65 +75,44 @@ const calculatePackageEarnings = (packages, planKey) => {
 };
 
 
-// ✅ UPDATED FUNCTION 2: getLevelUnlockData
-const getLevelUnlockData = (pkg, level, packages) => {
-  let effectiveStartDate = pkg.startDate; 
+// ==========================================
+// ✅ HELPER: Get Lifetime Incomes (Har type ki total earning)
+// ==========================================
+ 
 
-  if (pkg.amount === 10) {
-    const package30 = (packages || []).find(p => p.amount === 30);
-    if (!package30) {
-      return { isUnlocked: false, timeLeft: "Activate the $30 package to start your timer." };
-    } else {
-      const pkg30Time = new Date(package30.startDate).getTime();
-      if (pkg30Time >= RULE_CHANGE_DATE) {
-         // Naya user
-         effectiveStartDate = package30.startDate;
-      }
-    }
+// ==========================================
+// ✅ HELPER: Get Lifetime Incomes (Har type ki total earning)
+// ==========================================
+const getLifetimeIncomes = async (userId) => {
+  const numericId = Number(userId);
+
+  // Fetch sum of all incomes from Transaction history (Added "reward_income")
+  const txns = await Transaction.find({
+    userId: numericId,
+    type: { $in: ["direct_income", "level_income", "plan_income", "spin_income", "binary_income", "reward_income"] },
+  });
+
+  let direct = 0;
+  let level  = 0;
+  let plan   = 0;
+  let spin   = 0;
+  let binary = 0;
+  let reward = 0; // Naya variable reward ke liye
+
+  for (const t of txns) {
+    const amt = t.amount ? parseFloat(t.amount.toString()) : 0;
+    if (t.type === "direct_income")  direct += amt;
+    if (t.type === "level_income")   level  += amt;
+    if (t.type === "plan_income")    plan   += amt;
+    if (t.type === "spin_income")    spin   += amt;
+    if (t.type === "binary_income")  binary += amt;
+    if (t.type === "reward_income")  reward += amt; // Reward amount jodo
   }
 
-  const diffDays = Math.floor((Date.now() - new Date(effectiveStartDate)) / (1000 * 60 * 60 * 24));
-  const requiredDays = unlockDays[level];
-
-  if (requiredDays === undefined) {
-    return { isUnlocked: false, timeLeft: "Invalid Level" };
-  }
-
-  const isUnlocked = diffDays >= requiredDays;
-  let timeLeft = "";
-
-  if (!isUnlocked) {
-    const daysLeft = requiredDays - diffDays;
-    timeLeft = `${daysLeft} days remaining`;
-  }
-
-  return { isUnlocked, timeLeft };
+  return { direct, level, plan, spin, binary, reward };
 };
+
  
- 
-// 🧾 GET /wallet/deposit-history/:userId
-// router.get('/deposit-history/:userId', async (req, res) => {
-//   router.get('/deposit-history/:userId', authMiddleware, async (req, res) => {
-//   try {
-
-//     if (Number(req.user.userId) !== numericUserId &&
-//     String(req.user.role).toLowerCase() !== "admin") {
-//   return res.status(403).json({ message: "Access denied." });
-// }
-//     const { userId } = req.params;
-//     const numericUserId = Number(userId);
-
-//     if (isNaN(numericUserId)) {
-//       return res.status(400).json({ message: 'Invalid user ID' });
-//     }
-
-//     const deposits = await Deposit.find({ userId: numericUserId }).sort({ createdAt: -1 });
-//     res.json(deposits); // ✅ Backend directly array return kar raha hai []
-//   } catch (err) {
-//     console.error('Error fetching deposit history:', err);
-//     res.status(500).json({ message: 'Server error' });
-//   }
-// });
 
 
 router.get('/deposit-history/:userId', authMiddleware, async (req, res) => {
@@ -385,239 +306,7 @@ router.post('/usdt-bep20-transfer', authMiddleware, async (req, res) => {
 
 
  
-
-// router.post('/transfer', async (req, res) => {
-//   try {
-//     const { fromUserId, toUserId, amount, transactionPassword } = req.body;
-
-//     const settings = await getSettings();
-//     if (!settings?.allowWalletTransfer) {
-//       return res.status(403).json({ message: 'Transfers are currently disabled in the system' });
-//     }
-
-//     const [sender, receiver] = await Promise.all([
-//       User.findOne({ userId: Number(fromUserId) }),
-//       User.findOne({ userId: Number(toUserId) }),
-//     ]);
-
-//     if (!sender) return res.status(404).json({ message: 'Sender not found' });
-//     if (!receiver) return res.status(404).json({ message: 'Recipient not found' });
-
-//     const amt = Number(amount);
-    
-//     // ✨ LIMIT CHANGED: Ab minimum $10 ka transfer ho sakta hai
-//     if (amt < 10) return res.status(400).json({ message: "Minimum transfer amount is $10" });
-
-//     // ✨ INTEGER CHECK: Koi decimal nahi chalega (Sirf round figures: 10, 11, 12, 13... allow hoga)
-//     if (amt % 1 !== 0) return res.status(400).json({ message: "Decimals not allowed. Please enter a whole number (e.g., 10, 11, 12)." });
-
-//     // 🔥 PROMO USER LOGIC START
-//     if (sender.role === "promo") {
-//       return res.json({ message: 'Transfer successful (Promo Mode)' });
-//     }
-//     // 🔥 PROMO USER LOGIC END
-
-//     // ============================================
-//     // 🛡️ NORMAL USER CHECKS START
-//     // ============================================
-
-//     // 1. Password Check (Capital/Small issue fixed)
-//     const isPasswordValid = (transactionPassword.toLowerCase() === sender.transactionPassword.toLowerCase());
-//     if (!isPasswordValid) {
-//       return res.status(400).json({ message: 'Invalid transaction password' });
-//     }
-
-//     // 2. Balance Check
-//     if (sender.walletBalance < amt) {
-//       return res.status(400).json({ message: 'Insufficient balance' });
-//     }
-
-//     // 3. ✨ STRICT DOWNLINE CHECK (Sirf Downline me transfer allow hoga)
-//     let isDownline = false;
-//     let currentSponsorId = receiver.sponsorId;
-//     let depth = 0;
-//     const maxDepth = 1000; // Infinite loop se bachne ke liye limit
-
-//     while (currentSponsorId && depth < maxDepth) {
-//       if (Number(currentSponsorId) === Number(sender.userId)) {
-//         isDownline = true; // Mil gaya! Sender iska upline hai (Yani Receiver downline me hai)
-//         break;
-//       }
-      
-//       // Upar ki taraf search badhao
-//       const uplineUser = await User.findOne({ userId: Number(currentSponsorId) }).lean();
-//       if (!uplineUser) break; // Agar koi upline na mile to break
-      
-//       currentSponsorId = uplineUser.sponsorId;
-//       depth++;
-//     }
-
-//     if (!isDownline) {
-//       return res.status(403).json({ message: 'Transfer restricted. You can only transfer funds to your downline members.' });
-//     }
-
-//     // ============================================
-//     // 💸 TRANSFER EXECUTION
-//     // ============================================
-//     sender.walletBalance -= amt;
-//     receiver.walletBalance += amt;
-
-//     await sender.save();
-//     await receiver.save();
-
-//     await Transaction.create({
-//       userId: sender.userId,
-//       type: 'transfer',
-//       fromUserId: sender.userId,
-//       toUserId: receiver.userId,
-//       amount: amt,
-//       grossAmount: amt,
-//       description: `Transfer from ${sender.userId} to ${receiver.userId}`,
-//     });
-
-//     res.json({ message: 'Transfer successful' });
-
-//   } catch (err) {
-//     console.error("Transfer error:", err);
-//     res.status(500).json({ message: 'Transfer failed' });
-//   }
-// });
-
-
-
-
-// router.post(
-//   '/leader-transfer',
-//   authMiddleware,
-//   async (req, res) => {
-//     try {
-//       const { toUserId, amount, transactionPassword } = req.body;
-//       const fromUserId = req.user.userId;
-
-//       // Amount ko Number me convert kar lete hain taaki validation sahi se ho
-//       const transferAmount = Number(amount);
-
-//       // 🔥 1. MINIMUM $10 CHECK
-//       if (!toUserId || !transferAmount || transferAmount < 10) {
-//         return res.status(400).json({ message: " Minimum transfer amount is $10." });
-//       }
-
-//       // 🔥 2. INTEGER CHECK (10, 11, 12 allowed, 10.5 nahi)
-//       if (!Number.isInteger(transferAmount)) {
-//         return res.status(400).json({ message: "Transfer amount must be a whole number (e.g., 10, 11, 12). Decimals are not allowed." });
-//       }
-
-//       if (!transactionPassword) {
-//         return res.status(400).json({ message: "Transaction password is required." });
-//       }
-
-//       // 🔹 1. Leader (Sender) Check
-//       const sender = await User.findOne({ userId: fromUserId });
-//       if (!sender) return res.status(404).json({ message: "Sender not found." });
-
-//       if (sender.role !== 'leader') {
-//           return res.status(403).json({ message: "Access denied. Only leaders can use this route." });
-//       }
-
-//       const isValidPassword = (transactionPassword.toLowerCase() === sender.transactionPassword.toLowerCase());
-//       if (!isValidPassword) return res.status(403).json({ message: "Invalid transaction password." });
-
-//       if (String(fromUserId) === String(toUserId)) {
-//         return res.status(400).json({ message: "You cannot transfer funds to yourself." });
-//       }
-
-//       const receiver = await User.findOne({ userId: toUserId });
-//       if (!receiver) return res.status(404).json({ message: "Target user not found." });
-
-//       // =======================================================
-//       // 🔹 2. 🔥 DOWNLINE ONLY CHECK (No Upline / No Crossline)
-//       // =======================================================
-//       let isDownline = false;
-//       const isDirectReferral = Number(receiver.sponsorId) === Number(sender.userId);
-
-//       if (isDirectReferral) {
-//           isDownline = true;
-//       } else {
-//           // Upar ki taraf check karenge ki target user ke upline me sender aata hai ya nahi
-//           let checkUplineId = receiver.sponsorId;
-//           let depth = 1;
-//           // Maximum 50 levels tak check karega
-//           while (checkUplineId && depth <= 50) {
-//               if (Number(checkUplineId) === Number(sender.userId)) {
-//                   isDownline = true;
-//                   break;
-//               }
-//               const nextNode = await User.findOne({ userId: checkUplineId }).select('sponsorId');
-//               if (!nextNode) break;
-//               checkUplineId = nextNode.sponsorId;
-//               depth++;
-//           }
-//       }
-
-//       if (!isDownline) {
-//           return res.status(403).json({ 
-//               message: "Action Denied! You can only transfer funds to your own Downline. Upline or Crossline transfer is restricted." 
-//           });
-//       }
-
-//       // =======================================================
-//       // 🔹 3. 🔥 NORMAL BALANCE CHECK (Removed $30 Lock)
-//       // =======================================================
-//       if (transferAmount > sender.walletBalance) {
-//         return res.status(400).json({ 
-//           message: "Insufficient Wallet Balance!" 
-//         });
-//       }
-
-//       // 🔹 4. Deduct and Add
-//       sender.walletBalance -= transferAmount;
-//       receiver.walletBalance += transferAmount;
-
-//       await sender.save();
-//       await receiver.save();
-
-//       // 🔹 5. Create Transactions
-//       const Transaction = require('../models/Transaction');
-
-//       await Transaction.create({
-//         userId: sender.userId,
-//         type: "transfer",
-//         amount: transferAmount,
-//         fromUserId: sender.userId,
-//         toUserId: receiver.userId,
-//         description: `Fund Transferred to ${receiver.name} (${receiver.userId})`,
-//         status: "success",
-//         date: new Date()
-//       });
-
-//       await Transaction.create({
-//         userId: receiver.userId,
-//         type: "transfer",
-//         amount: transferAmount,
-//         fromUserId: sender.userId,
-//         toUserId: receiver.userId,
-//         description: `Fund Received from ${sender.name} (${sender.userId})`,
-//         status: "success",
-//         date: new Date()
-//       });
-
-//       res.status(200).json({
-//         success: true,
-//         message: `$${transferAmount} successfully transferred to ${receiver.userId}.`
-//       });
-
-//     } catch (error) {
-//       console.error("Leader Transfer Error:", error);
-//       res.status(500).json({ message: "Server error during leader transfer." });
-//     }
-//   }
-// );
-
-
-// ==========================================
-// 🔥 PROMO USER TRANSFER API (Auto Generate ID & Name)
-// ==========================================
-
+ 
 
 /*
  * Secure Wallet Transfer Routes
@@ -1363,11 +1052,7 @@ router.post("/promo-transfer", authMiddleware, async (req, res) => {
 }); 
 
 
-
-const DirectEligibilityHistory = require("../models/DirectEligibilityHistory");
-
-const DirectStageTimer = require("../models/DirectStageTimer");
-
+ 
  // ==========================================
 // WITHDRAW + CREDIT TO WALLET (UPDATED)
 // ==========================================
@@ -1388,76 +1073,7 @@ const isValidTransactionPassword = (enteredPassword, savedPassword) => {
 
 // Normal income sources are grouped by source.
 // Package stages are kept separate because each stage has its own balance.
-const normalizeWalletItems = (items) => {
-  if (!Array.isArray(items) || items.length === 0) {
-    throw new Error("Please enter at least one amount.");
-  }
-
-  const totals = new Map();
-
-  for (const item of items) {
-    const source = String(item?.source || "");
-    const amount = Number(item?.amount);
-    const isStage = source === "plan_stage";
-
-    const validSource =
-      ["direct", "level", "reward", "pool", "plan"].includes(source) ||
-      /^pool_\d+$/.test(source) ||
-      isStage;
-
-    if (!validSource) {
-      throw new Error(`Invalid income source: ${source}`);
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0 || !Number.isInteger(amount)) {
-      throw new Error("Amounts must be positive whole numbers.");
-    }
-
-    if (isStage) {
-      const subscriptionId = String(item.subscriptionId || "");
-      const stageNumber = Number(item.stageNumber);
-
-      if (
-        !mongoose.Types.ObjectId.isValid(subscriptionId) ||
-        !Number.isInteger(stageNumber) ||
-        stageNumber < 1 ||
-        stageNumber > 14
-      ) {
-        throw new Error("Invalid package stage selected.");
-      }
-
-      const key = `plan_stage:${subscriptionId}:${stageNumber}`;
-      const previous = totals.get(key);
-
-      totals.set(key, {
-        source,
-        subscriptionId,
-        stageNumber,
-        amount: (previous?.amount || 0) + amount
-      });
-    } else {
-      const previous = totals.get(source);
-
-      totals.set(source, {
-        source,
-        amount: (previous?.amount || 0) + amount
-      });
-    }
-  }
-
-  const normalized = [...totals.values()];
-  const total = normalized.reduce((sum, item) => sum + item.amount, 0);
-
-  if (total < 10) {
-    throw new Error("Minimum amount is $10.");
-  }
-
-  if (total % 10 !== 0) {
-    throw new Error("Total amount must be in multiples of $10.");
-  }
-
-  return { normalized, total };
-};
+ 
 
 const getIncomeBalance = (user, source) => {
   if (source === "direct") return Number(user.directIncome) || 0;
@@ -1503,16 +1119,7 @@ const deductIncome = (user, source, amount) => {
   }
 };
 
-const validateWalletItems = (user, items) => {
-  for (const item of items) {
-    const available = getIncomeBalance(user, item.source);
-
-    if (available < item.amount) {
-      throw new Error(`Insufficient ${item.source} income balance.`);
-    }
-  }
-};
-
+ 
 // Get package-wise stage balances.
 // Pending and successful withdrawals both count as already reserved/withdrawn.
 const getPackageStageBalances = async (userId) => {
@@ -1582,1087 +1189,170 @@ const getPackageStageBalances = async (userId) => {
 
  
 
-const validatePackageStageItems = async (user, items) => {
-  const stageItems = items.filter(
-    item => item.source === "plan_stage"
-  );
 
-  const requestedBySubscription = new Map();
+// ============================================================
+// NEW WITHDRAWAL SYSTEM
+// DIRECT INCOME + LEVEL INCOME + ROI INCOME
+// OLD PACKAGE STAGE / TIMER SYSTEM REMOVED
+// ============================================================
 
-  for (const item of stageItems) {
-    const subscription = await PackageSubscription.findOne({
-      _id: item.subscriptionId,
-      userId: user.userId
-    });
+// Allowed income sources
+const WITHDRAWAL_INCOME_FIELDS = {
+  direct: "directIncome",
+  level: "levelIncome",
+  roi: "roiIncome"
+};
 
-    if (!subscription) {
-      throw new Error("Selected package subscription was not found.");
+// ============================================================
+// 1. NORMALIZE WITHDRAWAL ITEMS
+// ============================================================
+
+const normalizeWalletItems = (items) => {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("Please select an income amount.");
+  }
+
+  const normalized = [];
+  let total = 0;
+
+  for (const item of items) {
+    const source = String(item.source || "").trim().toLowerCase();
+    const amount = Math.round(Number(item.amount) * 100) / 100;
+
+    if (!Object.prototype.hasOwnProperty.call(
+      WITHDRAWAL_INCOME_FIELDS,
+      source
+    )) {
+      throw new Error("Invalid income source selected.");
     }
 
-    const stage = (subscription.stages || []).find(
-      entry => Number(entry.stageNumber) === Number(item.stageNumber)
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Invalid withdrawal amount.");
+    }
+
+    normalized.push({
+      source,
+      amount
+    });
+
+    total = Math.round((total + amount) * 100) / 100;
+  }
+
+  return {
+    normalized,
+    total
+  };
+};
+
+
+// ============================================================
+// 2. VALIDATE AVAILABLE INCOME
+// ============================================================
+
+const validateWalletItems = (user, items) => {
+  const requested = {};
+
+  for (const item of items) {
+    const field = WITHDRAWAL_INCOME_FIELDS[item.source];
+
+    requested[field] =
+      Math.round(((requested[field] || 0) + item.amount) * 100) / 100;
+  }
+
+  for (const [field, amount] of Object.entries(requested)) {
+    const available = Number(user[field]) || 0;
+
+    if (amount > available) {
+      throw new Error(
+        `Insufficient ${field} balance. Available: $${available.toFixed(2)}`
+      );
+    }
+  }
+
+  return requested;
+};
+
+
+// ============================================================
+// 3. ATOMIC INCOME DEDUCTION
+// Lifetime income fields are NOT deducted.
+// ============================================================
+
+const deductIncomeBalances = async (userId, items, extraUpdates = {}) => {
+  const requested = {};
+
+  for (const item of items) {
+    const field = WITHDRAWAL_INCOME_FIELDS[item.source];
+
+    requested[field] =
+      Math.round(((requested[field] || 0) + item.amount) * 100) / 100;
+  }
+
+  const conditions = {
+    userId: Number(userId)
+  };
+
+  const increments = {
+    ...extraUpdates
+  };
+
+  for (const [field, amount] of Object.entries(requested)) {
+    conditions[field] = {
+      $gte: amount
+    };
+
+    increments[field] = (increments[field] || 0) - amount;
+  }
+
+  const updatedUser = await User.findOneAndUpdate(
+    conditions,
+    {
+      $inc: increments
+    },
+    {
+      returnDocument: "after",
+      runValidators: true
+    }
+  );
+
+  if (!updatedUser) {
+    throw new Error(
+      "Income balance changed or is insufficient. Please refresh and try again."
     );
-
-    if (!stage || String(stage.earningStatus) !== "RECORDED") {
-  throw new Error(
-    `Package stage ${item.stageNumber} has no recorded earning.`
-  );
-}
-
-// =========================================
-// STAGE TIMER COMPLETION CONDITION
-// =========================================
-
-if (
-  stage.status !== "ACHIEVED" ||
-  !stage.endsAt ||
-  new Date() < new Date(stage.endsAt)
-) {
-  throw new Error(
-    `Package $${subscription.packageAmount}, Stage ${item.stageNumber} timer is not completed yet.`
-  );
-}
-
-    // Stage-wise earned balance.
-    const earned = Number(stage.earningAmount) || 0;
-
-    const withdrawnRows = await Transaction.find({
-      userId: user.userId,
-      source: "package_stage_withdrawal",
-      subscriptionId: subscription._id,
-      stageNumber: item.stageNumber,
-      status: { $in: ["pending", "completed", "success"] }
-    }).select("amount grossAmount");
-
-    const withdrawn = withdrawnRows.reduce((sum, tx) => {
-      const value = tx.grossAmount ?? tx.amount;
-      return sum + (Number(value?.toString?.() ?? value) || 0);
-    }, 0);
-
-    const available = Math.max(0, earned - withdrawn);
-
-    if (Number(item.amount) > available) {
-      throw new Error(
-        `Insufficient balance in Package $${subscription.packageAmount}, ` +
-        `Stage ${item.stageNumber}. Available: $${available.toFixed(2)}.`
-      );
-    }
-
-    const key = String(subscription._id);
-    const previous = requestedBySubscription.get(key);
-
-    requestedBySubscription.set(key, {
-      subscription,
-      requested: (previous?.requested || 0) + Number(item.amount)
-    });
   }
 
-  // =========================================
-  // CUMULATIVE CAP — PER SUBSCRIPTION
-  // =========================================
-
-  for (const [subscriptionId, data] of requestedBySubscription) {
-    const subscription = data.subscription;
-
-    // Existing records without a cap field use the original 2x cap.
-    const storedCap = subscription.accountingCapAmount;
-
-    const cap = (
-      storedCap === undefined || storedCap === null
-    )
-      ? Number(subscription.packageAmount) * 2
-      : Number(storedCap);
-
-    if (!Number.isFinite(cap) || cap < 0) {
-      throw new Error("Invalid package withdrawal cap.");
-    }
-
-    // Common ledger for withdrawal and credit-to-wallet.
-    // Do NOT count separate credit_to_wallet transaction rows.
-    const ledgerRows = await Transaction.find({
-      userId: user.userId,
-      source: "package_stage_withdrawal",
-      subscriptionId,
-      status: { $in: ["pending", "completed", "success"] }
-    }).select("amount grossAmount");
-
-    const alreadyUsed = ledgerRows.reduce((sum, tx) => {
-      const value = tx.grossAmount ?? tx.amount;
-      return sum + (Number(value?.toString?.() ?? value) || 0);
-    }, 0);
-
-    const remaining = Math.max(0, cap - alreadyUsed);
-
-    if (data.requested > remaining) {
-      throw new Error(
-        `Package $${subscription.packageAmount} cumulative cap exceeded. ` +
-        `Cap: $${cap.toFixed(2)}, ` +
-        `Used: $${alreadyUsed.toFixed(2)}, ` +
-        `Remaining: $${remaining.toFixed(2)}, ` +
-        `Requested: $${data.requested.toFixed(2)}.`
-      );
-    }
-  }
+  return updatedUser;
 };
 
 
-
-// Create a separate ledger entry for every selected package stage.
-const createPackageStageWithdrawalLedger = async (
-  user,
-  items,
-  status,
-  descriptionPrefix
-) => {
-  const stageItems = items.filter(
-    item => item.source === "plan_stage"
-  );
-
-  for (const item of stageItems) {
-    const subscription = await PackageSubscription.findOne({
-      _id: item.subscriptionId,
-      userId: user.userId
-    }).select("packageAmount");
-
-    if (!subscription) {
-      throw new Error("Selected package subscription was not found.");
-    }
-
-    await Transaction.create({
-      userId: user.userId,
-      type: "package_stage_withdrawal",
-      source: "package_stage_withdrawal",
-      amount: item.amount,
-      grossAmount: item.amount,
-      package: Number(subscription.packageAmount) || 0,
-      subscriptionId: subscription._id,
-      stageNumber: item.stageNumber,
-      description:
-        `${descriptionPrefix} Package $${subscription.packageAmount}, ` +
-        `stage ${item.stageNumber}, amount $${item.amount}.`,
-      status,
-      date: new Date()
-    });
-  }
-};
+// ============================================================
+// 4. SOURCE DESCRIPTION
+// ============================================================
 
 const getSourceDescription = (source) => {
   if (source === "direct") return "DIRECT INCOME";
   if (source === "level") return "LEVEL INCOME";
-  if (source === "reward") return "TEAM REWARD";
-  if (source === "pool") return "COMMUNITY POOL";
-  if (source === "plan_stage") return "PACKAGE STAGE INCOME";
+  if (source === "roi") return "ROI INCOME";
 
-  const match = source.match(/^pool_(\d+)$/);
-
-  return match
-    ? `COMMUNITY LEVEL ${match[1]}`
-    : source.toUpperCase();
+  return "INCOME";
 };
 
-const PACKAGE_LEVELS = [30, 60, 120, 240, 480, 960];
 
- 
+// ============================================================
+// 5. GET WITHDRAWABLE BALANCES
+// ============================================================
 
-// ============================================
-// SEPARATE DIRECT-BASED WITHDRAWAL TIMER
-// ============================================
-
-const PACKAGE_AMOUNTS = [30, 60, 120, 240, 480, 960];
-
-const PACKAGE_DIRECT_REQUIREMENTS = {
-  30: 2,
-  60: 4,
-  120: 6,
-  240: 8,
-  480: 10,
-  960: 12
-};
-
-function getPackageRequiredDirects(packageAmount) {
-  return PACKAGE_DIRECT_REQUIREMENTS[Number(packageAmount)] || 2;
-}
-
-const DEFAULT_STAGE_DAYS = [
-  1, 3, 7, 15,
-  30, 30, 30, 30, 30, 30,
-  30, 30, 30, 30
-];
-
-// IMPORTANT:
-// Yahan har stage ke required direct count set karna hai.
-// Filhal default 2 hai. Requirements confirm hone par
-// is array ko apne actual progression ke according update karna.
-
-const DIRECT_REQUIREMENTS = [
-  2, 2, 2, 2,
-  2, 2, 2, 2,
-  2, 2, 2, 2,
-  2, 2
-];
-
-function getDirectStageDays(stageNumber) {
-  return DEFAULT_STAGE_DAYS[stageNumber - 1] || 30;
-}
-
-function getDirectRequirement(stageNumber) {
-  return DIRECT_REQUIREMENTS[stageNumber - 1] || 2;
-}
-
-function getDirectStageEndDate(startedAt, durationDays) {
-  return new Date(
-    new Date(startedAt).getTime() +
-    durationDays * 24 * 60 * 60 * 1000
-  );
-}
-// $30 PACKAGE SPECIAL TIMER RULE DEPLOYMENT TIME
-// Existing users ke Stage 5 ka start time
-const DIRECT_STAGE_RULE_V2_CUTOFF =
-  new Date("2026-11-29T16:40:00+05:30");
-
-// India ke agle calendar day ki midnight (00:00 IST)
-function getNextIndiaMidnight(date) {
-  const IST_OFFSET = 5.5 * 60 * 60 * 1000;
-
-  const indiaDate = new Date(
-    new Date(date).getTime() + IST_OFFSET
-  );
-
-  const nextMidnightUTC = Date.UTC(
-    indiaDate.getUTCFullYear(),
-    indiaDate.getUTCMonth(),
-    indiaDate.getUTCDate() + 1,
-    0, 0, 0, 0
-  );
-
-  return new Date(nextMidnightUTC - IST_OFFSET);
-}
-
-async function getQualifiedDirectCount(userId) {
-  const directUsers = await User.find({
-    sponsorId: userId
-  })
-    .select("userId topUpAmount packages")
-    .lean();
-
-  const directIds = directUsers.map(
-    direct => Number(direct.userId)
-  );
-
-  const subscriptions = directIds.length
-    ? await PackageSubscription.find({
-        userId: { $in: directIds },
-        packageAmount: 30,
-        status: { $in: ["ACTIVE", "COMPLETED"] }
-      })
-        .select("userId")
-        .lean()
-    : [];
-
-  const qualifiedIds = new Set(
-    subscriptions.map(item => Number(item.userId))
-  );
-
-  // Legacy package support
-  for (const direct of directUsers) {
-    const amounts = [
-      Number(direct.topUpAmount || 0),
-      ...(Array.isArray(direct.packages)
-        ? direct.packages.map(item =>
-            Number(item.amount || 0)
-          )
-        : [])
-    ];
-
-    if (amounts.includes(30)) {
-      qualifiedIds.add(Number(direct.userId));
-    }
-  }
-
-  return qualifiedIds.size;
-}
-
-
-async function syncDirectStageTimers(user, packageAmount) {
-  const matchingDirects = await getQualifiedDirectCount(
-    Number(user.userId)
-  );
-
-  const results = [];
-
-  // Har package ke liye 2 qualified directs required
-const requiredDirects =
-  getPackageRequiredDirects(packageAmount);
-
-  // Direct condition complete nahi hui to timer start nahi hoga
-  if (matchingDirects < requiredDirects) {
-    const existingTimers = await DirectStageTimer.find({
-      userId: Number(user.userId),
-      packageAmount: Number(packageAmount)
-    }).sort({ stageNumber: 1 });
-
-    return {
-      matchingDirects,
-      timers: existingTimers.map(timer => ({
-        stageNumber: timer.stageNumber,
-        requiredDirects: timer.requiredDirects,
-        matchingDirects,
-        startedAt: timer.startedAt,
-        endsAt: timer.endsAt,
-        completed: Boolean(timer.completed)
-      }))
-    };
-  }
-
-
-  // ==========================================
-// ACTUAL 2 QUALIFIED DIRECT COMPLETION TIME
-// ==========================================
-
-let directQualificationTime = null;
-
-let directEligibilityHistory =
-  await DirectEligibilityHistory.findOne({
-    userId: Number(user.userId),
-      packageAmount: Number(packageAmount)
-  });
-
-if (
-  directEligibilityHistory?.achieved &&
-  directEligibilityHistory?.achievedAt
-) {
-  directQualificationTime = new Date(
-    directEligibilityHistory.achievedAt
-  );
-}
-
-// History missing hai to actual qualifying activation
-// dates se achievement timestamp calculate karo.
-if (!directQualificationTime) {
-  const eligibility = await checkPackageDirectEligibility(
-    user,
-    Number(packageAmount)
-  );
-
-  if (
-    eligibility?.eligibilityAchievedAt
-  ) {
-    directQualificationTime = new Date(
-      eligibility.eligibilityAchievedAt
-    );
-  }
-}
-
-// Historical timestamp unavailable ho to fallback.
-// Ye sirf legacy records ke liye hai.
-if (
-  !directQualificationTime ||
-  isNaN(directQualificationTime.getTime())
-) {
-  directQualificationTime = new Date();
-}
-
-
-// ================================================
-// SPECIAL RULE: ONLY $30 PACKAGE
-// STAGE 1-4 INSTANT COMPLETE, STAGE 5 START
-// ================================================
-
-if (Number(packageAmount) === 30) {
- const cutoffDate = DIRECT_STAGE_RULE_V2_CUTOFF;
-
-  const qualificationDate =
-    new Date(directQualificationTime);
-
-  const isExistingUser =
-    qualificationDate <= cutoffDate;
-
-  // Existing user: deployment time
-  // New user: qualification ke agle din 00:00 IST
-  const stage5StartAt = isExistingUser
-    ? cutoffDate
-    : getNextIndiaMidnight(qualificationDate);
-
-  const now = new Date();
-
-  // Stage 1-4 ko complete mark karo.
-  for (let stageNumber = 1; stageNumber <= 4; stageNumber++) {
-    const filter = {
-      userId: Number(user.userId),
-      packageAmount: 30,
-      stageNumber
-    };
-
-    await DirectStageTimer.findOneAndUpdate(
-      filter,
-      {
-        $set: {
-          requiredDirects,
-          matchingDirects,
-          endsAt: isExistingUser
-            ? cutoffDate
-            : qualificationDate,
-          completed: true
-        },
-        $setOnInsert: {
-          userId: Number(user.userId),
-          packageAmount: 30,
-          stageNumber,
-          startedAt: qualificationDate
-        }
-      },
-      {
-        upsert: true,
-        returnDocument: "after",
-        setDefaultsOnInsert: true
-      }
-    );
-  }
-
-  // Stage 5: agar pehle se exist karta hai,
-  // uska timer bilkul reset nahi karna.
-  const stage5Filter = {
-    userId: Number(user.userId),
-    packageAmount: 30,
-    stageNumber: 5
-  };
-
-  let stage5Timer = await DirectStageTimer.findOne(
-    stage5Filter
-  );
-
-  if (!stage5Timer) {
-    const stage5EndAt = getDirectStageEndDate(
-      stage5StartAt,
-      getDirectStageDays(5)
-    );
-
-    stage5Timer = await DirectStageTimer.findOneAndUpdate(
-      stage5Filter,
-      {
-        $setOnInsert: {
-          userId: Number(user.userId),
-          packageAmount: 30,
-          stageNumber: 5,
-          requiredDirects,
-          matchingDirects,
-          startedAt: stage5StartAt,
-          endsAt: stage5EndAt,
-          completed: now >= stage5EndAt
-        }
-      },
-      {
-        upsert: true,
-        returnDocument: "after",
-        setDefaultsOnInsert: true
-      }
-    );
-  }
-
-  // Stage 5 ke baad existing sequential logic
-  // Stage 6-14 ko handle karega.
-   // Stage 6-14: existing sequential timer logic
-  let previousStageCompleted =
-    Boolean(stage5Timer.completed);
-
-  let previousStageEndDate =
-    stage5Timer.endsAt;
-
-  for (let stageNumber = 6; stageNumber <= 14; stageNumber++) {
-    if (!previousStageCompleted) {
-      break;
-    }
-
-    let timer = await DirectStageTimer.findOne({
-      userId: Number(user.userId),
-      packageAmount: 30,
-      stageNumber
-    });
-
-    if (!timer) {
-      const startedAt = new Date(previousStageEndDate);
-      const endsAt = getDirectStageEndDate(
-        startedAt,
-        getDirectStageDays(stageNumber)
-      );
-
-      timer = await DirectStageTimer.findOneAndUpdate(
-        {
-          userId: Number(user.userId),
-          packageAmount: 30,
-          stageNumber
-        },
-        {
-          $setOnInsert: {
-            userId: Number(user.userId),
-            packageAmount: 30,
-            stageNumber,
-            requiredDirects,
-            matchingDirects,
-            startedAt,
-            endsAt,
-            completed: now >= endsAt
-          }
-        },
-        {
-          upsert: true,
-          returnDocument: "after",
-          setDefaultsOnInsert: true
-        }
-      );
-    } else {
-      // Existing Stage 6-14 dates ko reset nahi karna.
-      timer.matchingDirects = matchingDirects;
-
-      if (
-        timer.endsAt &&
-        now >= new Date(timer.endsAt)
-      ) {
-        timer.completed = true;
-      }
-
-      await timer.save();
-    }
-
-    previousStageCompleted = Boolean(timer.completed);
-    previousStageEndDate = timer.endsAt;
-  }
-
-  const allTimers = await DirectStageTimer.find({
-    userId: Number(user.userId),
-    packageAmount: 30
-  }).sort({ stageNumber: 1 });
-
-  return {
-    matchingDirects,
-    timers: allTimers.map(timer => ({
-      stageNumber: timer.stageNumber,
-      requiredDirects: timer.requiredDirects,
-      matchingDirects,
-      startedAt: timer.startedAt,
-      endsAt: timer.endsAt,
-      completed: Boolean(timer.completed)
-    }))
-  };
-}
-
-  // Sequential Stage 1 to Stage 14
-  let previousStageCompleted = true;
-  let previousStageEndDate = null;
-
-
-  
-
-  for (let stageNumber = 1; stageNumber <= 14; stageNumber++) {
-    const durationDays = getDirectStageDays(stageNumber);
-
-    let timer = await DirectStageTimer.findOne({
-      userId: Number(user.userId),
-      packageAmount: Number(packageAmount),
-      stageNumber
-    });
-
-    // Previous stage complete hone se pehle
-    // next stage timer create nahi hoga
-    if (!previousStageCompleted) {
-      break;
-    }
-
- 
-
-
-if (!timer) {
-  const startedAt = previousStageEndDate
-    ? new Date(previousStageEndDate)
-    : new Date(directQualificationTime);
-
-  const endsAt = getDirectStageEndDate(
-    startedAt,
-    durationDays
-  );
-
-  const timerFilter = {
-    userId: Number(user.userId),
-    packageAmount: Number(packageAmount),
-    stageNumber: Number(stageNumber)
-  };
-
-  try {
-    timer = await DirectStageTimer.findOneAndUpdate(
-      timerFilter,
-      {
-        $setOnInsert: {
-          userId: Number(user.userId),
-          packageAmount: Number(packageAmount),
-          stageNumber: Number(stageNumber),
-          requiredDirects,
-          matchingDirects,
-          startedAt,
-          endsAt,
-          completed: false
-        }
-      },
-      {
-        upsert: true,
-        returnDocument: "after",
-        setDefaultsOnInsert: true
-      }
-    );
-
-  } catch (error) {
-    if (error.code !== 11000) {
-      throw error;
-    }
-
-    timer = await DirectStageTimer.findOne(timerFilter);
-
-    if (!timer) {
-      throw error;
-    }
-  }
-}
-
-    // Purane incorrectly-created timers ko sequential timing ke according correct karo
-    // ==========================================
-// CORRECT OLD TIMER START DATES
-// ==========================================
-
-// Stage 1 actual direct qualification date se start hoga
-if (
-  stageNumber === 1 &&
-  timer.startedAt &&
-  directQualificationTime &&
-  new Date(timer.startedAt) > new Date(directQualificationTime)
-) {
-  timer.startedAt = new Date(directQualificationTime);
-
-  timer.endsAt = getDirectStageEndDate(
-    timer.startedAt,
-    durationDays
-  );
-
-  timer.completed =
-    new Date() >= new Date(timer.endsAt);
-}
-
-// Stage 2 onwards previous stage complete hone ke baad
-if (
-  stageNumber > 1 &&
-  previousStageEndDate &&
-  timer.startedAt &&
-  new Date(timer.startedAt) < new Date(previousStageEndDate)
-) {
-  timer.startedAt = new Date(previousStageEndDate);
-
-  timer.endsAt = getDirectStageEndDate(
-    timer.startedAt,
-    durationDays
-  );
-
-  timer.completed =
-    new Date() >= new Date(timer.endsAt);
-}
-
-    // Direct count update; timer reset nahi hoga
-    timer.matchingDirects = matchingDirects;
-
-    // Timer complete check
-    if (
-      timer.startedAt &&
-      timer.endsAt &&
-      new Date() >= new Date(timer.endsAt)
-    ) {
-      timer.completed = true;
-    }
-
-    await timer.save();
-
-    results.push({
-      stageNumber,
-      requiredDirects,
-      matchingDirects,
-      startedAt: timer.startedAt,
-      endsAt: timer.endsAt,
-      completed: Boolean(timer.completed)
-    });
-
-    // Next stage previous stage ke end time se start hoga
-    previousStageCompleted = Boolean(timer.completed);
-    previousStageEndDate = timer.endsAt;
-
-    // Current stage complete nahi hui to loop stop
-    if (!timer.completed) {
-      break;
-    }
-  }
-
-  return {
-    matchingDirects,
-    timers: results
-  };
-}
-
- 
-
-async function validateDirectStageTimerItems(user, items) {
-  const stageItems = items.filter(
-    item => item.source === "plan_stage"
-  );
-
-  for (const item of stageItems) {
-    const subscription = await PackageSubscription.findOne({
-      _id: item.subscriptionId,
-      userId: user.userId
-    }).select("packageAmount");
-
-    if (!subscription) {
-      throw new Error("Selected package subscription was not found.");
-    }
-
-    const packageAmount = Number(subscription.packageAmount);
-    const stageNumber = Number(item.stageNumber);
-
-    const timerData = await syncDirectStageTimers(
-      user,
-      packageAmount
-    );
-
-    // Direct qualification check
-    const matchingDirects =
-      Number(timerData.matchingDirects) || 0;
-
-    const requiredDirects =
-  getPackageRequiredDirects(packageAmount);
-
-const remainingDirects = Math.max(
-  0,
-  requiredDirects - matchingDirects
-);
-
-    // First check whether required Directs are completed
-    if (matchingDirects < requiredDirects) {
-      throw new Error(
-        `Package $${packageAmount}, Stage ${stageNumber}: ` +
-        `You have ${matchingDirects}/${requiredDirects} qualified directs. ` +
-        `You need ${remainingDirects} more qualified direct(s) ` +
-        `to unlock this stage.`
-      );
-    }
-
-    // Then check stage timer
-    const timer = timerData.timers.find(
-      entry => Number(entry.stageNumber) === stageNumber
-    );
-
-    if (!timer) {
-      throw new Error(
-        `Package $${packageAmount}, Stage ${stageNumber} is locked. ` +
-        `Please complete the previous stage timer first.`
-      );
-    }
-
-    if (!timer.startedAt || !timer.endsAt) {
-      throw new Error(
-        `Package $${packageAmount}, Stage ${stageNumber} timer has not started.`
-      );
-    }
-
-    if (
-      !timer.completed ||
-      new Date() < new Date(timer.endsAt)
-    ) {
-      throw new Error(
-        `Package $${packageAmount}, Stage ${stageNumber} ` +
-        ` timer is not completed yet.`
-      );
-    }
-  }
-}
-
-
- 
-
-
-
-async function checkPackageDirectEligibility(user, requiredPackage) {
-  const userPackage = Number(requiredPackage);
-
-  const requiredDirects =
-    getPackageRequiredDirects(userPackage);
-
-  const PACKAGE_LEVELS = [30, 60, 120, 240, 480, 960];
-
-  if (!PACKAGE_LEVELS.includes(userPackage)) {
-    return {
-      allowed: false,
-      message: "Invalid package selected.",
-      packageAmount: userPackage,
-      matchingDirects: 0,
-      requiredDirects
-    };
-  }
-
-  // =========================================
-  // 1. GET USER'S DIRECT REFERRALS
-  // =========================================
-
-  const directUsers = await User.find({
-    sponsorId: user.userId
-  })
-    .select("userId topUpAmount packages")
-    .lean();
-
-  const directIds = directUsers.map(
-    item => Number(item.userId)
-  );
-
-  // =========================================
-  // 2. GET QUALIFIED $30 DIRECT SUBSCRIPTIONS
-  // =========================================
-
-  const subscriptions = directIds.length
-    ? await PackageSubscription.find({
-        userId: { $in: directIds },
-        packageAmount: 30,
-        status: { $in: ["ACTIVE", "COMPLETED"] }
-      })
-        .select(
-          "userId packageAmount activatedAt purchasedAt createdAt"
-        )
-        .lean()
-    : [];
-
-  const matchingDirectIds = new Set(
-    subscriptions.map(item => Number(item.userId))
-  );
-
-  // =========================================
-  // 3. LEGACY PACKAGE SUPPORT
-  // =========================================
-
-  for (const direct of directUsers) {
-    const legacyAmounts = [
-      Number(direct.topUpAmount || 0),
-      ...(Array.isArray(direct.packages)
-        ? direct.packages.map(item =>
-            Number(item.amount || 0)
-          )
-        : [])
-    ];
-
-    if (legacyAmounts.includes(30)) {
-      matchingDirectIds.add(Number(direct.userId));
-    }
-  }
-
-  const matchingDirects = matchingDirectIds.size;
-
-  // =========================================
-  // 4. QUALIFIED DIRECT ACTIVATION DATES
-  // =========================================
-
-  const qualifiedDirectActivationDates = [];
-
-  for (const directId of matchingDirectIds) {
-    const directSubscriptions = subscriptions.filter(
-      subscription =>
-        Number(subscription.userId) === Number(directId)
-    );
-
-    const activationDate = directSubscriptions
-      .map(subscription =>
-        subscription.activatedAt ||
-        subscription.purchasedAt ||
-        subscription.createdAt
-      )
-      .filter(Boolean)
-      .map(date => new Date(date))
-      .filter(date => !isNaN(date.getTime()))
-      .sort((a, b) => a - b)[0];
-
-    if (activationDate) {
-      qualifiedDirectActivationDates.push({
-        userId: Number(directId),
-        activatedAt: activationDate
-      });
-    }
-  }
-
-  qualifiedDirectActivationDates.sort(
-    (a, b) => a.activatedAt - b.activatedAt
-  );
-
-  const eligibilityAchievedAt =
-    qualifiedDirectActivationDates.length >= requiredDirects
-      ? qualifiedDirectActivationDates[requiredDirects - 1].activatedAt
-      : null;
-
-  const qualifyingDirectIds =
-    qualifiedDirectActivationDates
-      .slice(0, requiredDirects)
-      .map(item => item.userId);
-
-  // =========================================
-  // 5. CHECK REQUIRED DIRECTS
-  // =========================================
-
-  if (matchingDirects < requiredDirects) {
-    return {
-      allowed: false,
-      message:
-        `Your $${userPackage} package requires ${requiredDirects} ` +
-        `direct referrals with an active $30 package. ` +
-        `Matching: ${matchingDirects}/${requiredDirects}.`,
-      packageAmount: userPackage,
-      directPackage: 30,
-      matchingDirects,
-      requiredDirects
-    };
-  }
-
-  // =========================================
-  // 6. PACKAGE-WISE HISTORY FILTER
-  // =========================================
-
-  const historyFilter = {
-    userId: Number(user.userId),
-    packageAmount: userPackage
-  };
-
-  let history;
-
-  // =========================================
-  // 7. ATOMIC HISTORY CREATION
-  // =========================================
-
-  try {
-    history = await DirectEligibilityHistory.findOneAndUpdate(
-      historyFilter,
-      {
-        $setOnInsert: {
-          userId: Number(user.userId),
-          packageAmount: userPackage,
-          requiredDirects,
-          achieved: false,
-          achievedAt: null,
-          qualifyingDirectIds: [],
-          source: "package_subscription"
-        }
-      },
-     {
-  upsert: true,
-  returnDocument: "after",
-  setDefaultsOnInsert: true
-}
-    );
-
-  } catch (error) {
-    // Another simultaneous request may have created this record.
-    if (error.code !== 11000) {
-      throw error;
-    }
-
-    history = await DirectEligibilityHistory.findOne(
-      historyFilter
-    );
-
-    if (!history) {
-      throw error;
-    }
-  }
-
-  // =========================================
-  // 8. SAVE QUALIFICATION ONLY ONCE
-  // =========================================
-
-  if (!history.achieved && matchingDirects >= requiredDirects) {
-
-    const achievementTime =
-      eligibilityAchievedAt || new Date();
-
-    await DirectEligibilityHistory.updateOne(
-      {
-        ...historyFilter,
-        achieved: { $ne: true }
-      },
-      {
-        $set: {
-          achieved: true,
-          achievedAt: achievementTime,
-          qualifyingDirectIds:
-            qualifyingDirectIds.length >= requiredDirects
-              ? qualifyingDirectIds
-              : [...matchingDirectIds].slice(0, requiredDirects),
-          requiredDirects
-        }
-      }
-    );
-
-    // Get the latest saved history
-    history = await DirectEligibilityHistory.findOne(
-      historyFilter
-    );
-  }
-
-  // =========================================
-  // 9. FINAL RESPONSE
-  // =========================================
-
-  return {
-    allowed: true,
-    message: "Package eligibility completed.",
-    packageAmount: userPackage,
-    matchingDirects,
-    requiredDirects,
-    eligibilityAchieved: Boolean(history?.achieved),
-    eligibilityAchievedAt: history?.achievedAt || null
-  };
-}
-
- 
-
-async function checkSelectedPackageStageEligibility(user, items) {
-  const stageItems = items.filter(
-    item => item.source === "plan_stage"
-  );
-
-  const requiredPackages = new Set();
-
-  for (const item of stageItems) {
-    const subscription = await PackageSubscription.findOne({
-      _id: item.subscriptionId,
-      userId: user.userId
-    }).select("packageAmount");
-
-    if (!subscription) {
-      throw new Error("Selected package subscription was not found.");
-    }
-
-    requiredPackages.add(Number(subscription.packageAmount));
-  }
-
-  for (const packageAmount of requiredPackages) {
-    const eligibility = await checkPackageDirectEligibility(
-      user,
-      packageAmount
-    );
-
-    if (!eligibility.allowed) {
-      return eligibility;
-    }
-  }
-
-  return null;
-}
-
-// GET: logged-in user's withdrawable balances, including package-wise stages.
- router.get("/withdrawable/:userId", authMiddleware, async (req, res) => {
+router.get("/withdrawable/:userId", authMiddleware, async (req, res) => {
   try {
     const requestedId = Number(req.params.userId);
     const loggedInId = Number(req.user.userId);
 
-    if (!Number.isFinite(requestedId) || requestedId !== loggedInId) {
+    if (
+      !Number.isFinite(requestedId) ||
+      requestedId !== loggedInId
+    ) {
       return res.status(403).json({
+        success: false,
         message: "Access denied."
       });
     }
@@ -2673,91 +1363,78 @@ async function checkSelectedPackageStageEligibility(user, items) {
 
     if (!user) {
       return res.status(404).json({
+        success: false,
         message: "User not found."
       });
     }
 
-    // ==========================================
-    // EXISTING PACKAGE STAGE BALANCES
-    // ==========================================
-
-    const packageSubscriptions =
-      await getPackageStageBalances(loggedInId);
-
-    // ==========================================
-    // NEW SEPARATE DIRECT STAGE TIMER
-    // ==========================================
-
-   const directTimerData = [];
-
-for (const packageAmount of PACKAGE_AMOUNTS) {
-  const timerData = await syncDirectStageTimers(
-    user,
-    packageAmount
-  );
-
-  directTimerData.push({
-    packageAmount,
-    matchingDirects: timerData.matchingDirects,
-    timers: timerData.timers
-  });
-}
-
-    // ==========================================
-    // RESPONSE
-    // ==========================================
-
     return res.json({
+      success: true,
+
       walletBalance: Number(user.walletBalance) || 0,
+
       direct: Number(user.directIncome) || 0,
       level: Number(user.levelIncome) || 0,
-      plan: Number(user.planIncome) || 0,
-      reward: Number(user.rewardIncome) || 0,
-      pool: Number(user.poolIncome) || 0,
+      roi: Number(user.roiIncome) || 0,
 
-      // Existing package timer system
-      packageSubscriptions,
-
-      // NEW separate direct timer system
-    directStageTimers: directTimerData,
+      totalDirectIncome: Number(user.totalDirectIncome) || 0,
+      totalLevelIncome: Number(user.totalLevelIncome) || 0,
+      totalRoiIncome: Number(user.totalRoiIncome) || 0,
 
       isUserToppedUp: Boolean(user.isToppedUp)
     });
 
-  } catch (err) {
-    console.error("Withdrawable balance error:", err);
+  } catch (error) {
+    console.error("Withdrawable balance error:", error);
 
     return res.status(500).json({
+      success: false,
       message: "Unable to load balances."
     });
   }
 });
 
-// POST: withdrawal — 10% fee, remaining 50/50 split.
+
+// ============================================================
+// 6. NORMAL WITHDRAWAL
+// 10% FEE
+// REMAINING AMOUNT = 50% WALLET + 50% WITHDRAWAL
+// ============================================================
+
 router.post("/withdraw", authMiddleware, async (req, res) => {
   try {
+    const userId = Number(req.user.userId);
+
     const user = await User.findOne({
-      userId: Number(req.user.userId)
+      userId
     });
 
     if (!user) {
       return res.status(404).json({
+        success: false,
         message: "User not found."
       });
     }
 
-    // LEADER CANNOT WITHDRAW
-// LEADER CANNOT WITHDRAW OR TRANSFER INCOME TO WALLET
-if (String(user.role).toLowerCase() === "leader") {
-  return res.status(403).json({
-    success: false,
-    message: "Leader accounts are not allowed to withdraw or credit income to wallet."
-  });
-}
+    // Leader restriction
+    if (String(user.role).toLowerCase() === "leader") {
+      return res.status(403).json({
+        success: false,
+        message: "Leader accounts are not allowed to withdraw."
+      });
+    }
 
     if (!user.isToppedUp) {
       return res.status(400).json({
+        success: false,
         message: "An active top-up is required."
+      });
+    }
+
+    if (!req.body.transactionPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Transaction password is required."
       });
     }
 
@@ -2768,6 +1445,7 @@ if (String(user.role).toLowerCase() === "leader") {
 
     if (!passwordOk) {
       return res.status(403).json({
+        success: false,
         message: "Invalid transaction password."
       });
     }
@@ -2775,34 +1453,15 @@ if (String(user.role).toLowerCase() === "leader") {
     const { normalized, total } =
       normalizeWalletItems(req.body.items);
 
-    validateWalletItems(
-      user,
-      normalized.filter(item => item.source !== "plan_stage")
-    );
+    validateWalletItems(user, normalized);
 
-    await validatePackageStageItems(user, normalized);
-
-    await validateDirectStageTimerItems(user, normalized);
-
-
-    const eligibility = await checkSelectedPackageStageEligibility(
-      user,
-      normalized
-    );
-
-    if (eligibility) {
-      return res.status(403).json({
-        success: false,
-        message: eligibility.message,
-        requiredPackage: eligibility.packageAmount,
-        matchingDirects: eligibility.matchingDirects,
-        requiredDirects: 2
-      });
-    }
-
+    // Fee and split calculation
     const fee = Math.round(total * 10) / 100;
+
     const net = Math.round((total - fee) * 100) / 100;
+
     const toWallet = Math.round((net / 2) * 100) / 100;
+
     const toWithdrawal = Math.round((net - toWallet) * 100) / 100;
 
     const report = {
@@ -2814,7 +1473,7 @@ if (String(user.role).toLowerCase() === "leader") {
       splitPercentage: 50
     };
 
-    // Dry-run: no balance or transaction changes.
+    // Dry run
     if (req.body.dryRun === true) {
       return res.json({
         success: true,
@@ -2825,49 +1484,38 @@ if (String(user.role).toLowerCase() === "leader") {
 
     if (!user.walletAddress) {
       return res.status(400).json({
+        success: false,
         message: "Please add your withdrawal wallet address first."
       });
     }
 
-    // Deduct regular income sources.
-    // Stage balances are deducted through the stage ledger.
-    for (const item of normalized) {
-      if (item.source !== "plan_stage") {
-        deductIncome(user, item.source, item.amount);
+    // Deduct selected income and update wallet atomically.
+    const updatedUser = await deductIncomeBalances(
+      userId,
+      normalized,
+      {
+        walletBalance: toWallet,
+        totalWithdrawn: toWithdrawal
       }
-    }
+    );
 
-    user.walletBalance =
-      (Number(user.walletBalance) || 0) + toWallet;
-
-    user.totalWithdrawn =
-      (Number(user.totalWithdrawn) || 0) + toWithdrawal;
-
-    await user.save();
-
+    // Withdrawal request
     if (toWithdrawal > 0) {
       await Withdrawal.create({
-        userId: user.userId,
+        userId,
         source: "income_withdrawal",
         grossAmount: total,
         fee,
         netAmount: toWithdrawal,
-        walletAddress: user.walletAddress,
+        walletAddress: updatedUser.walletAddress,
         status: "pending",
         date: new Date()
       });
     }
 
-    // Pending stage entries reserve stage funds.
-    await createPackageStageWithdrawalLedger(
-      user,
-      normalized,
-      "pending",
-      "Package stage withdrawal request:"
-    );
-
+    // Transaction ledger
     await Transaction.create({
-      userId: user.userId,
+      userId,
       type: "withdrawal",
       source: "income_withdrawal",
       amount: total,
@@ -2875,62 +1523,84 @@ if (String(user.role).toLowerCase() === "leader") {
       fee,
       netAmount: toWithdrawal,
       description:
-        `Withdrawal request: $${toWithdrawal} after fee and 50% split.`,
+        `Withdrawal request: $${toWithdrawal} after 10% fee and 50/50 split.`,
       status: "pending",
       date: new Date()
     });
 
-    await Transaction.create({
-      userId: user.userId,
-      type: "credit",
-      source: "system",
-      amount: toWallet,
-      description:
-        `Wallet credit: $${toWallet} (50% of net withdrawal amount).`,
-      status: "success",
-      date: new Date()
-    });
+    // Wallet credit ledger
+    if (toWallet > 0) {
+      await Transaction.create({
+        userId,
+        type: "credit",
+        source: "system",
+        amount: toWallet,
+        walletBalance: updatedUser.walletBalance,
+        description:
+          `Wallet credit: $${toWallet} (50% of net withdrawal amount).`,
+        status: "success",
+        date: new Date()
+      });
+    }
 
     return res.json({
       success: true,
       message: "Withdrawal request submitted successfully.",
       report,
-      walletBalance: user.walletBalance
+      walletBalance: Number(updatedUser.walletBalance) || 0
     });
 
-  } catch (err) {
-    console.error("Withdrawal error:", err);
+  } catch (error) {
+    console.error("Withdrawal error:", error);
 
     return res.status(400).json({
-      message: err.message || "Withdrawal failed."
+      success: false,
+      message: error.message || "Withdrawal failed."
     });
   }
 });
 
-// POST: credit to wallet — package direct condition + 10% fee.
+
+// ============================================================
+// 7. CREDIT INCOME TO WALLET
+// 10% FEE, REMAINING 90% TO WALLET
+// ============================================================
+
 router.post("/credit-to-wallet", authMiddleware, async (req, res) => {
   try {
+    const userId = Number(req.user.userId);
+
     const user = await User.findOne({
-      userId: Number(req.user.userId)
+      userId
     });
 
     if (!user) {
       return res.status(404).json({
+        success: false,
         message: "User not found."
       });
     }
 
-    // LEADER CANNOT WITHDRAW OR TRANSFER INCOME TO WALLET
-if (String(user.role).toLowerCase() === "leader") {
-  return res.status(403).json({
-    success: false,
-    message: "Leader accounts are not allowed to withdraw or credit income to wallet."
-  });
-}
+    // Leader restriction
+    if (String(user.role).toLowerCase() === "leader") {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Leader accounts are not allowed to credit income to wallet."
+      });
+    }
 
     if (!user.isToppedUp) {
       return res.status(400).json({
+        success: false,
         message: "An active top-up is required."
+      });
+    }
+
+    if (!req.body.transactionPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Transaction password is required."
       });
     }
 
@@ -2941,6 +1611,7 @@ if (String(user.role).toLowerCase() === "leader") {
 
     if (!passwordOk) {
       return res.status(403).json({
+        success: false,
         message: "Invalid transaction password."
       });
     }
@@ -2948,53 +1619,22 @@ if (String(user.role).toLowerCase() === "leader") {
     const { normalized, total } =
       normalizeWalletItems(req.body.items);
 
-    validateWalletItems(
-      user,
-      normalized.filter(item => item.source !== "plan_stage")
-    );
-
-    await validatePackageStageItems(user, normalized);
-
-
-    await validateDirectStageTimerItems(user, normalized);
-
-    const eligibility = await checkSelectedPackageStageEligibility(
-      user,
-      normalized
-    );
-
-    if (eligibility) {
-      return res.status(403).json({
-        success: false,
-        message: eligibility.message,
-        requiredPackage: eligibility.packageAmount,
-        matchingDirects: eligibility.matchingDirects,
-        requiredDirects: 2
-      });
-    }
+    validateWalletItems(user, normalized);
 
     const fee = Math.round(total * 10) / 100;
+
     const net = Math.round((total - fee) * 100) / 100;
 
-    for (const item of normalized) {
-      if (item.source !== "plan_stage") {
-        deductIncome(user, item.source, item.amount);
-      }
-    }
-
-    user.walletBalance =
-      (Number(user.walletBalance) || 0) + net;
-
-    await user.save();
-
-    // Successful ledger entries deduct the selected stage balance.
-    await createPackageStageWithdrawalLedger(
-      user,
+    // Deduct income and credit wallet atomically.
+    const updatedUser = await deductIncomeBalances(
+      userId,
       normalized,
-      "success",
-      "Package stage credited to wallet:"
+      {
+        walletBalance: net
+      }
     );
 
+    // Individual income transaction records
     for (const item of normalized) {
       const itemFee = Math.round(item.amount * 10) / 100;
 
@@ -3002,26 +1642,16 @@ if (String(user.role).toLowerCase() === "leader") {
         Math.round((item.amount - itemFee) * 100) / 100;
 
       await Transaction.create({
-        userId: user.userId,
+        userId,
         type: "credit_to_wallet",
         source: item.source,
         amount: itemNet,
         grossAmount: item.amount,
         fee: itemFee,
         netAmount: itemNet,
-        walletBalance: user.walletBalance,
-
-        subscriptionId: item.source === "plan_stage"
-          ? item.subscriptionId
-          : undefined,
-
-        stageNumber: item.source === "plan_stage"
-          ? item.stageNumber
-          : undefined,
-
+        walletBalance: updatedUser.walletBalance,
         description:
           `Credited $${itemNet} after 10% fee (${getSourceDescription(item.source)}).`,
-
         status: "success",
         date: new Date()
       });
@@ -3033,316 +1663,24 @@ if (String(user.role).toLowerCase() === "leader") {
       totalRequested: total,
       fee,
       netAmount: net,
-      walletBalance: user.walletBalance
+      walletBalance: Number(updatedUser.walletBalance) || 0
     });
 
-  } catch (err) {
-    console.error("Credit-to-wallet error:", err);
+  } catch (error) {
+    console.error("Credit-to-wallet error:", error);
 
     return res.status(400).json({
-      message: err.message || "Credit to wallet failed."
+      success: false,
+      message: error.message || "Credit to wallet failed."
     });
   }
 });
 
-
-// router.post("/promo-withdraw", authMiddleware, async (req, res) => {
-//   try {
-//     const {
-//       items,
-//       transactionPassword,
-//       dryRun = false
-//     } = req.body;
-
-//     const currentUser = await User.findOne({
-//       userId: req.user.userId
-//     });
-
-//     if (!currentUser) {
-//       return res.status(404).json({ message: "User not found" });
-//     }
-
-//     // Role Security Check
-//     if (String(currentUser.role || "").toLowerCase() !== "promo") {
-//       return res.status(403).json({
-//         message: "Unauthorized: For promo users only."
-//       });
-//     }
-
-//     // Transaction Password Check
-//     if (
-//       typeof transactionPassword !== "string" ||
-//       typeof currentUser.transactionPassword !== "string" ||
-//       transactionPassword.toLowerCase() !==
-//         currentUser.transactionPassword.toLowerCase()
-//     ) {
-//       return res.status(403).json({
-//         message: "Invalid Transaction Password."
-//       });
-//     }
-
-//     // Withdrawal Amount Calculation
-//     if (!Array.isArray(items) || items.length === 0) {
-//       return res.status(400).json({
-//         message: "Please select a withdrawal amount."
-//       });
-//     }
-
-//     let totalAmt = 0;
-
-//     for (const item of items) {
-//       const amount = Number(item.amount);
-
-//       if (!Number.isFinite(amount) || amount <= 0) {
-//         return res.status(400).json({
-//           message: "Invalid withdrawal amount."
-//         });
-//       }
-
-//       totalAmt += Math.floor(amount);
-//     }
-
-//     // Minimum $10
-//     if (totalAmt < 10) {
-//       return res.status(400).json({
-//         message: "Minimum withdrawal amount is $10."
-//       });
-//     }
-
-//     // Maximum $1000
-//     if (totalAmt > 1000) {
-//       return res.status(400).json({
-//         message: "Maximum withdrawal amount is $1000."
-//       });
-//     }
-
-//     // Multiples of $10
-//     if (totalAmt % 10 !== 0) {
-//       return res.status(400).json({
-//         message: "Withdrawal amount must be in multiples of $10."
-//       });
-//     }
-
-//     // ==========================================
-//     // 2. 🔥 90% ARRAY / 10% DATABASE LOGIC
-//     // ==========================================
-//     const indianNames = [
-    
-//     ];
-
-//     let randomName = "";
-//     let randomFakeId = "";
-
-//     // 🎲 90% ARRAY / 10% DATABASE LOGIC
-//     const chance = Math.random() * 100;
-
-//     if (chance <= 90) {
-//       // 90%: Random name and ID
-//       randomName =
-//         indianNames[Math.floor(Math.random() * indianNames.length)];
-
-//       randomFakeId = Math.floor(1000000 + Math.random() * 9000000);
-//     } else {
-//       // 10%: FakeUser database se 3 din purana user
-//       const FakeUser = require("../models/FakeUser");
-
-//       const threeDaysAgo = new Date();
-//       threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-
-//       const fakeUsers = await FakeUser.aggregate([
-//         { $match: { date: { $lte: threeDaysAgo } } },
-//         { $sample: { size: 1 } }
-//       ]);
-
-//       if (fakeUsers && fakeUsers.length > 0) {
-//         randomName = fakeUsers[0].name;
-//         randomFakeId = fakeUsers[0].userId;
-//       } else {
-//         // Fallback
-//         randomName =
-//           indianNames[Math.floor(Math.random() * indianNames.length)];
-
-//         randomFakeId = Math.floor(1000000 + Math.random() * 9000000);
-//       }
-//     }
-
-//     // ==========================================
-//     // 3. WITHDRAWAL REPORT
-//     // ==========================================
-
-//     const totalFee = totalAmt * 0.10;
-//     const netAmountAfterFee = totalAmt - totalFee;
-
-//     const finalReport = {
-//       totalRequested: totalAmt,
-//       totalFeeDeducted: totalFee,
-//       totalNetUSDT: netAmountAfterFee,
-//       totalToTopupWallet: 0,
-//       teamSizeTracked: 1000,
-//       communityPercentage: 100
-//     };
-
-//     // ==========================================
-//     // 4. DRY RUN - PREVIEW ONLY
-//     // ==========================================
-
-//     if (dryRun === true) {
-//       return res.json({
-//         success: true,
-//         dryRun: true,
-//         generatedId: randomFakeId,
-//         name: randomName,
-//         message: `Demo withdrawal preview of $${totalAmt}.`,
-//         report: finalReport
-//       });
-//     }
-
-//     // ==========================================
-//     // 5. CONFIRMED DEMO WITHDRAWAL
-//     // ==========================================
-
-//     const DummyTransaction = require("../models/DummyTransaction");
-
-//     await DummyTransaction.create({
-//       userId: currentUser.userId,
-//       generatedId: randomFakeId,
-//       amount: totalAmt,
-//       type: "Withdrawal",
-//       description: `DEMO withdrawal of $${totalAmt} for promo ID ${randomFakeId}`,
-//       date: new Date()
-//     });
-
-//     // ==========================================
-//     // 6. SUCCESS RESPONSE
-//     // ==========================================
-
-//     return res.json({
-//       success: true,
-//       dryRun: false,
-//       generatedId: randomFakeId,
-//       name: randomName,
-//       message: `Demo withdrawal of $${totalAmt} recorded successfully.`,
-//       report: finalReport
-//     });
-
-//   } catch (err) {
-//     console.error("Promo Withdraw Simulation Error:", err);
-
-//     return res.status(500).json({
-//       message: "Server processing error: " + err.message
-//     });
-//   }
-// });
-// ---------------------------
-// INSTANT WITHDRAW ROUTE
-// For direct, level, spin only with fee
-// Atomic and race-condition safe
-// ---------------------------
+// ============================================================
+// END OF NEW WITHDRAWAL SYSTEM
+// ============================================================
  
-
-
-// ==========================================
-// PROMO DEMO WITHDRAWAL HISTORY
-// ==========================================
-
-
-
-// router.get("/promo-demo-withdrawals", authMiddleware, async (req, res) => {
-//   try {
-//     // Verify logged-in user
-//     const currentUser = await User.findOne({
-//       userId: Number(req.user.userId)
-//     }).select("userId");
-
-//     if (!currentUser) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "User not found"
-//       });
-//     }
-
-//     const DummyTransaction = require("../models/DummyTransaction");
-
-//     // 1. REAL WITHDRAWAL REQUESTS
-//     const realWithdrawals = await Withdrawal.find({
-//       source: "income_withdrawal"
-//     })
-//       .select("userId grossAmount netAmount status date createdAt source")
-//       .sort({ date: -1 })
-//       .limit(500)
-//       .lean();
-
-//     // 2. PROMO GENERATED RECORDS
-//     const promoWithdrawals = await DummyTransaction.find({
-//       type: "Withdrawal",
-//       description: /simulated/i
-//     })
-//       .sort({ createdAt: -1 })
-//       .limit(500)
-//       .lean();
-
-//     // Collect user IDs for actual member names
-//     const userIds = [
-//       ...new Set(realWithdrawals.map(item => Number(item.userId)))
-//     ];
-
-//     const users = await User.find({
-//       userId: { $in: userIds }
-//     }).select("userId name username").lean();
-
-//     const userMap = new Map(
-//       users.map(user => [
-//         Number(user.userId),
-//         user.name || user.username || "Member"
-//       ])
-//     );
-
-//     // Format real withdrawals
-//     const formattedReal = realWithdrawals.map(item => ({
-//       _id: `real-${item._id}`,
-//       userId: item.userId,
-//       displayName: userMap.get(Number(item.userId)) || "Member",
-//       amount: Number(item.grossAmount || item.netAmount || 0),
-//       createdAt: item.date || item.createdAt,
-//       status: item.status || "pending",
-//       recordType: "Real Withdrawal"
-//     }));
-
-//     // Format promo records
-//     const formattedPromo = promoWithdrawals.map(item => ({
-//       _id: `promo-${item._id}`,
-//       userId: item.userId,
-//       displayName: item.displayName || "Member",
-//       amount: Number(item.amount || 0),
-//       createdAt: item.createdAt || item.date,
-//       status: "sample",
-//       recordType: "Sample Activity"
-//     }));
-
-//     // Combine both lists
-//     const data = [
-//       ...formattedReal,
-//       ...formattedPromo
-//     ].sort(
-//       (a, b) =>
-//         new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-//     ).slice(0, 500);
-
-//     return res.json({
-//       success: true,
-//       data
-//     });
-
-//   } catch (error) {
-//     console.error("All Withdrawals API Error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Unable to fetch withdrawal records"
-//     });
-//   }
-// });
-
+ 
 router.get("/promo-demo-withdrawals", authMiddleware, async (req, res) => {
   try {
     // Verify logged-in user
@@ -3723,101 +2061,7 @@ if (
     res.status(500).json({ success: false, message: 'Server error' });
   }
 });
-
-// 🔹 Get Transaction History
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// router.get('/history/:userId', async (req, res) => {
-//   try {
-//     const rawUserId = req.params.userId;
-//     const userIdNum = Number(rawUserId);
-
-//     // Agar ID galat hai, toh safe format mein khali array bhejo
-//     if (isNaN(userIdNum)) {
-//       return res.status(400).json({ success: false, history: [] });
-//     }
-
-//     console.log(`\n🔎 LEDGER REQUEST: User ${userIdNum}`);
-
-//     // 1. Database Query (.lean() ke sath fast data fetch karne ke liye)
-//     const allTxs = await Transaction.find({
-//       $or: [
-//         { userId: userIdNum },
-//         { toUserId: userIdNum },
-//         { fromUserId: userIdNum }
-//       ]
-//     }).sort({ date: -1, createdAt: -1 }).lean(); 
-
-//     // ✅ Allowed list (Isme fast_track shamil hai)
-//     const allowedTypes = [
-//       "deposit", "credit_to_wallet", "credit", "transfer", 
-//       "topup", "debit_topup", "withdrawal", "manual_credit", 
-//       "manual_debit", "fast_track"
-//     ];
-
-//     // 2. Filter & Clean Data (Sab kuch yahin saaf ho jayega)
-//     const cleanHistory = allTxs
-//       .filter(t => {
-//         if (!t || !t.type) return false;
-        
-//         // Unwanted types hatao
-//         if (!allowedTypes.includes(t.type)) return false;
-
-//         // Auto-pool / Promotion ka kachra saaf karo
-//         const desc = (t.description || "").toLowerCase();
-//         if (desc.includes("auto-pool") || desc.includes("promotion")) return false;
-
-//         // 🔥 Fast Track sirf asli owner (Sponsor) ko dikhe
-//         if (t.type === 'fast_track') {
-//            return String(t.userId) === String(rawUserId);
-//         }
-
-//         return true;
-//       })
-//       .map(t => {
-//         // 💰 DECIMAL 128 FIX: Backend se hi amount ko Number bana kar bhejo
-//         // Isse frontend par kabhi Object wala ya .toFixed() error nahi aayega!
-//         let safeAmount = 0;
-//         let safeGross = 0;
-
-//         // Extract Amount
-//         if (t.amount && t.amount.$numberDecimal) safeAmount = parseFloat(t.amount.$numberDecimal);
-//         else safeAmount = parseFloat(t.amount) || 0;
-
-//         // Extract Gross Amount
-//         if (t.grossAmount && t.grossAmount.$numberDecimal) safeGross = parseFloat(t.grossAmount.$numberDecimal);
-//         else safeGross = parseFloat(t.grossAmount) || 0;
-
-//         return {
-//           ...t,
-//           amount: safeAmount,
-//           grossAmount: safeGross
-//         };
-//       });
-
-//     console.log(`✨ SENDING: ${cleanHistory.length} clean items to frontend\n`);
-    
-//     // Hamesha { success: true, history: [...] } format me bhejein
-//     res.json({ success: true, history: cleanHistory });
-
-//   } catch (err) {
-//     console.error("Route Error:", err);
-//     // Crash hone par bhi array bhejo taaki frontend white screen na de
-//     res.status(500).json({ success: false, history: [] });
-//   }
-// });
-
-  
+ 
 
 
  
@@ -3939,10 +2183,7 @@ if (
 });
 
 
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\wallet.js
-
-// ... (Aapka pehle ka code) ...
-
+ 
 // 🟢 NAYA ROUTE YAHAN PASTE KARO 👇
 router.get('/my-level-team/:userId', authMiddleware, async (req, res) => {
     try {
@@ -4049,511 +2290,7 @@ if (
 
 
 
-
-// ==========================================
-// ✅ UPDATED ROUTE: Get User Wallet & Income Stats
-// (Isko file mein sabse NEECHE rakho)
-// ==========================================
-// ✅ FINAL ROUTE: Get User Wallet & Income Stats
-// (Isko file mein sabse NEECHE rakho)
-// ==========================================
-// 🔥 1. Yahan 'authMiddleware' add kiya gaya hai
-// router.get("/:userId", authMiddleware, async (req, res) => {
-//   try {
-//     const userId = Number(req.params.userId);
-//     const loggedInUserId = Number(req.user.userId); 
-
-//     // 🔥 SECURITY LOCK
-//     if (req.user.role !== 'admin' && userId !== loggedInUserId) {
-//       return res.status(403).json({ success: false, message: "Unauthorized access: You can only view your own profile." });
-//     }
-    
-//     // 1. User validation 
-//     const user = await User.findOne({ userId }).select('-password -txnPassword -__v');
-//     if (!user) {
-//       return res.status(404).json({ success: false, message: "User not found" });
-//     }
-
-//     // 🔥 FIX FOR OLD DATA: Reward Income update
-//     if (!user.totalRewardIncome && user.rewardIncome > 0) {
-//         user.totalRewardIncome = user.rewardIncome;
-//         await user.save(); 
-//     }
-
-//     // 2. Lifetime incomes nikalna 
-//     const life = await getLifetimeIncomes(userId);
-
-//     // 3. Current Plan Income calculation
-//     const planKeys = ["plan1", "plan2", "plan3", "plan4", "plan5", "plan6"];
-//     let currentTotalPlanIncome = 0;
-
-//     planKeys.forEach(key => {
-//       currentTotalPlanIncome += calculatePackageEarnings(user.packages, key);
-//     });
-
-//     // 4. Final Response 
-//     res.json({
-//       success: true,
-//       user: user, 
-//       walletBalance: user.walletBalance || 0,
-      
-//       // ✅ DASHBOARD LIFETIME TOTALS (Inka data box me dikhta hai)
-//       income: {
-//          totalDirectIncome: life.direct || user.totalDirectIncome || user.directIncome || 0,
-//          totalLevelIncome:  life.level  || user.totalLevelIncome || user.levelIncome || 0,
-//          totalRewardIncome: life.reward || user.totalRewardIncome || user.rewardIncome || 0,
-//          totalSpinIncome:   life.spin   || user.totalSpinIncome || user.spinIncome || 0,
-//          totalFastTrackIncome: user.totalFastTrackIncome || user.fastTrackIncome || 0,
-//          planIncome: currentTotalPlanIncome || 0,
-         
-//          // 🔥 NAYA: STAKING INCOMES YAHAN ADD KI HAIN 🔥
-//          cctStakingIncome: user.cctStakingIncome || 0,
-//          cctStakingDirectIncome: user.cctStakingDirectIncome || 0,
-//          cctStakingLevelIncome: user.cctStakingLevelIncome || 0
-//       },
-
-//       // ✅ CURRENT WITHDRAWABLE BALANCES
-//       directIncome: user.directIncome || 0,
-//       levelIncome:  user.levelIncome || 0,
-//       spinIncome:   user.spinIncome || 0,
-//       rewardIncome: user.rewardIncome || 0, 
-//       fastTrackIncome: user.fastTrackIncome || 0, 
-
-//       // Sabka total (Staking isme alag rakha hai dashboard design ke hisaab se)
-//       totalLifetimeIncome: (
-//         (life.direct || 0) + 
-//         (life.level || 0) + 
-//         (currentTotalPlanIncome || 0) + 
-//         (life.spin || 0) + 
-//         (life.reward || 0) + 
-//         (user.totalFastTrackIncome || 0)
-//       )
-//     });
-
-//   } catch (err) {
-//     console.error("Fetch Wallet Error:", err);
-//     res.status(500).json({ success: false, message: "Server error while fetching wallet" });
-//   }
-// });
-
-// router.get("/:userId", authMiddleware, async (req, res) => {
-//   try {
-//     const userId = Number(req.params.userId);
-//     const loggedInUserId = Number(req.user.userId); 
-
-//     // 🔥 SECURITY LOCK
-//     if (req.user.role !== 'admin' && userId !== loggedInUserId) {
-//       return res.status(403).json({ success: false, message: "Unauthorized access: You can only view your own profile." });
-//     }
-    
-//     // 1. User validation 
-//     const user = await User.findOne({ userId }).select('-password -txnPassword -__v');
-//     if (!user) {
-//       return res.status(404).json({ success: false, message: "User not found" });
-//     }
-
-//     // 🔥 FIX FOR OLD DATA: Reward Income update
-//     if (!user.totalRewardIncome && user.rewardIncome > 0) {
-//         user.totalRewardIncome = user.rewardIncome;
-//         await user.save(); 
-//     }
-
-//     // 2. Lifetime incomes nikalna 
-//     const life = await getLifetimeIncomes(userId);
-
-//     // 3. Current Plan Income calculation
-//     const planKeys = ["plan1", "plan2", "plan3", "plan4", "plan5", "plan6"];
-//     let currentTotalPlanIncome = 0;
-
-//     planKeys.forEach(key => {
-//       currentTotalPlanIncome += calculatePackageEarnings(user.packages, key);
-//     });
-
-//     // =========================================================
-//     // 🔥 NAYA: ACTIVE DOWNLINE TEAM CALCULATION (For Dashboard)
-//     // =========================================================
-//     const allUsersForTeam = await User.find({}, 'userId sponsorId isToppedUp').lean();
-//     const directMap = new Map();
-//     for (let u of allUsersForTeam) {
-//         if (u.sponsorId) {
-//             if (!directMap.has(u.sponsorId)) directMap.set(u.sponsorId, []);
-//             directMap.get(u.sponsorId).push(u);
-//         }
-//     }
-    
-//     let totalPaidTeam = 0;
-//     let paidDirects = 0;
-//     let queue = [...(directMap.get(user.userId) || [])];
-    
-//     for (let d of queue) {
-//         if (d.isToppedUp) paidDirects++;
-//     }
-
-//     while (queue.length > 0) {
-//         const current = queue.shift();
-//         if (current.isToppedUp) totalPaidTeam++; 
-//         const children = directMap.get(current.userId) || [];
-//         for (let child of children) queue.push(child);
-//     }
-
-//     // Withdrawal ke logic ke hisaab se directs ko minus kar rahe hain
-//     let validTeamSize = Math.max(0, totalPaidTeam - paidDirects);
-
-//     // 🔥 VIP ID Ke Liye Custom Boost
-//     if (user.userId === "1054948" || user.userId === 1054948) { 
-//         validTeamSize += 10000; 
-//     }
-
-//     // 4. Final Response 
-//     res.json({
-//       success: true,
-//       user: user, 
-//       walletBalance: user.walletBalance || 0,
-      
-//       // 🔥 YAHAN ACTIVE DOWNLINE COUNT BHEJ DIYA FRONTEND KE LIYE
-//       activeDownlineCount: validTeamSize,
-      
-//       // ✅ DASHBOARD LIFETIME TOTALS (Inka data box me dikhta hai)
-//       income: {
-//          totalDirectIncome: life.direct || user.totalDirectIncome || user.directIncome || 0,
-//          totalLevelIncome:  life.level  || user.totalLevelIncome || user.levelIncome || 0,
-//          totalRewardIncome: life.reward || user.totalRewardIncome || user.rewardIncome || 0,
-//          totalSpinIncome:   life.spin   || user.totalSpinIncome || user.spinIncome || 0,
-//          totalFastTrackIncome: user.totalFastTrackIncome || user.fastTrackIncome || 0,
-//          planIncome: currentTotalPlanIncome || 0,
-         
-//          // 🔥 NAYA: STAKING INCOMES YAHAN ADD KI HAIN 🔥
-//          cctStakingIncome: user.cctStakingIncome || 0,
-//          cctStakingDirectIncome: user.cctStakingDirectIncome || 0,
-//          cctStakingLevelIncome: user.cctStakingLevelIncome || 0
-//       },
-
-//       // ✅ CURRENT WITHDRAWABLE BALANCES
-//       directIncome: user.directIncome || 0,
-//       levelIncome:  user.levelIncome || 0,
-//       spinIncome:   user.spinIncome || 0,
-//       rewardIncome: user.rewardIncome || 0, 
-//       fastTrackIncome: user.fastTrackIncome || 0, 
-
-//       // Sabka total (Staking isme alag rakha hai dashboard design ke hisaab se)
-//       totalLifetimeIncome: (
-//         (life.direct || 0) + 
-//         (life.level || 0) + 
-//         (currentTotalPlanIncome || 0) + 
-//         (life.spin || 0) + 
-//         (life.reward || 0) + 
-//         (user.totalFastTrackIncome || 0)
-//       )
-//     });
-
-//   } catch (err) {
-//     console.error("Fetch Wallet Error:", err);
-//     res.status(500).json({ success: false, message: "Server error while fetching wallet" });
-//   }
-// });
-
-
-// router.get("/:userId", authMiddleware, async (req, res) => {
-//   try {
-//     const userId = Number(req.params.userId);
-//     const loggedInUserId = Number(req.user.userId); 
-
-//     // 🔥 SECURITY LOCK
-//     if (req.user.role !== 'admin' && userId !== loggedInUserId) {
-//       return res.status(403).json({ success: false, message: "Unauthorized access: You can only view your own profile." });
-//     }
-    
-//     // 1. User validation 
-//     const user = await User.findOne({ userId }).select('-password -txnPassword -__v');
-//     if (!user) {
-//       return res.status(404).json({ success: false, message: "User not found" });
-//     }
-
-//     // 🔥 FIX FOR OLD DATA: Reward Income update
-//     if (!user.totalRewardIncome && user.rewardIncome > 0) {
-//         user.totalRewardIncome = user.rewardIncome;
-//         await user.save(); 
-//     }
-
-//     // 2. Lifetime incomes nikalna 
-//     const life = await getLifetimeIncomes(userId);
-
-//     // 3. Current Plan Income calculation
-//     const planKeys = ["plan1", "plan2", "plan3", "plan4", "plan5", "plan6"];
-//     let currentTotalPlanIncome = 0;
-
-//     planKeys.forEach(key => {
-//       currentTotalPlanIncome += calculatePackageEarnings(user.packages, key);
-//     });
-
-//     // =========================================================
-//     // 🔥 NAYA: ACTIVE DOWNLINE TEAM & LEVEL TARGET CALCULATION
-//     // =========================================================
-//     const allUsersForTeam = await User.find({}, 'userId sponsorId isToppedUp').lean();
-//     const directMap = new Map();
-    
-//     for (let u of allUsersForTeam) {
-//         if (u.sponsorId) {
-//             if (!directMap.has(u.sponsorId)) directMap.set(u.sponsorId, []);
-//             directMap.get(u.sponsorId).push(u);
-//         }
-//     }
-    
-//     // ✅ ADMIN WALE LEVEL TARGETS YAHAN ADD KIYE
-//     const levelTargets = {
-//         1: { required: 1, maxIncome: 10 },
-//         2: { required: 2, maxIncome: 20 },
-//         3: { required: 4, maxIncome: 40 },
-//         4: { required: 8, maxIncome: 80 },
-//         5: { required: 15, maxIncome: 150 },
-//         6: { required: 20, maxIncome: 200 },
-//         7: { required: 50, maxIncome: 500 },
-//         8: { required: 70, maxIncome: 700 },
-//         9: { required: 100, maxIncome: 1000 },
-//         10: { required: 150, maxIncome: 1500 },
-//         11: { required: 300, maxIncome: 3000 },
-//         12: { required: 500, maxIncome: 5000 }
-//     };
-
-//     let currentLevelUsers = directMap.get(user.userId) || [];
-//     let levelActiveCounts = {}; 
-//     let levelDetails = []; // Frontend ko detail dene ke liye
-//     let totalEligibleLevels = 0;
-//     let totalIncomeCap = 0;
-//     let totalPaidTeam = 0; 
-    
-//     for (let depth = 1; depth <= 12; depth++) {
-//         let activeCount = 0;
-//         let nextLevelUsers = [];
-        
-//         for (let u of currentLevelUsers) {
-//             if (u.isToppedUp) {
-//                 activeCount++;
-//                 totalPaidTeam++; // Total team me add karo
-//             }
-//             const children = directMap.get(u.userId) || [];
-//             nextLevelUsers.push(...children);
-//         }
-        
-//         // Target check karo
-//         const target = levelTargets[depth];
-//         const isEligible = activeCount >= target.required;
-        
-//         if (isEligible) {
-//             totalEligibleLevels++;
-//             totalIncomeCap += target.maxIncome;
-//         }
-
-//         // Frontend ke liye report banao
-//         levelDetails.push({
-//             level: depth,
-//             actualActiveTeam: activeCount,
-//             requiredTeam: target.required,
-//             incomeCap: target.maxIncome,
-//             isEligible: isEligible
-//         });
-
-//         // Pura object
-//         levelActiveCounts[depth] = activeCount;
-//         currentLevelUsers = nextLevelUsers;
-//     }
-
-//     // Withdrawal ke logic ke hisaab se directs (Level 1) ko minus karna
-//     let paidDirects = levelActiveCounts[1] || 0; 
-//     let validTeamSize = Math.max(0, totalPaidTeam - paidDirects);
-
-//     // 🔥 VIP ID Ke Liye Custom Boost
-//     if (user.userId === "1054948" || user.userId === 1054948) { 
-//         validTeamSize += 10000; 
-//     }
-
-//     // 🔥 Mongoose document ko plain object me convert karke naya data attach kiya
-//     const userDataToSend = user.toObject();
-//     userDataToSend.levelActiveCounts = levelActiveCounts;
-//     userDataToSend.levelDetails = levelDetails; // Lvl 1-12 details
-//     userDataToSend.totalEligibleLevels = totalEligibleLevels; // Kitne level pass kiye
-//     userDataToSend.totalIncomeCap = totalIncomeCap; // Total kitna fund limit bana
-
-//      // 4. Final Response 
-//     res.json({
-//       success: true,
-//       user: userDataToSend, 
-//       walletBalance: user.walletBalance || 0,
-      
-//       // 🔥 YAHAN ACTIVE DOWNLINE COUNT BHEJ DIYA
-//       activeDownlineCount: validTeamSize,
-      
-//       // ✅ DASHBOARD LIFETIME TOTALS
-//       income: {
-//          totalDirectIncome: life.direct || user.totalDirectIncome || user.directIncome || 0,
-//          totalLevelIncome:  life.level  || user.totalLevelIncome || user.levelIncome || 0,
-//          totalRewardIncome: life.reward || user.totalRewardIncome || user.rewardIncome || 0,
-//          totalSpinIncome:   life.spin   || user.totalSpinIncome || user.spinIncome || 0,
-//          totalFastTrackIncome: user.totalFastTrackIncome || user.fastTrackIncome || 0,
-//          planIncome: currentTotalPlanIncome || 0,
-         
-//          // STAKING INCOMES
-       
-//       },
-
-//       // ✅ CURRENT WITHDRAWABLE BALANCES
-//       directIncome: user.directIncome || 0,
-//       levelIncome:  user.levelIncome || 0,
-//       spinIncome:   user.spinIncome || 0,
-//       rewardIncome: user.rewardIncome || 0, 
-//       fastTrackIncome: user.fastTrackIncome || 0, 
-
-//       totalLifetimeIncome: (
-//         (life.direct || 0) + 
-//         (life.level || 0) + 
-//         (currentTotalPlanIncome || 0) + 
-//         (life.spin || 0) + 
-//         (life.reward || 0) + 
-//         (user.totalFastTrackIncome || 0)
-//       )
-//     });
-
-//   } catch (err) {
-//     console.error("Fetch Wallet Error:", err);
-//     res.status(500).json({ success: false, message: "Server error while fetching wallet" });
-//   }
-// });
-
-
-
-// router.get("/:userId", authMiddleware, async (req, res) => {
-//   try {
-//     const userId = Number(req.params.userId);
-//     const loggedInUserId = Number(req.user.userId);
-
-//     // 1. SECURITY LOCK
-//     if (req.user.role !== "admin" && userId !== loggedInUserId) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Unauthorized access: You can only view your own profile."
-//       });
-//     }
-
-//     // 2. USER VALIDATION
-//     const user = await User.findOne({ userId })
-//       // .select("-password -txnPassword -__v");
-//       .select("-password -transactionPassword -txnPassword -resetToken -__v");
-
-//     if (!user) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "User not found"
-//       });
-//     }
-
-//     // 3. OLD DATA: REWARD INCOME UPDATE
-//     if (!user.totalRewardIncome && user.rewardIncome > 0) {
-//       user.totalRewardIncome = user.rewardIncome;
-//       await user.save();
-//     }
-
-//     // 4. LIFETIME INCOMES
-//     const life = await getLifetimeIncomes(userId);
-
-//     // 5. EXISTING PLAN CALCULATION
-//     const planKeys = [
-//       "plan1",
-//       "plan2",
-//       "plan3",
-//       "plan4",
-//       "plan5",
-//       "plan6"
-//     ];
-
-//     let currentTotalPlanIncome = 0;
-
-//     planKeys.forEach(key => {
-//       currentTotalPlanIncome += calculatePackageEarnings(
-//         user.packages,
-//         key
-//       );
-//     });
-
-//     // 6. HELPING POOL / PACKAGE STAGE INCOME
-//     // Actual credited package-stage income takes priority.
-//     const helpingPoolIncome =
-//       Number(life.plan) ||
-//       Number(user.totalPlanIncome) ||
-//       Number(user.planIncome) ||
-//       Number(currentTotalPlanIncome) ||
-//       0;
-
-//     // 7. USER DATA
-//     const userDataToSend = user.toObject();
-
-//     // 8. FINAL RESPONSE
-//     res.json({
-//       success: true,
-
-//       user: userDataToSend,
-
-//       walletBalance: user.walletBalance || 0,
-
-//       // DASHBOARD LIFETIME TOTALS
-//       income: {
-//         totalDirectIncome:
-//           life.direct ||
-//           user.totalDirectIncome ||
-//           user.directIncome ||
-//           0,
-
-//         totalRewardIncome:
-//           life.reward ||
-//           user.totalRewardIncome ||
-//           user.rewardIncome ||
-//           0,
-
-//         totalSpinIncome:
-//           life.spin ||
-//           user.totalSpinIncome ||
-//           user.spinIncome ||
-//           0,
-
-//         totalFastTrackIncome:
-//           user.totalFastTrackIncome ||
-//           user.fastTrackIncome ||
-//           0,
-
-//         // HELPING POOL INCOME
-//         helpingPoolIncome: helpingPoolIncome,
-//         totalPlanIncome: helpingPoolIncome,
-
-//         // Existing plan field preserved
-//         planIncome: currentTotalPlanIncome || 0
-//       },
-
-//       // CURRENT WITHDRAWABLE BALANCES
-//       directIncome: user.directIncome || 0,
-//       spinIncome: user.spinIncome || 0,
-//       rewardIncome: user.rewardIncome || 0,
-//       fastTrackIncome: user.fastTrackIncome || 0,
-
-//       // TOTAL LIFETIME INCOME
-//       totalLifetimeIncome: (
-//         (Number(life.direct) || Number(user.totalDirectIncome) || Number(user.directIncome) || 0) +
-//         (Number(life.plan) || Number(user.totalPlanIncome) || Number(user.planIncome) || Number(currentTotalPlanIncome) || 0) +
-//         (Number(life.spin) || Number(user.totalSpinIncome) || Number(user.spinIncome) || 0) +
-//         (Number(life.reward) || Number(user.totalRewardIncome) || Number(user.rewardIncome) || 0) +
-//         (Number(user.totalFastTrackIncome) || Number(user.fastTrackIncome) || 0)
-//       )
-//     });
-
-//   } catch (err) {
-//     console.error("Fetch Wallet Error:", err);
-
-//     res.status(500).json({
-//       success: false,
-//       message: "Server error while fetching wallet"
-//     });
-//   }
-// });
-
-
+ 
 router.get("/:userId", authMiddleware, async (req, res) => {
   try {
     const userId = Number(req.params.userId);

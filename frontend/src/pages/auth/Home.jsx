@@ -26,7 +26,7 @@ export default function Home() {
       icon: Users,
       title: "Community First",
       description:
-        "A community-driven platform focused on connection, teamwork and mutual support.",
+        "A global community built around connection, participation and shared purpose.",
     },
     {
       icon: Network,
@@ -86,8 +86,8 @@ export default function Home() {
         }
 
         .hp-home {
-          background: #fbfcf8;
-          color: #14291c;
+          background: #F4F8FF;
+          color: #102A56;
           min-height: 100vh;
           overflow: hidden;
           font-family: Inter, Arial, sans-serif;
@@ -104,9 +104,9 @@ export default function Home() {
           left: 0;
           width: 100%;
           z-index: 1000;
-          background: rgba(255,255,255,.94);
+          background: rgba(8,46,112,.97);
           backdrop-filter: blur(18px);
-          border-bottom: 1px solid #e7eee8;
+          border-bottom: 3px solid #D6A51D;
         }
 
         .hp-navbar {
@@ -132,27 +132,27 @@ export default function Home() {
           border-radius: 16px;
           display: grid;
           place-items: center;
-          color: #fcd56a;
-          background: linear-gradient(135deg,#087346,#032d1e);
-          box-shadow: 0 8px 20px #06452b30;
+          color: #F4D46A;
+          background: linear-gradient(135deg,#0D3B82,#EAF1FC);
+          box-shadow: 0 8px 20px #0D3B8220;
         }
 
         .hp-brand-name {
           font-size: 20px;
           font-weight: 950;
-          color: #073b27;
+          color: #102A56;
           letter-spacing: -.8px;
         }
 
         .hp-brand-name span {
-          color: #bd9135;
+          color: #D6A51D;
         }
 
         .hp-tagline {
           font-size: 9px;
           letter-spacing: 3px;
           font-weight: 800;
-          color: #a77c25;
+          color: #D6A51D;
           margin-top: 3px;
         }
 
@@ -163,7 +163,7 @@ export default function Home() {
         }
 
         .hp-nav a {
-          color: #52665a;
+          color: #526987;
           text-decoration: none;
           font-size: 14px;
           font-weight: 750;
@@ -171,27 +171,27 @@ export default function Home() {
         }
 
         .hp-nav a:hover {
-          color: #07814d;
+          color: #F4D46A;
         }
 
         .hp-nav .hp-join {
-          background: linear-gradient(120deg,#087746,#033c26);
+          background: linear-gradient(120deg,#0D4A9B,#0D3B82);
           color: white;
           padding: 14px 23px;
           border-radius: 50px;
-          box-shadow: 0 8px 20px #06452b25;
+          box-shadow: 0 8px 20px #0D3B8218;
         }
 
         .hp-nav .hp-join:hover {
-          color: #f9d777;
+          color: #E5D2BF;
           transform: translateY(-2px);
         }
 
         .hp-menu-btn {
           display: none;
-          border: 1px solid #dce9df;
-          background: white;
-          color: #064b30;
+          border: 1px solid #4A3B30;
+          background: #FFFFFF;
+          color: #102A56;
           padding: 10px;
           border-radius: 12px;
           cursor: pointer;
@@ -211,7 +211,7 @@ export default function Home() {
           width: 500px;
           height: 500px;
           border-radius: 50%;
-          background: #a8dcb550;
+          background: #6B514033;
           filter: blur(100px);
           right: -150px;
           top: 70px;
@@ -230,14 +230,14 @@ export default function Home() {
           align-items: center;
           gap: 9px;
           padding: 11px 17px;
-          background: white;
-          border: 1px solid #dbe9dc;
+          background: #FFFFFF;
+          border: 1px solid #514237;
           border-radius: 50px;
           font-size: 11px;
           letter-spacing: 1.5px;
           font-weight: 900;
-          color: #087449;
-          box-shadow: 0 5px 20px #164a2810;
+          color: #F4D46A;
+          box-shadow: 0 5px 20px #0D3B8210;
         }
 
         .hp-hero h1 {
@@ -246,19 +246,19 @@ export default function Home() {
           line-height: 1.06;
           letter-spacing: -3px;
           font-weight: 950;
-          color: #073b27;
+          color: #102A56;
         }
 
         .hp-gradient-text {
           display: block;
-          background: linear-gradient(90deg,#07824d,#075b39,#bb8d31);
+          background: linear-gradient(90deg,#0D4A9B,#D6A51D);
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
         }
 
         .hp-hero-desc {
-          color: #637369;
+          color: #526987;
           line-height: 1.9;
           font-size: 17px;
           max-width: 570px;
@@ -286,24 +286,24 @@ export default function Home() {
         }
 
         .hp-btn-primary {
-          background: linear-gradient(120deg,#087746,#033d27);
+          background: linear-gradient(120deg,#0D4A9B,#0D4A9B);
           color: white;
-          box-shadow: 0 12px 25px #06452b30;
+          box-shadow: 0 12px 25px #0D3B8220;
         }
 
         .hp-btn-primary:hover {
           transform: translateY(-4px);
-          box-shadow: 0 15px 30px #06452b45;
+          box-shadow: 0 15px 30px #0D3B8225;
         }
 
         .hp-btn-outline {
-          background: white;
-          color: #06452d;
-          border: 1px solid #d5e3d8;
+          background: #FFFFFF;
+          color: #F4D46A;
+          border: 1px solid #514237;
         }
 
         .hp-btn-outline:hover {
-          border-color: #bd9135;
+          border-color: #D6A51D;
           transform: translateY(-3px);
         }
 
@@ -312,7 +312,7 @@ export default function Home() {
           gap: 25px;
           flex-wrap: wrap;
           margin-top: 32px;
-          color: #607267;
+          color: #526987;
           font-size: 11px;
           font-weight: 850;
           letter-spacing: .5px;
@@ -325,7 +325,7 @@ export default function Home() {
         }
 
         .hp-trust svg {
-          color: #087747;
+          color: #D6A51D;
         }
 
         .hp-visual {
@@ -340,19 +340,19 @@ export default function Home() {
           padding: 48px 35px;
           overflow: hidden;
           border-radius: 35px;
-          background: linear-gradient(145deg,#073d29,#08764b,#033521);
-          border: 1px solid #d2ad50;
+          background: linear-gradient(145deg,#EAF1FC,#D6A51D,#211A15);
+          border: 1px solid #D6A51D;
           color: white;
-          box-shadow: 0 30px 70px #063d282b;
+          box-shadow: 0 30px 70px #0D3B8225;
           text-align: center;
-          animation: hpFloat 5s ease-in-out infinite;
+          animation: none;
         }
 
         .hp-visual-card::before,
         .hp-visual-card::after {
           content: "";
           position: absolute;
-          border: 1px solid #ffffff25;
+          border: 1px solid #0D3B8218;
           border-radius: 50%;
           width: 280px;
           height: 280px;
@@ -365,7 +365,7 @@ export default function Home() {
           height: 200px;
           top: -100px;
           right: -60px;
-          border-color: #e8c56a40;
+          border-color: #D6A51D30;
         }
 
         .hp-globe {
@@ -377,15 +377,15 @@ export default function Home() {
           display: grid;
           place-items: center;
           border-radius: 50%;
-          border: 3px solid #edc96a;
-          background: #ffffff12;
-          color: #f5d273;
-          box-shadow: 0 0 35px #edc96a30;
+          border: 3px solid #F4D46A;
+          background: #0D3B820A;
+          color: #F4D46A;
+          box-shadow: none;
         }
 
         .hp-visual-label {
           margin-top: 38px;
-          color: #f4d278;
+          color: #F4D46A;
           font-size: 12px;
           font-weight: 900;
           letter-spacing: 5px;
@@ -402,13 +402,13 @@ export default function Home() {
 
         .hp-visual-card h2 span {
           display: block;
-          color: #f5d273;
+          color: #F4D46A;
         }
 
         .hp-visual-card p {
           position: relative;
           z-index: 1;
-          color: #d5e8dc;
+          color: #DCE7F8;
           line-height: 1.8;
           font-size: 14px;
           margin-top: 20px;
@@ -422,10 +422,10 @@ export default function Home() {
           display: flex;
           align-items: center;
           gap: 12px;
-          border: 1px solid #efdb9c;
-          background: white;
+          border: 1px solid #D6A51D;
+          background: #0D3B82;
           border-radius: 17px;
-          box-shadow: 0 15px 35px #173d251e;
+          box-shadow: 0 15px 35px #0D3B8220;
           z-index: 2;
         }
 
@@ -433,21 +433,21 @@ export default function Home() {
           width: 42px;
           height: 42px;
           border-radius: 12px;
-          background: #e5f4e9;
+          background: #E5EEFB;
           display: grid;
           place-items: center;
-          color: #08764b;
+          color: #D6A51D;
         }
 
         .hp-floating-card strong {
           font-size: 13px;
           display: block;
-          color: #073d29;
+          color: #102A56;
         }
 
         .hp-floating-card small {
           font-size: 11px;
-          color: #829087;
+          color: #526987;
         }
 
         @keyframes hpFloat {
@@ -456,9 +456,9 @@ export default function Home() {
         }
 
         .hp-values {
-          background: white;
-          border-top: 1px solid #e7eee8;
-          border-bottom: 1px solid #e7eee8;
+          background: #FFFFFF;
+          border-top: 1px solid #D8E3F3;
+          border-bottom: 3px solid #D6A51D;
           padding: 30px 0;
         }
 
@@ -470,14 +470,14 @@ export default function Home() {
         }
 
         .hp-value small {
-          color: #a67b28;
+          color: #D6A51D;
           letter-spacing: 2px;
           font-size: 10px;
           font-weight: 900;
         }
 
         .hp-value h3 {
-          color: #073d29;
+          color: #102A56;
           font-size: 19px;
           margin-top: 8px;
           font-weight: 950;
@@ -494,14 +494,14 @@ export default function Home() {
         }
 
         .hp-section-heading small {
-          color: #a77b28;
+          color: #D6A51D;
           letter-spacing: 3px;
           font-weight: 950;
           font-size: 11px;
         }
 
         .hp-section-heading h2 {
-          color: #073d29;
+          color: #102A56;
           font-size: clamp(34px,5vw,48px);
           line-height: 1.15;
           font-weight: 950;
@@ -509,7 +509,7 @@ export default function Home() {
         }
 
         .hp-section-heading p {
-          color: #718076;
+          color: #526987;
           line-height: 1.8;
           margin-top: 15px;
           font-size: 15px;
@@ -522,8 +522,8 @@ export default function Home() {
         }
 
         .hp-feature {
-          background: white;
-          border: 1px solid #e5eee7;
+          background: #FFFFFF;
+          border: 1px solid #D8E3F3;
           border-radius: 25px;
           padding: 30px;
           transition: .3s;
@@ -531,8 +531,8 @@ export default function Home() {
 
         .hp-feature:hover {
           transform: translateY(-8px);
-          border-color: #d5b55f;
-          box-shadow: 0 20px 40px #123e2412;
+          border-color: #0D4A9B;
+          box-shadow: 0 20px 40px #0D3B8218;
         }
 
         .hp-feature-icon {
@@ -540,25 +540,25 @@ export default function Home() {
           height: 58px;
           display: grid;
           place-items: center;
-          color: #f5d273;
-          background: #073d29;
+          color: #F4D46A;
+          background: #EAF1FC;
           border-radius: 17px;
           transition: .3s;
         }
 
         .hp-feature:hover .hp-feature-icon {
-          background: #08764b;
+          background: #D6A51D;
         }
 
         .hp-feature h3 {
           font-size: 19px;
           font-weight: 950;
-          color: #073d29;
+          color: #102A56;
           margin-top: 24px;
         }
 
         .hp-feature p {
-          color: #718076;
+          color: #526987;
           font-size: 13px;
           line-height: 1.9;
           margin-top: 12px;
@@ -568,16 +568,18 @@ export default function Home() {
           display: flex;
           align-items: center;
           gap: 5px;
-          color: #08764b;
+          color: #D6A51D;
           font-size: 12px;
           font-weight: 900;
           margin-top: 20px;
         }
 
         .hp-process {
-          background: #063a27;
-          color: white;
+          background: linear-gradient(135deg,#082E70 0%,#104A98 58%,#082B67 100%);
+          color: #FFFFFF;
           padding: 100px 0;
+          position: relative;
+          overflow: hidden;
         }
 
         .hp-process-grid {
@@ -587,7 +589,7 @@ export default function Home() {
         }
 
         .hp-process-heading small {
-          color: #f1cd70;
+          color: #D6A51D;
           letter-spacing: 3px;
           font-size: 11px;
           font-weight: 950;
@@ -601,11 +603,11 @@ export default function Home() {
         }
 
         .hp-process-heading h2 span {
-          color: #f1cd70;
+          color: #D6A51D;
         }
 
         .hp-process-heading p {
-          color: #c1d5c9;
+          color: #DCE7F8;
           line-height: 1.9;
           margin-top: 20px;
         }
@@ -614,8 +616,8 @@ export default function Home() {
           display: flex;
           gap: 20px;
           align-items: flex-start;
-          border: 1px solid #ffffff1a;
-          background: #ffffff09;
+          border: 1px solid #D6A51D;
+          background: #FFFFFF;
           border-radius: 22px;
           padding: 24px;
           margin-bottom: 15px;
@@ -623,7 +625,7 @@ export default function Home() {
         }
 
         .hp-step:hover {
-          background: #ffffff15;
+          background: #FFF9E8;
           transform: translateX(5px);
         }
 
@@ -634,19 +636,20 @@ export default function Home() {
           display: grid;
           place-items: center;
           border-radius: 15px;
-          background: #f1cd70;
-          color: #063a27;
+          background: #D6A51D;
+          color: #082E70;
           font-weight: 950;
         }
 
         .hp-step h3 {
           font-size: 17px;
           font-weight: 900;
+          color: #102A56;
         }
 
         .hp-step p {
           margin-top: 8px;
-          color: #c1d5c9;
+          color: #526987;
           font-size: 13px;
           line-height: 1.8;
         }
@@ -658,10 +661,10 @@ export default function Home() {
         .hp-cta-card {
           text-align: center;
           padding: 65px 25px;
-          border: 1px solid #e4d18e;
+          border: 1px solid #D6A51D;
           border-radius: 32px;
-          background: linear-gradient(135deg,#fff,#edf7ee);
-          box-shadow: 0 15px 40px #153e2410;
+          background: linear-gradient(135deg,#EAF1FC,#0D3B82);
+          box-shadow: 0 15px 40px #0D3B8218;
         }
 
         .hp-cta-icon {
@@ -670,8 +673,8 @@ export default function Home() {
           width: 65px;
           height: 65px;
           border-radius: 19px;
-          background: #073d29;
-          color: #f1cd70;
+          background: #EAF1FC;
+          color: #D6A51D;
           margin: auto;
         }
 
@@ -679,19 +682,19 @@ export default function Home() {
           margin-top: 25px;
           font-size: clamp(30px,5vw,45px);
           font-weight: 950;
-          color: #073d29;
+          color: #102A56;
         }
 
         .hp-cta p {
           max-width: 600px;
           margin: 15px auto 25px;
-          color: #718076;
+          color: #526987;
           line-height: 1.9;
         }
 
         .hp-footer {
-          background: white;
-          border-top: 1px solid #e6eee7;
+          background: #FFFFFF;
+          border-top: 1px solid #D8E3F3;
           padding: 65px 0 25px;
         }
 
@@ -702,21 +705,21 @@ export default function Home() {
         }
 
         .hp-footer h3 {
-          color: #073d29;
+          color: #102A56;
           font-size: 16px;
           font-weight: 950;
         }
 
         .hp-footer p,
         .hp-footer a {
-          color: #718076;
+          color: #526987;
           font-size: 13px;
           line-height: 2.1;
           text-decoration: none;
         }
 
         .hp-footer a:hover {
-          color: #08764b;
+          color: #D6A51D;
         }
 
         .hp-footer-links {
@@ -727,10 +730,10 @@ export default function Home() {
 
         .hp-copyright {
           text-align: center;
-          border-top: 1px solid #edf1ed;
+          border-top: 1px solid #D8E3F3;
           margin-top: 40px;
           padding-top: 23px;
-          color: #9aa69d;
+          color: #9B8B7E;
           font-size: 11px;
         }
 
@@ -777,10 +780,10 @@ export default function Home() {
             left: 0;
             top: 72px;
             width: 100%;
-            background: white;
+            background: #FFFFFF;
             padding: 25px;
-            border-top: 1px solid #e5eee7;
-            box-shadow: 0 15px 25px #0000000c;
+            border-top: 1px solid #D8E3F3;
+            box-shadow: 0 15px 25px #0D3B8220;
             flex-direction: column;
             align-items: stretch;
             gap: 20px;
@@ -894,10 +897,10 @@ export default function Home() {
 
               <div>
                 <div className="hp-brand-name">
-                  HELPING <span>POOLS</span>
+                  ONPASSIVE <span>GLOBAL</span>
                 </div>
                 <div className="hp-tagline">
-                  TOGETHER WE GROW
+                  GLOBAL COMMUNITY
                 </div>
               </div>
             </Link>
@@ -943,18 +946,18 @@ export default function Home() {
             <div>
               <div className="hp-pill">
                 <Sparkles size={15} />
-                A GLOBAL COMMUNITY PLATFORM
+                WELCOME TO ONPASSIVE GLOBAL
               </div>
 
               <h1>
-                Together We Help.
+                Welcome to
                 <span className="hp-gradient-text">
-                  Together We Grow.
+                  ONPASSIVE GLOBAL.
                 </span>
               </h1>
 
               <p className="hp-hero-desc">
-                Welcome to Helping Pools. A community-driven platform
+                Welcome to ONPASSIVE GLOBAL. A community-driven platform
                 connecting people through collective support, unity,
                 transparency and shared growth.
               </p>
@@ -987,8 +990,8 @@ export default function Home() {
                 </div>
 
                 <h2>
-                  HELPING
-                  <span>POOLS</span>
+                  USDT
+                  <span>COMMUNITY</span>
                 </h2>
 
                 <p>
@@ -998,18 +1001,18 @@ export default function Home() {
 
                 <div style={{
                   marginTop: 35,
-                  borderTop: "1px solid #ffffff30",
+                  borderTop: "1px solid #0D3B8218",
                   paddingTop: 22,
                   display: "flex",
                   justifyContent: "center",
                   gap: 12,
-                  color: "#f5d273",
+                  color: "#F4D46A",
                   fontSize: 12,
                   fontWeight: 900,
                   letterSpacing: 2
                 }}>
                   <Leaf size={18} />
-                  TOGETHER WE HELP
+                  BUILT AROUND COMMUNITY
                   <Leaf size={18} />
                 </div>
 
@@ -1060,7 +1063,7 @@ export default function Home() {
                 <span className="hp-gradient-text">Our Strength</span>
               </h2>
               <p>
-                Discover the values and features that make Helping Pools
+                Discover the values and features that make ONPASSIVE GLOBAL
                 a community-focused platform.
               </p>
             </div>
@@ -1102,7 +1105,7 @@ export default function Home() {
               </h2>
 
               <p>
-                Explore Helping Pools, understand its structure
+                Explore ONPASSIVE GLOBAL, understand its structure
                 and make informed decisions before participating.
               </p>
 
@@ -1113,13 +1116,13 @@ export default function Home() {
                   gap: 10,
                   alignItems: "center",
                   marginTop: 30,
-                  color: "#f1cd70",
+                  color: "#D6A51D",
                   textDecoration: "none",
                   fontWeight: 900,
                   fontSize: 13
                 }}
               >
-                ABOUT HELPING POOLS <ArrowRight size={18} />
+                ABOUT ONPASSIVE GLOBAL <ArrowRight size={18} />
               </Link>
             </div>
 
@@ -1151,7 +1154,7 @@ export default function Home() {
                 <Target size={32} />
               </div>
 
-              <h2>Together We Can Grow</h2>
+              <h2>Welcome To ONPASSIVE GLOBAL</h2>
 
               <p>
                 Become part of a community that believes in unity,
@@ -1175,12 +1178,11 @@ export default function Home() {
 
               <div>
                 <h3 style={{ fontSize: 22 }}>
-                  HELPING <span style={{ color: "#bd9135" }}>POOLS</span>
+                  USDT <span style={{ color: "#D6A51D" }}>COMMUNITY</span>
                 </h3>
 
                 <p style={{ marginTop: 15, maxWidth: 300 }}>
-                  Together We Help, Together We Grow.
-                  Building a community through unity and support.
+                  A global community built around connection, clarity and transparency.
                 </p>
               </div>
 
@@ -1209,7 +1211,7 @@ export default function Home() {
             </div>
 
             <div className="hp-copyright">
-              © {new Date().getFullYear()} Helping Pools. All Rights Reserved.
+              © {new Date().getFullYear()} ONPASSIVE GLOBAL. All Rights Reserved.
             </div>
 
           </div>

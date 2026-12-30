@@ -1,1335 +1,734 @@
-
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  HandHeart,
-  Users,
-  Target,
-  Eye,
-  ShieldCheck,
-  TrendingUp,
-  HeartHandshake,
-  ArrowRight,
-  CheckCircle2,
-  Sparkles,
-  Menu,
-  X,
-  Globe,
-  Award,
-  Leaf,
-  Lightbulb,
-} from "lucide-react";
+  Menu, X, ArrowRight, ShieldCheck, Users, LayoutDashboard,
+  Wallet, Network, Compass, Fingerprint, CircleDollarSign,
+  ChartNoAxesCombined, KeyRound, Globe2, CheckCircle2, Sparkles,
+  Layers3, LockKeyhole, UserRound, MoveUpRight
+} from 'lucide-react';
 
 export default function About() {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const benefits = [
+  const platformFeatures = [
     {
-      icon: <Users size={25} />,
-      title: "Community First",
-      description:
-        "Be part of a connected community where members can interact, participate and grow together.",
+      icon: <LayoutDashboard size={23} />,
+      title: 'One clear workspace',
+      description: 'Find your account overview and the platform tools available to you in a single dashboard.'
     },
     {
-      icon: <ShieldCheck size={25} />,
-      title: "Account Security",
-      description:
-        "Access your account through a secure login experience and manage your personal dashboard.",
+      icon: <ShieldCheck size={23} />,
+      title: 'Account controls',
+      description: 'Use your personal sign-in and account settings to manage access to your profile.'
     },
     {
-      icon: <TrendingUp size={25} />,
-      title: "Track Your Progress",
-      description:
-        "Keep track of your account activity and available platform features in one place.",
+      icon: <Network size={23} />,
+      title: 'Connected members',
+      description: 'Explore member connections and the community information available within the platform.'
     },
     {
-      icon: <HeartHandshake size={25} />,
-      title: "Grow Together",
-      description:
-        "Build meaningful connections and stay engaged with the Helping Pools community.",
-    },
+      icon: <ChartNoAxesCombined size={23} />,
+      title: 'Activity overview',
+      description: 'Review the account activity and records presented in your member area.'
+    }
   ];
 
-  const steps = [
+  const journey = [
     {
-      number: "01",
-      title: "Create Your Account",
-      description:
-        "Register on Helping Pools and complete the account setup process.",
-      icon: <Users size={23} />,
+      number: '01',
+      icon: <UserRound size={22} />,
+      title: 'Set up your profile',
+      description: 'Create your account and complete the registration details requested by the platform.'
     },
     {
-      number: "02",
-      title: "Access Your Dashboard",
-      description:
-        "Sign in to explore your account and available platform features.",
-      icon: <ShieldCheck size={23} />,
+      number: '02',
+      icon: <Fingerprint size={22} />,
+      title: 'Enter your workspace',
+      description: 'Sign in securely to reach your personal dashboard and account information.'
     },
     {
-      number: "03",
-      title: "Explore the Community",
-      description:
-        "Discover the tools and features available to registered members.",
-      icon: <Globe size={23} />,
-    },
+      number: '03',
+      icon: <Compass size={22} />,
+      title: 'Explore the tools',
+      description: 'Navigate the available features, member area and account resources.'
+    }
   ];
 
   return (
-    <div className="hp-about-page">
+    <div className="usdt-about">
       <style>{`
-        * {
-          box-sizing: border-box;
+        .usdt-about {
+          --ua-bg: #191614;
+          --ua-panel: #241e19;
+          --ua-card: #30251f;
+          --ua-card2: #44352c;
+          --ua-accent: #c2a98f;
+          --ua-accent2: #b69a7e;
+          --ua-muted: #aa9b8e;
+          --ua-line: rgba(194,169,143,.17);
+          background: var(--ua-bg);
+          color: #fff;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          overflow: hidden;
+          width: 100%;
         }
-
-        .hp-about-page {
-          --green: #075b3b;
-          --dark: #063e2b;
-          --gold: #d6ad58;
-          --cream: #f7f6ef;
-          --muted: #78877e;
-          font-family: Inter, Arial, sans-serif;
-          color: #20332a;
-          background: white;
-        }
-
-        .hp-about-page a {
-          text-decoration: none;
-        }
-
-        .hp-about-page button {
-          font: inherit;
-        }
-
-        /* NAVBAR */
-
-        .hp-about-nav {
-          height: 80px;
-          padding: 0 7%;
+        .usdt-about *, .usdt-about *::before, .usdt-about *::after { box-sizing: border-box; }
+        .usdt-about a { text-decoration: none; }
+        .usdt-about button { font: inherit; }
+        .ua-nav {
+          min-height: 78px;
+          padding: 0 clamp(18px, 6.5vw, 100px);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: white;
-          border-bottom: 1px solid #edf0eb;
+          gap: 24px;
+          background: rgba(25,22,20,.94);
+          border-bottom: 1px solid var(--ua-line);
           position: sticky;
           top: 0;
-          z-index: 100;
+          z-index: 50;
+          backdrop-filter: blur(14px);
         }
-
-        .hp-about-logo {
-          display: flex;
+        .ua-brand {
+          display: inline-flex;
           align-items: center;
           gap: 11px;
-          color: var(--green);
-          font-size: 23px;
+          color: #fff;
+          font-size: 20px;
           font-weight: 900;
-          letter-spacing: -1px;
+          letter-spacing: 1.2px;
+          white-space: nowrap;
         }
-
-        .hp-about-logo span {
-          color: var(--gold);
-        }
-
-        .hp-about-logo-icon {
-          width: 44px;
-          height: 44px;
+        .ua-brand-mark {
+          width: 39px;
+          height: 39px;
           display: grid;
           place-items: center;
-          background: var(--green);
-          color: white;
-          border-radius: 14px 14px 14px 4px;
+          color: #191614;
+          background: linear-gradient(145deg, #d7c3ad, #987b61);
+          border-radius: 12px;
         }
-
-        .hp-about-nav-links {
-          display: flex;
+        .ua-brand span { color: var(--ua-accent); }
+        .ua-nav-links { display: flex; align-items: center; gap: 30px; }
+        .ua-nav-links a {
+          color: #b6a99d;
+          font-size: 12px;
+          font-weight: 700;
+          transition: color .2s;
+        }
+        .ua-nav-links a:hover, .ua-nav-links a.ua-active { color: #e2cdb7; }
+        .ua-nav-actions { display: flex; align-items: center; gap: 10px; }
+        .ua-login, .ua-register {
+          min-height: 40px;
+          display: inline-flex;
           align-items: center;
-          gap: 32px;
-        }
-
-        .hp-about-nav-links a {
-          color: #65746a;
-          font-size: 13px;
-          font-weight: 750;
-          transition: .2s;
-        }
-
-        .hp-about-nav-links a:hover,
-        .hp-about-nav-links a.active {
-          color: var(--green);
-        }
-
-        .hp-about-nav-cta {
-          display: flex;
-          gap: 12px;
-        }
-
-        .hp-about-nav-login {
-          padding: 11px 18px;
-          border: 1px solid #dce6dd;
+          justify-content: center;
+          gap: 7px;
+          padding: 0 16px;
           border-radius: 9px;
-          color: var(--green);
-          font-size: 12px;
-          font-weight: 850;
-        }
-
-        .hp-about-nav-register {
-          padding: 12px 19px;
-          background: var(--green);
-          color: white;
-          border-radius: 9px;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 850;
           transition: .2s;
         }
-
-        .hp-about-nav-register:hover {
-          background: var(--dark);
-          transform: translateY(-2px);
-        }
-
-        .hp-about-menu {
+        .ua-login { color: #e1d2c3; border: 1px solid var(--ua-line); background: transparent; }
+        .ua-login:hover { background: var(--ua-card); border-color: var(--ua-accent); }
+        .ua-register { color: #1c1713; background: linear-gradient(110deg,#c2a98f,#987b61); }
+        .ua-register:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .ua-menu {
           display: none;
-          border: none;
-          padding: 9px;
-          background: #eaf3eb;
-          color: var(--green);
+          width: 40px;
+          height: 40px;
+          place-items: center;
+          color: var(--ua-accent);
+          background: var(--ua-card);
+          border: 1px solid var(--ua-line);
           border-radius: 9px;
+          cursor: pointer;
         }
-
-        /* HERO */
-
-        .hp-about-hero {
-          min-height: 520px;
-          padding: 90px 7%;
+        .ua-hero {
+          min-height: 570px;
+          padding: 88px clamp(20px, 7vw, 110px);
           display: flex;
           align-items: center;
           position: relative;
-          overflow: hidden;
+          isolation: isolate;
           background:
-            radial-gradient(circle at 85% 20%, #ffffff16, transparent 28%),
-            linear-gradient(120deg, #06442e, #08764d);
-          color: white;
+            radial-gradient(ellipse at 78% 25%, rgba(194,169,143,.14), transparent 34%),
+            linear-gradient(115deg, #191614 0%, #30251f 58%, #44352c 100%);
         }
-
-        .hp-about-hero::before {
+        .ua-hero::before {
           content: "";
           position: absolute;
-          width: 550px;
-          height: 550px;
-          border: 70px solid #ffffff09;
+          z-index: -1;
+          width: 620px;
+          height: 620px;
+          right: -190px;
+          top: -250px;
+          border: 1px solid rgba(226,208,188,.12);
           border-radius: 50%;
-          right: -170px;
-          top: -210px;
+          box-shadow: 0 0 0 42px rgba(226,208,188,.025), 0 0 0 88px rgba(226,208,188,.018);
         }
-
-        .hp-about-hero::after {
-          content: "";
-          position: absolute;
-          width: 380px;
-          height: 380px;
-          border: 55px solid #ffffff08;
-          border-radius: 50%;
-          right: 170px;
-          bottom: -280px;
-        }
-
-        .hp-about-hero-inner {
+        .ua-hero-inner {
           width: 100%;
-          max-width: 1150px;
+          max-width: 1180px;
           margin: auto;
-          position: relative;
-          z-index: 2;
           display: grid;
-          grid-template-columns: 1.15fr .85fr;
+          grid-template-columns: 1.1fr .9fr;
           align-items: center;
-          gap: 50px;
+          gap: 60px;
+          position: relative;
+          z-index: 1;
         }
-
-        .hp-about-eyebrow {
+        .ua-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 9px 15px;
-          border: 1px solid #ffffff35;
+          padding: 9px 13px;
+          color: #d9c5af;
+          border: 1px solid rgba(194,169,143,.25);
+          background: rgba(25,22,20,.35);
           border-radius: 30px;
-          background: #ffffff12;
-          color: #f1dfb6;
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 900;
-          letter-spacing: 1.5px;
-          margin-bottom: 25px;
+          letter-spacing: 1.7px;
+          text-transform: uppercase;
         }
-
-        .hp-about-hero h1 {
-          font-size: clamp(42px, 5vw, 65px);
-          line-height: 1.08;
-          letter-spacing: -2.5px;
-          margin: 0 0 22px;
-          max-width: 650px;
+        .ua-hero h1 {
+          max-width: 680px;
+          color: #fff;
+          font-size: clamp(42px, 5.5vw, 68px);
+          line-height: 1.06;
+          letter-spacing: -2.8px;
+          font-weight: 880;
+          margin: 24px 0 20px;
         }
-
-        .hp-about-hero h1 span {
-          color: var(--gold);
-        }
-
-        .hp-about-hero-text {
-          max-width: 570px;
-          color: #d5e8dc;
-          font-size: 15px;
+        .ua-hero h1 span { color: var(--ua-accent); }
+        .ua-hero-copy {
+          max-width: 560px;
+          color: #c2b5a9;
+          font-size: 14px;
           line-height: 1.9;
-          margin: 0 0 30px;
+          margin: 0 0 29px;
         }
-
-        .hp-about-hero-buttons {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 13px;
-        }
-
-        .hp-about-btn-primary {
+        .ua-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+        .ua-primary, .ua-secondary {
+          min-height: 48px;
+          padding: 0 19px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 9px;
-          padding: 15px 22px;
-          background: var(--gold);
-          color: #173b29;
           border-radius: 10px;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 900;
           transition: .2s;
         }
-
-        .hp-about-btn-primary:hover {
-          background: #edca7b;
-          transform: translateY(-2px);
-        }
-
-        .hp-about-btn-outline {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 9px;
-          padding: 14px 21px;
-          border: 1px solid #ffffff50;
-          color: white;
-          border-radius: 10px;
-          font-size: 12px;
-          font-weight: 850;
-        }
-
-        .hp-about-hero-art {
-          min-height: 320px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-        }
-
-        .hp-about-art-circle {
-          width: 280px;
-          height: 280px;
+        .ua-primary { color: #1b1612; background: linear-gradient(110deg,#c2a98f,#987b61); }
+        .ua-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .ua-secondary { color: #e4d6c8; border: 1px solid rgba(194,169,143,.32); background: rgba(25,22,20,.25); }
+        .ua-secondary:hover { background: rgba(194,169,143,.1); }
+        .ua-hero-visual { min-height: 360px; display: grid; place-items: center; position: relative; }
+        .ua-orbit {
+          width: min(310px, 75vw);
+          aspect-ratio: 1;
           border-radius: 50%;
-          background: #ffffff12;
-          border: 1px solid #ffffff2b;
+          border: 1px solid rgba(226,208,188,.25);
           display: grid;
           place-items: center;
           position: relative;
+          background: radial-gradient(circle, rgba(194,169,143,.12), rgba(25,22,20,.12) 68%);
+          box-shadow: 0 0 0 24px rgba(194,169,143,.025), 0 0 70px rgba(0,0,0,.2);
         }
-
-        .hp-about-art-circle::before {
+        .ua-orbit::before, .ua-orbit::after {
           content: "";
           position: absolute;
-          inset: 20px;
-          border: 1px dashed #ffffff45;
+          inset: 22px;
+          border: 1px dashed rgba(226,208,188,.22);
           border-radius: 50%;
         }
-
-        .hp-about-art-center {
-          width: 155px;
-          height: 155px;
-          border-radius: 40px;
-          background: #fff;
-          color: var(--green);
+        .ua-orbit::after { inset: 50px; border-style: solid; opacity: .55; }
+        .ua-orbit-core {
+          width: 142px;
+          height: 142px;
           display: grid;
           place-items: center;
+          color: #1d1814;
+          background: linear-gradient(145deg,#dfcbb5,#9d8065);
+          border-radius: 38px;
           transform: rotate(-8deg);
-          box-shadow: 0 20px 60px #00000025;
+          box-shadow: 0 22px 50px rgba(0,0,0,.35);
+          position: relative;
+          z-index: 1;
         }
-
-        .hp-about-floating {
+        .ua-float {
           position: absolute;
           width: 52px;
           height: 52px;
-          border-radius: 16px;
-          background: white;
-          color: var(--green);
           display: grid;
           place-items: center;
-          box-shadow: 0 12px 25px #00000020;
+          color: #dfcbb5;
+          background: #30251f;
+          border: 1px solid rgba(194,169,143,.28);
+          border-radius: 15px;
+          box-shadow: 0 12px 30px rgba(0,0,0,.25);
         }
-
-        .hp-about-floating.one {
-          top: 22px;
-          left: 10px;
-        }
-
-        .hp-about-floating.two {
-          top: 70px;
-          right: 0;
-          color: #b48a32;
-        }
-
-        .hp-about-floating.three {
-          bottom: 25px;
-          left: 30px;
-        }
-
-        /* SECTION COMMON */
-
-        .hp-about-section {
-          padding: 90px 7%;
-        }
-
-        .hp-about-section-inner {
-          max-width: 1150px;
-          margin: auto;
-        }
-
-        .hp-about-section-heading {
-          text-align: center;
-          max-width: 700px;
-          margin: 0 auto 48px;
-        }
-
-        .hp-about-section-tag {
+        .ua-float.one { top: 22px; left: 5px; }
+        .ua-float.two { top: 65px; right: -8px; }
+        .ua-float.three { bottom: 17px; left: 28px; }
+        .ua-section { padding: 88px clamp(20px, 7vw, 110px); }
+        .ua-section-inner { max-width: 1180px; margin: auto; }
+        .ua-section-heading { max-width: 680px; text-align: center; margin: 0 auto 45px; }
+        .ua-section-tag {
           display: inline-flex;
           align-items: center;
           gap: 7px;
-          color: var(--green);
-          background: #eaf4ec;
-          padding: 8px 13px;
+          color: #d3b99f;
+          background: rgba(194,169,143,.09);
+          border: 1px solid rgba(194,169,143,.17);
           border-radius: 30px;
-          font-size: 10px;
+          padding: 8px 12px;
+          font-size: 9px;
           font-weight: 900;
-          letter-spacing: 1px;
+          letter-spacing: 1.3px;
+          text-transform: uppercase;
           margin-bottom: 15px;
         }
-
-        .hp-about-section-heading h2 {
-          color: var(--dark);
-          font-size: clamp(29px, 4vw, 40px);
-          line-height: 1.2;
-          letter-spacing: -1.3px;
+        .ua-section-heading h2 {
+          color: #fff;
+          font-size: clamp(29px, 4vw, 42px);
+          line-height: 1.16;
+          letter-spacing: -1.5px;
           margin: 0 0 13px;
         }
-
-        .hp-about-section-heading p {
-          color: var(--muted);
-          font-size: 14px;
-          line-height: 1.9;
-          margin: 0;
-        }
-
-        /* INTRODUCTION */
-
-        .hp-about-intro {
-          background: white;
-        }
-
-        .hp-about-intro-grid {
+        .ua-section-heading p { color: var(--ua-muted); font-size: 13px; line-height: 1.85; margin: 0; }
+        .ua-overview { background: #1e1915; }
+        .ua-overview-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: .9fr 1.1fr;
+          align-items: center;
           gap: 65px;
-          align-items: center;
         }
-
-        .hp-about-intro-visual {
-          min-height: 350px;
-          border-radius: 25px;
-          background:
-            radial-gradient(circle at 90% 10%, #ffffff20, transparent 30%),
-            linear-gradient(140deg, #eaf3e9, #f6f0df);
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .ua-overview-art {
+          min-height: 360px;
+          display: grid;
+          place-items: center;
           position: relative;
           overflow: hidden;
+          border-radius: 22px;
+          border: 1px solid var(--ua-line);
+          background:
+            radial-gradient(circle at 50% 50%, rgba(194,169,143,.17), transparent 40%),
+            linear-gradient(145deg,#30251f,#241e19);
         }
-
-        .hp-about-intro-visual::before {
+        .ua-overview-art::before {
           content: "";
-          position: absolute;
-          width: 260px;
-          height: 260px;
-          border: 35px solid #075b3b0b;
+          width: 255px;
+          height: 255px;
+          border: 1px solid rgba(194,169,143,.2);
           border-radius: 50%;
+          position: absolute;
+          box-shadow: 0 0 0 35px rgba(194,169,143,.025), 0 0 0 70px rgba(194,169,143,.018);
         }
-
-        .hp-about-intro-icon {
-          width: 150px;
-          height: 150px;
-          border-radius: 40px;
-          background: var(--green);
-          color: white;
+        .ua-overview-art-icon {
+          width: 140px;
+          height: 140px;
           display: grid;
           place-items: center;
           position: relative;
+          color: #1b1612;
+          background: linear-gradient(145deg,#d9c4ad,#987b61);
+          border-radius: 35px;
           transform: rotate(-7deg);
-          box-shadow: 0 20px 40px #075b3b25;
+          box-shadow: 0 20px 50px rgba(0,0,0,.3);
         }
-
-        .hp-about-intro-stamp {
+        .ua-overview-stamp {
           position: absolute;
-          right: 25px;
-          bottom: 25px;
-          background: white;
-          padding: 14px 18px;
-          border-radius: 12px;
+          right: 20px;
+          bottom: 20px;
           display: flex;
           align-items: center;
-          gap: 9px;
-          color: var(--green);
-          font-size: 11px;
-          font-weight: 900;
-          box-shadow: 0 10px 30px #0000000c;
+          gap: 8px;
+          color: #e0cfbd;
+          background: #44352c;
+          border: 1px solid var(--ua-line);
+          border-radius: 10px;
+          padding: 12px 14px;
+          font-size: 10px;
+          font-weight: 800;
         }
-
-        .hp-about-intro-copy .hp-about-section-tag {
-          margin-bottom: 17px;
-        }
-
-        .hp-about-intro-copy h2 {
-          color: var(--dark);
-          font-size: 37px;
+        .ua-overview-copy .ua-section-tag { margin-bottom: 17px; }
+        .ua-overview-copy h2 {
+          color: #fff;
+          font-size: clamp(29px, 3.7vw, 39px);
+          line-height: 1.18;
           letter-spacing: -1.4px;
-          line-height: 1.2;
-          margin: 0 0 19px;
+          margin: 0 0 17px;
         }
-
-        .hp-about-intro-copy h2 span {
-          color: #b68c39;
+        .ua-overview-copy h2 span { color: var(--ua-accent); }
+        .ua-overview-copy p { color: var(--ua-muted); font-size: 13px; line-height: 1.95; margin: 0 0 13px; }
+        .ua-checks { display: grid; gap: 12px; margin-top: 22px; }
+        .ua-check { display: flex; align-items: center; gap: 10px; color: #d9cabc; font-size: 12px; font-weight: 700; }
+        .ua-check svg { color: var(--ua-accent); flex-shrink: 0; }
+        .ua-features { background: var(--ua-bg); }
+        .ua-feature-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+        .ua-feature-card {
+          min-height: 220px;
+          padding: 25px 21px;
+          border: 1px solid var(--ua-line);
+          border-radius: 16px;
+          background: linear-gradient(150deg,#30251f,#241e19);
+          transition: transform .22s, border-color .22s, background .22s;
         }
-
-        .hp-about-intro-copy p {
-          color: #748278;
-          font-size: 14px;
-          line-height: 1.95;
-          margin: 0 0 15px;
-        }
-
-        .hp-about-intro-checks {
-          display: grid;
-          gap: 12px;
-          margin-top: 23px;
-        }
-
-        .hp-about-check {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          color: #405749;
-          font-size: 13px;
-          font-weight: 750;
-        }
-
-        .hp-about-check svg {
-          color: var(--green);
-          flex-shrink: 0;
-        }
-
-        /* MISSION VISION */
-
-        .hp-about-mission {
-          background: #f7f8f3;
-        }
-
-        .hp-about-mission-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 22px;
-        }
-
-        .hp-about-mission-card {
-          padding: 36px;
-          border: 1px solid #e7ede5;
-          border-radius: 20px;
-          background: white;
-          transition: .25s;
-        }
-
-        .hp-about-mission-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 18px 35px #173d2510;
-        }
-
-        .hp-about-mission-icon {
-          width: 55px;
-          height: 55px;
+        .ua-feature-card:hover { transform: translateY(-5px); border-color: rgba(194,169,143,.45); background: #352920; }
+        .ua-feature-icon {
+          width: 48px;
+          height: 48px;
           display: grid;
           place-items: center;
-          border-radius: 16px;
-          background: #eaf4ec;
-          color: var(--green);
-          margin-bottom: 22px;
+          color: #d9c4ad;
+          background: rgba(194,169,143,.11);
+          border: 1px solid rgba(194,169,143,.16);
+          border-radius: 13px;
+          margin-bottom: 19px;
         }
-
-        .hp-about-mission-card h3 {
-          color: var(--dark);
-          font-size: 22px;
-          margin: 0 0 12px;
-        }
-
-        .hp-about-mission-card p {
-          color: var(--muted);
-          font-size: 13px;
-          line-height: 1.9;
-          margin: 0;
-        }
-
-        /* BENEFITS */
-
-        .hp-about-benefits {
-          background: white;
-        }
-
-        .hp-about-benefits-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
+        .ua-feature-card h3 { color: #f5eee8; font-size: 15px; margin: 0 0 9px; }
+        .ua-feature-card p { color: #a99a8d; font-size: 11px; line-height: 1.8; margin: 0; }
+        .ua-principles { background: #211b17; }
+        .ua-principle-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; }
+        .ua-principle {
+          padding: 30px;
+          display: flex;
           gap: 18px;
+          border: 1px solid var(--ua-line);
+          border-radius: 16px;
+          background: #2b221c;
         }
-
-        .hp-about-benefit-card {
-          padding: 27px 22px;
-          border: 1px solid #e8eee7;
-          border-radius: 17px;
-          background: white;
-          transition: .25s;
-        }
-
-        .hp-about-benefit-card:hover {
-          border-color: #b7d2bd;
-          background: #fbfdf9;
-          transform: translateY(-5px);
-          box-shadow: 0 15px 30px #173d250c;
-        }
-
-        .hp-about-benefit-icon {
+        .ua-principle-icon {
           width: 50px;
           height: 50px;
+          flex: 0 0 50px;
           display: grid;
           place-items: center;
+          color: #d9c4ad;
+          background: #44352c;
           border-radius: 14px;
-          background: #edf5ed;
-          color: var(--green);
-          margin-bottom: 21px;
         }
-
-        .hp-about-benefit-card h3 {
-          color: var(--dark);
-          font-size: 16px;
-          margin: 0 0 10px;
-        }
-
-        .hp-about-benefit-card p {
-          color: var(--muted);
-          font-size: 12px;
-          line-height: 1.8;
-          margin: 0;
-        }
-
-        /* HOW IT WORKS */
-
-        .hp-about-process {
-          background: #f7f8f3;
-        }
-
-        .hp-about-process-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 22px;
-        }
-
-        .hp-about-process-card {
-          background: white;
-          border: 1px solid #e7ede5;
-          border-radius: 18px;
-          padding: 30px;
+        .ua-principle h3 { color: #f5eee8; font-size: 17px; margin: 2px 0 8px; }
+        .ua-principle p { color: #aa9b8e; font-size: 12px; line-height: 1.8; margin: 0; }
+        .ua-journey { background: #191614; }
+        .ua-journey-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+        .ua-journey-card {
           position: relative;
+          padding: 28px;
+          border: 1px solid var(--ua-line);
+          border-radius: 16px;
+          background: linear-gradient(145deg,#30251f,#241e19);
         }
-
-        .hp-about-process-number {
-          position: absolute;
-          top: 25px;
-          right: 25px;
-          color: #e7eee7;
-          font-size: 35px;
-          font-weight: 950;
-        }
-
-        .hp-about-process-icon {
-          width: 53px;
-          height: 53px;
+        .ua-journey-number { position: absolute; top: 19px; right: 21px; color: rgba(194,169,143,.23); font-size: 31px; font-weight: 950; }
+        .ua-journey-icon {
+          width: 49px;
+          height: 49px;
           display: grid;
           place-items: center;
-          background: var(--green);
-          color: white;
-          border-radius: 15px;
-          margin-bottom: 23px;
+          color: #1b1612;
+          background: linear-gradient(145deg,#d9c4ad,#987b61);
+          border-radius: 13px;
+          margin-bottom: 22px;
         }
-
-        .hp-about-process-card h3 {
-          color: var(--dark);
-          font-size: 18px;
-          margin: 0 0 10px;
-        }
-
-        .hp-about-process-card p {
-          color: var(--muted);
-          font-size: 12px;
-          line-height: 1.8;
-          margin: 0;
-        }
-
-        /* CTA */
-
-        .hp-about-cta {
-          padding: 75px 7%;
-          background: white;
-        }
-
-        .hp-about-cta-inner {
-          max-width: 1150px;
+        .ua-journey-card h3 { color: #f5eee8; font-size: 16px; margin: 0 0 9px; }
+        .ua-journey-card p { color: #a99a8d; font-size: 11px; line-height: 1.8; margin: 0; }
+        .ua-cta { padding: 20px clamp(20px,7vw,110px) 85px; background: #191614; }
+        .ua-cta-inner {
+          max-width: 1180px;
           margin: auto;
-          padding: 55px;
-          border-radius: 25px;
-          background:
-            radial-gradient(circle at 95% 0%, #ffffff15, transparent 30%),
-            linear-gradient(110deg, #06442e, #08764d);
-          color: white;
+          padding: 48px clamp(25px,5vw,60px);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 30px;
-          overflow: hidden;
+          gap: 28px;
+          border: 1px solid rgba(194,169,143,.22);
+          border-radius: 20px;
+          background:
+            radial-gradient(ellipse at 95% 0%,rgba(194,169,143,.16),transparent 34%),
+            linear-gradient(110deg,#30251f,#44352c);
         }
-
-        .hp-about-cta-copy h2 {
-          font-size: clamp(26px, 4vw, 38px);
-          letter-spacing: -1px;
-          margin: 0 0 12px;
-        }
-
-        .hp-about-cta-copy p {
-          color: #d2e5d8;
-          font-size: 13px;
-          line-height: 1.8;
-          margin: 0;
-          max-width: 550px;
-        }
-
-        .hp-about-cta-link {
+        .ua-cta-copy h2 { color: #fff; font-size: clamp(25px,3.5vw,37px); letter-spacing: -1.2px; margin: 0 0 10px; }
+        .ua-cta-copy p { max-width: 580px; color: #c0b2a5; font-size: 12px; line-height: 1.8; margin: 0; }
+        .ua-cta-link {
           flex-shrink: 0;
+          min-height: 48px;
+          padding: 0 19px;
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          padding: 15px 23px;
+          gap: 9px;
+          color: #1b1612;
+          background: linear-gradient(110deg,#c2a98f,#987b61);
           border-radius: 10px;
-          background: var(--gold);
-          color: #173b29;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 900;
           transition: .2s;
         }
-
-        .hp-about-cta-link:hover {
-          background: #edca7b;
-          transform: translateY(-2px);
-        }
-
-        /* FOOTER */
-
-        .hp-about-footer {
-          padding: 55px 7% 25px;
-          background: #052f21;
-          color: white;
-        }
-
-        .hp-about-footer-inner {
-          max-width: 1150px;
+        .ua-cta-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .ua-footer { padding: 54px clamp(20px,7vw,110px) 22px; background: #14110f; border-top: 1px solid var(--ua-line); }
+        .ua-footer-inner {
+          max-width: 1180px;
           margin: auto;
           display: grid;
           grid-template-columns: 1.5fr 1fr 1fr;
-          gap: 50px;
-          padding-bottom: 38px;
+          gap: 45px;
+          padding-bottom: 35px;
         }
-
-        .hp-about-footer-brand {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          color: white;
-          font-size: 21px;
-          font-weight: 900;
-          margin-bottom: 16px;
-        }
-
-        .hp-about-footer-brand span {
-          color: var(--gold);
-        }
-
-        .hp-about-footer-brand-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          background: #ffffff15;
-          color: var(--gold);
-          border-radius: 12px;
-        }
-
-        .hp-about-footer-about p {
-          max-width: 330px;
-          color: #b7cfc0;
-          font-size: 12px;
-          line-height: 1.9;
-          margin: 0;
-        }
-
-        .hp-about-footer-column h4 {
-          color: var(--gold);
-          font-size: 13px;
-          margin: 5px 0 20px;
-        }
-
-        .hp-about-footer-column a {
-          display: block;
-          color: #c4d6ca;
-          font-size: 12px;
-          margin-bottom: 14px;
-          transition: .2s;
-        }
-
-        .hp-about-footer-column a:hover {
-          color: white;
-          padding-left: 4px;
-        }
-
-        .hp-about-footer-bottom {
-          max-width: 1150px;
+        .ua-footer-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 19px; font-weight: 900; letter-spacing: 1px; margin-bottom: 15px; }
+        .ua-footer-brand span { color: var(--ua-accent); }
+        .ua-footer-mark { width: 35px; height: 35px; display: grid; place-items: center; color: #d9c4ad; background: #30251f; border: 1px solid var(--ua-line); border-radius: 10px; }
+        .ua-footer-about p { max-width: 350px; color: #94877c; font-size: 11px; line-height: 1.9; margin: 0; }
+        .ua-footer-col h4 { color: #d0b79e; font-size: 11px; letter-spacing: .8px; margin: 5px 0 18px; text-transform: uppercase; }
+        .ua-footer-col a { display: flex; align-items: center; gap: 5px; color: #a99b8e; font-size: 11px; margin-bottom: 13px; transition: color .2s; }
+        .ua-footer-col a:hover { color: #fff; }
+        .ua-footer-bottom {
+          max-width: 1180px;
           margin: auto;
-          padding-top: 22px;
-          border-top: 1px solid #ffffff18;
+          padding-top: 19px;
+          border-top: 1px solid rgba(194,169,143,.12);
           display: flex;
           justify-content: space-between;
           gap: 15px;
-          color: #a9c1b2;
-          font-size: 11px;
+          color: #766b61;
+          font-size: 10px;
         }
-
-        /* RESPONSIVE */
-
-        @media(max-width: 950px) {
-          .hp-about-nav {
-            padding: 0 5%;
-          }
-
-          .hp-about-hero {
-            padding: 75px 5%;
-          }
-
-          .hp-about-section {
-            padding: 70px 5%;
-          }
-
-          .hp-about-intro-grid {
-            gap: 35px;
-          }
-
-          .hp-about-benefits-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-
-          .hp-about-footer {
-            padding-left: 5%;
-            padding-right: 5%;
-          }
+        @media (max-width: 980px) {
+          .ua-hero { padding-left: 5%; padding-right: 5%; }
+          .ua-hero-inner { gap: 25px; }
+          .ua-feature-grid { grid-template-columns: repeat(2,1fr); }
+          .ua-section { padding-left: 5%; padding-right: 5%; }
         }
-
-        @media(max-width: 700px) {
-          .hp-about-nav {
-            height: 70px;
-          }
-
-          .hp-about-menu {
-            display: grid;
-            place-items: center;
-          }
-
-          .hp-about-nav-cta {
-            display: none;
-          }
-
-          .hp-about-nav-links {
+        @media (max-width: 720px) {
+          .ua-nav { min-height: 68px; padding: 0 18px; }
+          .ua-menu { display: grid; }
+          .ua-nav-actions { display: none; }
+          .ua-nav-links {
             display: none;
             position: absolute;
-            top: 70px;
+            top: 68px;
             left: 0;
             right: 0;
-            background: white;
-            padding: 12px 6%;
+            padding: 10px 20px 17px;
             flex-direction: column;
             align-items: stretch;
             gap: 0;
-            box-shadow: 0 12px 20px #00000010;
+            background: #211b17;
+            border-bottom: 1px solid var(--ua-line);
+            box-shadow: 0 15px 30px rgba(0,0,0,.3);
           }
-
-          .hp-about-nav-links.open {
-            display: flex;
-          }
-
-          .hp-about-nav-links a {
-            padding: 14px 0;
-            border-bottom: 1px solid #edf1ed;
-          }
-
-          .hp-about-hero {
-            padding: 65px 6%;
-          }
-
-          .hp-about-hero-inner {
-            grid-template-columns: 1fr;
-            gap: 20px;
-          }
-
-          .hp-about-hero h1 {
-            font-size: 43px;
-          }
-
-          .hp-about-hero-art {
-            min-height: 250px;
-          }
-
-          .hp-about-art-circle {
-            width: 220px;
-            height: 220px;
-          }
-
-          .hp-about-art-center {
-            width: 120px;
-            height: 120px;
-          }
-
-          .hp-about-intro-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .hp-about-intro-visual {
-            min-height: 280px;
-          }
-
-          .hp-about-mission-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .hp-about-process-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .hp-about-cta-inner {
-            padding: 35px 25px;
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          .hp-about-footer-inner {
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-          }
-
-          .hp-about-footer-about {
-            grid-column: 1 / -1;
-          }
-
-          .hp-about-footer-bottom {
-            flex-direction: column;
-          }
+          .ua-nav-links.ua-open { display: flex; }
+          .ua-nav-links a { padding: 14px 0; border-bottom: 1px solid rgba(194,169,143,.1); }
+          .ua-hero { min-height: auto; padding-top: 65px; padding-bottom: 45px; }
+          .ua-hero-inner { grid-template-columns: 1fr; gap: 12px; }
+          .ua-hero h1 { font-size: clamp(39px,10vw,54px); }
+          .ua-hero-visual { min-height: 290px; }
+          .ua-orbit { width: 245px; }
+          .ua-orbit-core { width: 115px; height: 115px; border-radius: 30px; }
+          .ua-overview-grid { grid-template-columns: 1fr; gap: 35px; }
+          .ua-overview-art { min-height: 300px; }
+          .ua-principle-grid { grid-template-columns: 1fr; }
+          .ua-journey-grid { grid-template-columns: 1fr; }
+          .ua-cta-inner { align-items: flex-start; flex-direction: column; }
+          .ua-footer-inner { grid-template-columns: 1fr 1fr; gap: 28px; }
+          .ua-footer-about { grid-column: 1 / -1; }
+          .ua-footer-bottom { flex-direction: column; }
         }
-
-        @media(max-width: 420px) {
-          .hp-about-logo {
-            font-size: 20px;
-          }
-
-          .hp-about-hero h1 {
-            font-size: 37px;
-          }
-
-          .hp-about-benefits-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .hp-about-section {
-            padding: 60px 5%;
-          }
-
-          .hp-about-mission-card {
-            padding: 27px;
-          }
-
-          .hp-about-footer-inner {
-            grid-template-columns: 1fr;
-          }
-
-          .hp-about-footer-about {
-            grid-column: auto;
-          }
+        @media (max-width: 430px) {
+          .ua-brand { font-size: 17px; }
+          .ua-brand-mark { width: 34px; height: 34px; }
+          .ua-hero h1 { font-size: 38px; letter-spacing: -1.8px; }
+          .ua-feature-grid { grid-template-columns: 1fr; }
+          .ua-feature-card { min-height: auto; }
+          .ua-section { padding-top: 65px; padding-bottom: 65px; }
+          .ua-principle { padding: 22px; }
+          .ua-footer-inner { grid-template-columns: 1fr; }
+          .ua-footer-about { grid-column: auto; }
         }
       `}</style>
 
-      {/* NAVBAR */}
-      <header className="hp-about-nav">
-        <Link to="/" className="hp-about-logo">
-          <div className="hp-about-logo-icon">
-            <HandHeart size={25} />
-          </div>
-          Helping<span>Pools</span>
+      <header className="ua-nav">
+        <Link to="/" className="ua-brand" onClick={() => setMenuOpen(false)}>
+          <span className="ua-brand-mark"><Layers3 size={20} /></span>
+          USDT <span>PORTAL</span>
         </Link>
 
-        <nav className={`hp-about-nav-links ${menuOpen ? "open" : ""}`}>
-          <Link to="/" onClick={() => setMenuOpen(false)}>
-            Home
-          </Link>
-
-          <Link
-            to="/about"
-            className="active"
-            onClick={() => setMenuOpen(false)}
-          >
-            About
-          </Link>
-
-          <Link to="/login" onClick={() => setMenuOpen(false)}>
-            Login
-          </Link>
-
-          <Link to="/register" onClick={() => setMenuOpen(false)}>
-            Register
-          </Link>
+        <nav className={`ua-nav-links ${menuOpen ? 'ua-open' : ''}`}>
+          <Link to="/" onClick={() => setMenuOpen(false)}>Home</Link>
+          <Link to="/about" className="ua-active" onClick={() => setMenuOpen(false)}>About</Link>
+          <Link to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+          <Link to="/register" onClick={() => setMenuOpen(false)}>Create account</Link>
         </nav>
 
-        <div className="hp-about-nav-cta">
-          <Link to="/login" className="hp-about-nav-login">
-            Login
-          </Link>
-
-          <Link to="/register" className="hp-about-nav-register">
-            Join Community
-          </Link>
+        <div className="ua-nav-actions">
+          <Link to="/login" className="ua-login"><LockKeyhole size={14} /> Sign in</Link>
+          <Link to="/register" className="ua-register">Get started <ArrowRight size={15} /></Link>
         </div>
 
         <button
-          className="hp-about-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
+          type="button"
+          className="ua-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
         >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </header>
 
-      {/* HERO */}
-      <section className="hp-about-hero">
-        <div className="hp-about-hero-inner">
+      <section className="ua-hero">
+        <div className="ua-hero-inner">
           <div>
-            <div className="hp-about-eyebrow">
-              <Sparkles size={15} />
-              DISCOVER HELPING POOLS
-            </div>
-
-            <h1>
-              A Community
-              <br />
-              Built on <span>Togetherness.</span>
-            </h1>
-
-            <p className="hp-about-hero-text">
-              Welcome to Helping Pools — a platform designed to bring
-              people together through community, connection and shared
-              participation.
+            <div className="ua-eyebrow"><Sparkles size={14} /> Inside the USDT Portal</div>
+            <h1>A clearer way to manage your <span>digital account.</span></h1>
+            <p className="ua-hero-copy">
+              USDT Portal brings your member access, account information and available platform tools together in one organized digital space.
             </p>
-
-            <div className="hp-about-hero-buttons">
-              <Link to="/register" className="hp-about-btn-primary">
-                Join Our Community <ArrowRight size={17} />
-              </Link>
-
-              <Link to="/login" className="hp-about-btn-outline">
-                Member Login
-              </Link>
+            <div className="ua-hero-actions">
+              <Link to="/register" className="ua-primary">Create your account <ArrowRight size={17} /></Link>
+              <Link to="/login" className="ua-secondary">Access your account <MoveUpRight size={16} /></Link>
             </div>
           </div>
 
-          <div className="hp-about-hero-art">
-            <div className="hp-about-art-circle">
-              <div className="hp-about-art-center">
-                <HandHeart size={78} />
-              </div>
-
-              <div className="hp-about-floating one">
-                <Users size={24} />
-              </div>
-
-              <div className="hp-about-floating two">
-                <Sparkles size={23} />
-              </div>
-
-              <div className="hp-about-floating three">
-                <HeartHandshake size={24} />
-              </div>
+          <div className="ua-hero-visual" aria-hidden="true">
+            <div className="ua-orbit">
+              <div className="ua-orbit-core"><Wallet size={65} strokeWidth={1.6} /></div>
+              <div className="ua-float one"><Users size={22} /></div>
+              <div className="ua-float two"><ShieldCheck size={22} /></div>
+              <div className="ua-float three"><CircleDollarSign size={22} /></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ABOUT INTRODUCTION */}
-      <section className="hp-about-section hp-about-intro">
-        <div className="hp-about-section-inner">
-          <div className="hp-about-intro-grid">
-            <div className="hp-about-intro-visual">
-              <div className="hp-about-intro-icon">
-                <HandHeart size={82} />
-              </div>
-
-              <div className="hp-about-intro-stamp">
-                <Leaf size={19} />
-                Growing Together
-              </div>
-            </div>
-
-            <div className="hp-about-intro-copy">
-              <div className="hp-about-section-tag">
-                <Sparkles size={14} />
-                WHO WE ARE
-              </div>
-
-              <h2>
-                More Than a Platform.
-                <br />
-                A <span>Connected Community.</span>
-              </h2>
-
-              <p>
-                Helping Pools is built around the idea that a connected
-                community creates opportunities for people to interact,
-                participate and stay engaged.
-              </p>
-
-              <p>
-                Our platform brings member access and community features
-                together in one convenient place, helping members manage
-                their accounts and explore available services.
-              </p>
-
-              <div className="hp-about-intro-checks">
-                <div className="hp-about-check">
-                  <CheckCircle2 size={18} />
-                  Easy member access
-                </div>
-
-                <div className="hp-about-check">
-                  <CheckCircle2 size={18} />
-                  Community-focused experience
-                </div>
-
-                <div className="hp-about-check">
-                  <CheckCircle2 size={18} />
-                  Convenient account management
-                </div>
-              </div>
-            </div>
+      <section className="ua-section ua-overview">
+        <div className="ua-section-inner ua-overview-grid">
+          <div className="ua-overview-art" aria-hidden="true">
+            <div className="ua-overview-art-icon"><LayoutDashboard size={72} strokeWidth={1.5} /></div>
+            <div className="ua-overview-stamp"><CheckCircle2 size={17} /> Your account, organized</div>
           </div>
-        </div>
-      </section>
-
-      {/* MISSION AND VISION */}
-      <section className="hp-about-section hp-about-mission">
-        <div className="hp-about-section-inner">
-          <div className="hp-about-section-heading">
-            <div className="hp-about-section-tag">
-              <Target size={14} />
-              OUR PURPOSE
-            </div>
-
-            <h2>What Drives Helping Pools</h2>
-
+          <div className="ua-overview-copy">
+            <div className="ua-section-tag"><Globe2 size={13} /> About the platform</div>
+            <h2>Everything starts with a <span>clear view.</span></h2>
             <p>
-              Our focus is to create a simple and connected experience
-              for every member of our community.
+              USDT Portal is designed as a central place for members to access their account and explore the features made available through the platform.
             </p>
-          </div>
-
-          <div className="hp-about-mission-grid">
-            <div className="hp-about-mission-card">
-              <div className="hp-about-mission-icon">
-                <Target size={27} />
-              </div>
-
-              <h3>Our Mission</h3>
-
-              <p>
-                To provide a convenient community platform where members
-                can connect, participate and access useful account
-                features through a simple and organized experience.
-              </p>
-            </div>
-
-            <div className="hp-about-mission-card">
-              <div className="hp-about-mission-icon">
-                <Eye size={27} />
-              </div>
-
-              <h3>Our Vision</h3>
-
-              <p>
-                To build a connected digital community that encourages
-                meaningful participation, better communication and
-                shared growth among its members.
-              </p>
+            <p>
+              The experience focuses on straightforward navigation, readable account information and convenient access across desktop and mobile screens.
+            </p>
+            <div className="ua-checks">
+              <div className="ua-check"><CheckCircle2 size={17} /> Simple account navigation</div>
+              <div className="ua-check"><CheckCircle2 size={17} /> Responsive member experience</div>
+              <div className="ua-check"><CheckCircle2 size={17} /> Account tools in one workspace</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* BENEFITS */}
-      <section className="hp-about-section hp-about-benefits">
-        <div className="hp-about-section-inner">
-          <div className="hp-about-section-heading">
-            <div className="hp-about-section-tag">
-              <Award size={14} />
-              WHY HELPING POOLS
-            </div>
-
-            <h2>A Better Member Experience</h2>
-
-            <p>
-              Explore the key areas that make the Helping Pools
-              platform easy to use and community-focused.
-            </p>
+      <section className="ua-section ua-features">
+        <div className="ua-section-inner">
+          <div className="ua-section-heading">
+            <div className="ua-section-tag"><Layers3 size={13} /> Platform overview</div>
+            <h2>Designed around your account</h2>
+            <p>Explore the main areas that help members navigate and use the platform.</p>
           </div>
-
-          <div className="hp-about-benefits-grid">
-            {benefits.map((item, index) => (
-              <div className="hp-about-benefit-card" key={index}>
-                <div className="hp-about-benefit-icon">
-                  {item.icon}
-                </div>
-
-                <h3>{item.title}</h3>
-
-                <p>{item.description}</p>
-              </div>
+          <div className="ua-feature-grid">
+            {platformFeatures.map((feature) => (
+              <article className="ua-feature-card" key={feature.title}>
+                <div className="ua-feature-icon">{feature.icon}</div>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="hp-about-section hp-about-process">
-        <div className="hp-about-section-inner">
-          <div className="hp-about-section-heading">
-            <div className="hp-about-section-tag">
-              <Lightbulb size={14} />
-              GETTING STARTED
-            </div>
-
-            <h2>Start Your Journey in Three Steps</h2>
-
-            <p>
-              Getting started with Helping Pools is simple.
-              Follow these basic steps to access the platform.
-            </p>
+      <section className="ua-section ua-principles">
+        <div className="ua-section-inner">
+          <div className="ua-section-heading">
+            <div className="ua-section-tag"><ShieldCheck size={13} /> Our approach</div>
+            <h2>Built for clarity and control</h2>
+            <p>A useful platform experience begins with clear information and accessible account tools.</p>
           </div>
+          <div className="ua-principle-grid">
+            <article className="ua-principle">
+              <div className="ua-principle-icon"><KeyRound size={23} /></div>
+              <div>
+                <h3>Personal account access</h3>
+                <p>Sign in to your own member area and use the account features available to your profile.</p>
+              </div>
+            </article>
+            <article className="ua-principle">
+              <div className="ua-principle-icon"><Network size={23} /></div>
+              <div>
+                <h3>Connected platform tools</h3>
+                <p>Move between the relevant sections of your account without losing sight of your workspace.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
 
-          <div className="hp-about-process-grid">
-            {steps.map((step) => (
-              <div className="hp-about-process-card" key={step.number}>
-                <span className="hp-about-process-number">
-                  {step.number}
-                </span>
-
-                <div className="hp-about-process-icon">
-                  {step.icon}
-                </div>
-
+      <section className="ua-section ua-journey">
+        <div className="ua-section-inner">
+          <div className="ua-section-heading">
+            <div className="ua-section-tag"><Compass size={13} /> Getting started</div>
+            <h2>Three steps to get moving</h2>
+            <p>Start with registration, then explore your account at your own pace.</p>
+          </div>
+          <div className="ua-journey-grid">
+            {journey.map((step) => (
+              <article className="ua-journey-card" key={step.number}>
+                <span className="ua-journey-number">{step.number}</span>
+                <div className="ua-journey-icon">{step.icon}</div>
                 <h3>{step.title}</h3>
-
                 <p>{step.description}</p>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="hp-about-cta">
-        <div className="hp-about-cta-inner">
-          <div className="hp-about-cta-copy">
-            <h2>Be Part of Helping Pools</h2>
-
-            <p>
-              Create your account and explore the Helping Pools
-              community and its available platform features.
-            </p>
+      <section className="ua-cta">
+        <div className="ua-cta-inner">
+          <div className="ua-cta-copy">
+            <h2>Ready to access your workspace?</h2>
+            <p>Create an account to get started, or sign in if you are already a member of USDT Portal.</p>
           </div>
-
-          <Link to="/register" className="hp-about-cta-link">
-            Get Started <ArrowRight size={18} />
-          </Link>
+          <Link to="/register" className="ua-cta-link">Create account <ArrowRight size={16} /></Link>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="hp-about-footer">
-        <div className="hp-about-footer-inner">
-          <div className="hp-about-footer-about">
-            <div className="hp-about-footer-brand">
-              <div className="hp-about-footer-brand-icon">
-                <HandHeart size={23} />
-              </div>
-
-              Helping<span>Pools</span>
+      <footer className="ua-footer">
+        <div className="ua-footer-inner">
+          <div className="ua-footer-about">
+            <div className="ua-footer-brand">
+              <span className="ua-footer-mark"><Layers3 size={18} /></span>
+              USDT <span>PORTAL</span>
             </div>
-
-            <p>
-              A community-focused platform designed to bring people
-              together through connection, participation and shared
-              experiences.
-            </p>
+            <p>A digital member platform with a straightforward place to access your account and available tools.</p>
           </div>
-
-          <div className="hp-about-footer-column">
-            <h4>Quick Links</h4>
-
+          <div className="ua-footer-col">
+            <h4>Explore</h4>
             <Link to="/">Home</Link>
-            <Link to="/about">About Us</Link>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
+            <Link to="/about">About the platform</Link>
+            <Link to="/register">Create account</Link>
+            <Link to="/login">Sign in</Link>
           </div>
-
-          <div className="hp-about-footer-column">
-            <h4>Member Area</h4>
-
+          <div className="ua-footer-col">
+            <h4>Account</h4>
             <Link to="/dashboard">Dashboard</Link>
-            <Link to="/profile">My Profile</Link>
+            <Link to="/profile">Profile</Link>
             <Link to="/support">Support</Link>
           </div>
         </div>
-
-        <div className="hp-about-footer-bottom">
-          <span>
-            © {new Date().getFullYear()} Helping Pools. All rights reserved.
-          </span>
-
-          <span>Built for Community. Designed for Connection.</span>
+        <div className="ua-footer-bottom">
+          <span>© {new Date().getFullYear()} USDT Portal. All rights reserved.</span>
+          <span>Account access · Platform information</span>
         </div>
       </footer>
     </div>

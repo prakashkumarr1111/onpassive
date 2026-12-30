@@ -42,78 +42,7 @@ const {
 // ==========================================
 // 🚀 ROUTES DEFINITION
 // ==========================================
-
-
-// =========================================================================
-// 🔥 NEW SMART CAPPING ENGINE FOR REAL TOPUPS (SYNCED WITH CRON)
-// =========================================================================
-const processGlobalTeamGrowth = async (excludeUserId) => {
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    // Sirf Active Users ko uthayenge aur jisne ID lagayi hai (excludeUserId) usko chhod denge
-    const activeUsers = await User.find({ isToppedUp: true, userId: { $ne: excludeUserId } })
-        .select('_id globalTeamCount directCount todayGlobalTeamAdded lastGlobalTeamAddDate');
-
-    const bulkOps = [];
-
-    for (const user of activeUsers) {
-        const team = user.globalTeamCount || 0;
-        const directs = user.directCount || 0;
-
-        // Daily limit reset check (Sirf Admin panel me dikhane ke liye chahiye)
-        let todayAdded = user.todayGlobalTeamAdded || 0;
-        if (user.lastGlobalTeamAddDate !== todayStr) {
-            todayAdded = 0;
-        }
-
-        // --- STEP 1: STRICT MILESTONE LOCKS (Level 6 Tak Free Growth) ---
-        let isLocked = false;
-        
-        // 🔥 Level 5 (760) ka lock hata diya. Ab seedha Level 6 (2360) par lock lagega
-        if (team === 2360 && directs < 6) isLocked = true;       // Level 6 to 7
-        else if (team === 4360 && directs < 8) isLocked = true;  // Level 7 to 8
-        else if (team === 7360 && directs < 10) isLocked = true; // Level 8 to 9
-        else if (team === 11360 && directs < 12) isLocked = true; // Level 9 to 10
-        else if (team === 16360 && directs < 14) isLocked = true; // Level 10 to 11
-        else if (team === 23860 && directs < 16) isLocked = true; // Level 11 to 12
-        else if (team === 33860 && directs < 18) isLocked = true; // Full Plan Complete
-
-        if (isLocked) continue; // Agar exact milestone par direct kam hain, toh yahin Jam/Freeze kardo.
-
-        // --- STEP 2: DAILY CAPPING LOGIC (REMOVED COMPLETELY) ---
-        // Ab koi daily limit nahi hai, natural badhega.
-
-        // --- STEP 3: BULK UPDATE PREPARATION ---
-        if (user.lastGlobalTeamAddDate !== todayStr) {
-            // 🔄 NAYA DIN AAYA HAI: Aaj ka count DB me 1 se restart karo
-            bulkOps.push({
-                updateOne: {
-                    filter: { _id: user._id },
-                    update: {
-                        $inc: { globalTeamCount: 1 },
-                        $set: { todayGlobalTeamAdded: 1, lastGlobalTeamAddDate: todayStr }
-                    }
-                }
-            });
-        } else {
-            // ⏩ SAME DIN HAI: Normal increment karte raho
-            bulkOps.push({
-                updateOne: {
-                    filter: { _id: user._id },
-                    update: {
-                        $inc: { globalTeamCount: 1, todayGlobalTeamAdded: 1 },
-                        $set: { lastGlobalTeamAddDate: todayStr }
-                    }
-                }
-            });
-        }
-    }
-
-    // Ek sath sabhi users ko DB mein update karo
-    if (bulkOps.length > 0) {
-        await User.bulkWrite(bulkOps);
-    }
-};
+ 
 
 
 
@@ -127,30 +56,6 @@ router.get('/sponsor/:id', getSponsorName);
  
 
  
-// // 🔍 Get User By ID (Dashboard data, real + fake count yahan se jayega)
-// // ⚠️ ISE SABSE NEECHE HI RAKHNA HAI
-// router.get('/:userId', authMiddleware, getUserById); // Ye to sabse pehle hona chahiye
-// 
-// // ---------------------------
-// Helper: Check if target is in downline
-const isUserInDownline = async (rootUserId, targetUserId) => {
-  const visited = new Set();
-  const queue = [rootUserId];
-
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (visited.has(current)) continue;
-    visited.add(current);
-
-    const downlines = await User.find({ sponsorId: current }).select('userId');
-    for (const user of downlines) {
-      if (user.userId === targetUserId) return true;
-      queue.push(user.userId);
-    }
-  }
-
-  return false;
-};
 
 // ---------------------------
 // Referral Tree
@@ -227,43 +132,7 @@ router.get('/system-settings', async (req, res) => {
 
 
 
-
-
-
-// =========================================================
-// 🔥 SECURE PROFILE UPDATE & WALLET ROUTES
-// =========================================================
-
-// 1. Send OTP to Email (SECURED)
-// Ab authMiddleware laga diya hai, aur req.body.userId nahi balki token se userId nikal rahe hain.
-// router.post('/send-edit-otp', authMiddleware, async (req, res) => {
-//     try {
-//         const user = await User.findOne({ userId: req.user.userId }); // 🔥 ALWAYS use req.user.userId
-//         if (!user) return res.status(404).json({ message: "User not found" });
-
-//         // Generate 6 digit OTP
-//         const otp = Math.floor(100000 + Math.random() * 900000).toString();
-//         user.editProfileOtp = otp;
-//         user.editProfileOtpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
-//         await user.save();
-
-//         const mailOptions = {
-//             from: `"${process.env.APP_NAME}" <${process.env.EMAIL_USER}>`,
-//             to: user.email,
-//             subject: 'OTP for Profile Update',
-//             html: `<h3>Your Profile Edit OTP</h3>
-//                    <p>Your OTP to unlock profile editing is: <b style="font-size:20px; color:green;">${otp}</b></p>
-//                    <p>This OTP is valid for 10 minutes. Do not share it with anyone.</p>`
-//         };
-
-//         // Note: Assumes transporter is defined elsewhere in your file
-//         await transporter.sendMail(mailOptions);
-//         res.json({ success: true, message: "OTP sent to your registered email." });
-//     } catch (error) {
-//         console.error("OTP Error:", error);
-//         res.status(500).json({ success: false, message: "Failed to send OTP." });
-//     }
-// });
+ 
 
 router.post('/send-edit-otp', authMiddleware, async (req, res) => {
     try {
@@ -698,198 +567,6 @@ router.get('/all-team/:userId', authMiddleware, async (req, res) => {
   }
 });
 
-
-// ---------------------------
-// 2. All Team (No Change Needed, but kept for reference)
-// ---------------------------
-// ---------------------------
-// 2. All Team (HIGHLY OPTIMIZED WITH GRAPH LOOKUP)
-// ---------------------------
- 
-
-// ---------------------------
-// 2. All Team (No Change Needed, but kept for reference)
-// ---------------------------
-// ---------------------------
-// 2. All Team (HIGHLY OPTIMIZED WITH GRAPH LOOKUP)
-// ---------------------------
-// router.get('/all-team/:userId', async (req, res) => {
-//   try {
-//     const currentUserId = Number(req.params.userId);
-
-//     // 🔥 1. Ek hi baar me saare users RAM mein load karenge (Superfast + Role Checking)
-//     const allUsers = await User.find({}, '_id userId sponsorId name country topUpAmount createdAt role').lean();
-
-//     // 2. RAM mein Network Tree banayenge
-//     const directMap = new Map();
-//     for (let u of allUsers) {
-//         if (u.sponsorId) {
-//             if (!directMap.has(u.sponsorId)) {
-//                 directMap.set(u.sponsorId, []);
-//             }
-//             directMap.get(u.sponsorId).push(u);
-//         }
-//     }
-
-//     // 3. Traversal with SECRET BREAKAWAY
-//     let allTeam = [];
-//     let queue = [];
-    
-//     // Stats maintain karne ke variables (Aapke purane code ke hisaab se)
-//     let directCount = 0;
-//     const levelWiseCount = {};
-
-//     // Pehle apne direct (Level 1) walo ko queue mein daalo
-//     const directs = directMap.get(currentUserId) || [];
-//     for (let d of directs) {
-//         queue.push({ user: d, level: 1 });
-//     }
-
-//     // Ab poora network traverse karenge
-//     while (queue.length > 0) {
-//         const { user, level } = queue.shift();
-
-//         // Stats update karo
-//         if (level === 1) directCount++;
-//         levelWiseCount[level] = (levelWiseCount[level] || 0) + 1;
-
-//         // User ko All Team list mein add kar do
-//         allTeam.push({
-//             srNo: allTeam.length + 1,
-//             _id: user._id,
-//             userId: user.userId,
-//             name: user.name,
-//             country: user.country,
-//             topUpAmount: user.topUpAmount || 0,
-//             createdAt: user.createdAt,
-//             level: level
-//             // Role ko hum response mein bhej hi nahi rahe, taaki frontend par kisi ko doubt na ho!
-//         });
-
-//         // 🛑 SECRET BREAKAWAY WALL 🛑
-//         // Agar ye current banda 'leader' hai, toh network aage badhna band ho jayega.
-//         // Iska matlab uske neeche ke Level 2, Level 3 wale log check hi nahi honge!
-//         if (user.role === 'leader') {
-//             continue; 
-//         }
-
-//         // Agar leader nahi hai, toh uske direct logo ko queue mein dalo (Next Level ke liye)
-//         const children = directMap.get(user.userId) || [];
-//         for (let child of children) {
-//             queue.push({ user: child, level: level + 1 });
-//         }
-//     }
-
-//     // 4. Response exactly aapke purane format me bhej rahe hain
-//     res.json({
-//       team: allTeam,
-//       totalTeamCount: allTeam.length,
-//       directCount: directCount,
-//       indirectCount: allTeam.length - directCount,
-//       levelWiseCount: levelWiseCount
-//     });
-
-//   } catch (err) {
-//     console.error('Error fetching team:', err);
-//     res.status(500).json({ message: 'Server error' });
-//   }
-// });
-
-// router.get('/all-team/:userId', authMiddleware, async (req, res) => {
-//     try {
-//       if (Number(req.params.userId) !== Number(req.user.userId)) {
-//   return res.status(403).json({ message: 'Access denied' });
-// }
-//     const currentUserId = Number(req.params.userId);
-
-//     // 🔥 1. Ek hi baar me saare users RAM mein load karenge (Superfast + Role Checking)
-//     const allUsers = await User.find({}, '_id userId sponsorId name country topUpAmount createdAt role').lean();
-
-//     // 🔥 CURRENT USER KA ROLE CHECK KARO (Check if he is a Super Leader)
-//     const currentUserData = allUsers.find(u => u.userId === currentUserId);
-//     const isSuperLeader = currentUserData && currentUserData.role === 'superleader';
-
-//     // 2. RAM mein Network Tree banayenge
-//     const directMap = new Map();
-//     for (let u of allUsers) {
-//         if (u.sponsorId) {
-//             if (!directMap.has(u.sponsorId)) {
-//                 directMap.set(u.sponsorId, []);
-//             }
-//             directMap.get(u.sponsorId).push(u);
-//         }
-//     }
-
-//     // 3. Traversal with SECRET BREAKAWAY
-//     let allTeam = [];
-//     let queue = [];
-    
-//     // Stats maintain karne ke variables (Aapke purane code ke hisaab se)
-//     let directCount = 0;
-//     const levelWiseCount = {};
-
-//     // Pehle apne direct (Level 1) walo ko queue mein daalo
-//     const directs = directMap.get(currentUserId) || [];
-//     for (let d of directs) {
-//         queue.push({ user: d, level: 1 });
-//     }
-
-//     // Ab poora network traverse karenge
-//     while (queue.length > 0) {
-//         const { user, level } = queue.shift();
-
-//         // Stats update karo
-//         if (level === 1) directCount++;
-//         levelWiseCount[level] = (levelWiseCount[level] || 0) + 1;
-
-//         // User ko All Team list mein add kar do
-//         allTeam.push({
-//             srNo: allTeam.length + 1,
-//             _id: user._id,
-//             userId: user.userId,
-//             name: user.name,
-//             country: user.country,
-//             topUpAmount: user.topUpAmount || 0,
-//             createdAt: user.createdAt,
-//             level: level
-//             // Role ko hum response mein bhej hi nahi rahe, taaki frontend par kisi ko doubt na ho!
-//         });
-
-//         // 🛑 SECRET BREAKAWAY WALL (WITH SUPER LEADER BYPASS) 🛑
-//         // Agar ye current banda 'leader' hai, aur jo dekh raha hai wo 'superleader' NAHI hai, toh aage mat badho.
-//         if (user.role === 'leader' && !isSuperLeader) {
-//             continue; 
-//         }
-
-//         // Agar leader nahi hai (ya phir dekhne wala superleader hai), toh uske direct logo ko queue mein dalo
-//         const children = directMap.get(user.userId) || [];
-//         for (let child of children) {
-//             queue.push({ user: child, level: level + 1 });
-//         }
-//     }
-
-//     // 4. Response exactly aapke purane format me bhej rahe hain
-//     res.json({
-//       team: allTeam,
-//       totalTeamCount: allTeam.length,
-//       directCount: directCount,
-//       indirectCount: allTeam.length - directCount,
-//       levelWiseCount: levelWiseCount
-//     });
-
-//   } catch (err) {
-//     console.error('Error fetching team:', err);
-//     res.status(500).json({ message: 'Server error' });
-//   }
-// });
-
-
-
-
-// ---------------------------
-// Wallet History
-// router.get('/wallet-history/:userId', async (req, res) => {
- 
  
  
  
@@ -908,20 +585,7 @@ router.get('/all-team/:userId', authMiddleware, async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
- // Block/Unblock Users
  
-// ---------------------------
-// All Users
-
-// ---------------------------
-  // ---------------------------
-// All Users
- 
-// GET USER POOL STATUS
-// GET USER POOL STATUS (Formatted for Frontend)
-// GET USER POOL STATUS
-// router.get('/pool-status/:userId', async (req, res) => {
   router.get('/pool-status/:userId', authMiddleware, async (req, res) => {
   try {
     if (Number(req.params.userId) !== Number(req.user.userId)) {
@@ -950,110 +614,7 @@ router.get('/all-team/:userId', authMiddleware, async (req, res) => {
   }
 });
 
-// ✅ PROMO USER DEDICATED ROUTE
- 
-
-
-
-
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\user.js (Ya jahan aapki user APIs hain)
-// C:\Users\HP\Desktop\Cryptocommunity\backend\routes\user.js
-
- 
- 
-// 🔥 Target 8 hata diya, sirf Target 7 tak rakha hai
-const REWARD_MILESTONES = [
-  { target: 50, strongLeg: 25, otherLegs: 25, reward: 30, title: "Target 1" },
-  { target: 250, strongLeg: 125, otherLegs: 125, reward: 100, title: "Target 2" },
-  { target: 750, strongLeg: 375, otherLegs: 375, reward: 200, title: "Target 3" },
-  { target: 1750, strongLeg: 875, otherLegs: 875, reward: 300, title: "Target 4" },
-  { target: 3750, strongLeg: 1875, otherLegs: 1875, reward: 500, title: "Target 5" },
-  { target: 6750, strongLeg: 3375, otherLegs: 3375, reward: 1000, title: "Target 6" },
-  { target: 11750, strongLeg: 5875, otherLegs: 5875, reward: 1500, title: "Target 7" }
-];
-
-// 🔥 SPEED FIX: Simple In-Memory Cache
-const rewardCache = new Map();
-const CACHE_TTL = 15 * 60 * 1000; 
-
-router.get('/monthly-reward-stats/:userId', authMiddleware, async (req, res) => {
-      try {
-        if (Number(req.params.userId) !== Number(req.user.userId)) {
-    return res.status(403).json({ message: 'Access denied' });
-}
-        const userId = Number(req.params.userId); 
-        
-        // 🚀 CACHE CHECK
-        if (rewardCache.has(userId)) {
-            const cached = rewardCache.get(userId);
-            if (Date.now() - cached.timestamp < CACHE_TTL) {
-                return res.json(cached.data);
-            } else {
-                rewardCache.delete(userId); 
-            }
-        }
-
-        // 👑 🔥 FIX 1: Current User ka role check karo
-        const currentUser = await User.findOne({ userId: userId }).select('role').lean();
-        const isSuperLeader = currentUser && currentUser.role === 'superleader';
-
-        const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-        // 👑 🔥 FIX 2: isSuperLeader flag ko function me bhejo!
-        const legStats = await getMonthlyLegStats(userId, startOfMonth, endOfMonth, isSuperLeader);
-        
-        // Find current and next target
-        let achievedTargets = [];
-        let nextTarget = REWARD_MILESTONES[0];
-
-        for (let milestone of REWARD_MILESTONES) {
-            if (legStats.strongLeg >= milestone.strongLeg && legStats.otherLegs >= milestone.otherLegs) {
-                achievedTargets.push(milestone);
-            } else {
-                nextTarget = milestone;
-                break;
-            }
-        }
-
-        // Response Data
-        const responseData = {
-            success: true,
-            strongLeg: legStats.strongLeg,
-            otherLegs: legStats.otherLegs,
-            strongLegId: legStats.strongLegId,     
-            strongLegName: legStats.strongLegName, 
-            milestones: REWARD_MILESTONES,
-            nextTarget: nextTarget
-        };
-
-        // 🚀 CACHE SAVE
-        rewardCache.set(userId, {
-            data: responseData,
-            timestamp: Date.now()
-        });
-
-        res.json(responseData);
-
-    } catch (error) {
-        console.error("Reward Stats Error:", error);
-        res.status(500).json({ success: false, message: "Failed to fetch reward stats." });
-    }
-});
-   
-// =======================================================
-// 🔥 NEW $30 GLOBAL AUTO-POOL TOP-UP ROUTE 🔥
-// =======================================================
-
-
-
   
- // =======================================================
-// NORMAL TOP-UP ROUTE
-// Full deduction from walletBalance only
-// =======================================================
-
  
 const PackageSubscription = require("../models/PackageSubscription");
 
@@ -1065,7 +626,13 @@ const PackageSubscription = require("../models/PackageSubscription");
 // ============================================================
 
  
-
+// ============================================================
+// USD INTERNATIONAL - PACKAGE COMMISSION
+// Direct (Level 1) = 10%
+// Level 2-10 = 1%
+// Level 11-25 = 0.5%
+// Nearest Leader Bonus = 10%
+// ============================================================
 
 async function distributePackageCommission(
   targetUser,
@@ -1076,28 +643,26 @@ async function distributePackageCommission(
   const amount = Number(packageAmount);
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error("Invalid package amount for commission.");
+    throw new Error("Invalid package amount.");
   }
 
   if (!targetUser?.userId || !subscriptionId) {
-    throw new Error("Missing targetUser or subscriptionId.");
+    throw new Error("Missing target user or subscription ID.");
   }
 
   const credited = [];
 
   try {
-    // ======================================================
-    // PART 1: DIRECT INCOME 25% + LEVEL INCOME
-    // Always runs, including free first $30 package.
-    // ======================================================
+    // ==========================================
+    // PART 1: DIRECT + LEVEL INCOME
+    // ==========================================
 
     let uplineId = targetUser.sponsorId;
     const visitedUsers = new Set();
 
-    for (let level = 1; level <= 20 && uplineId; level++) {
+    for (let level = 1; level <= 25 && uplineId; level++) {
       const currentId = String(uplineId);
 
-      // Prevent infinite loop if sponsor chain contains a cycle.
       if (visitedUsers.has(currentId)) break;
       visitedUsers.add(currentId);
 
@@ -1108,7 +673,7 @@ async function distributePackageCommission(
       if (!upline) break;
 
       const percentage =
-        level === 1 ? 25 :
+        level === 1 ? 10 :
         level <= 10 ? 1 :
         0.5;
 
@@ -1137,7 +702,7 @@ async function distributePackageCommission(
           idempotencyKey,
           description:
             level === 1
-              ? `Direct Income 25% from ${targetUser.userId}`
+              ? `Direct Income 10% from ${targetUser.userId}`
               : `Level ${level} Income ${percentage}% from ${targetUser.userId}`,
           status: "completed",
           date: new Date()
@@ -1165,9 +730,8 @@ async function distributePackageCommission(
 
         if (result.matchedCount !== 1) {
           await Transaction.deleteOne({ _id: txn._id });
-
           throw new Error(
-            `Commission balance update failed for ${upline.userId}`
+            `Commission update failed for ${upline.userId}`
           );
         }
 
@@ -1193,25 +757,23 @@ async function distributePackageCommission(
       uplineId = upline.sponsorId;
     }
 
-    // ======================================================
+    // ==========================================
     // PART 2: NEAREST LEADER BONUS 10%
-    // Skip ONLY when this is a free first package.
-    // ======================================================
+    // ==========================================
 
     if (!isFreeFirstPackage) {
-      let leaderSearchId = targetUser.sponsorId;
+      let searchId = targetUser.sponsorId;
       let nearestLeader = null;
-      const leaderVisited = new Set();
+      const visited = new Set();
 
-      // Search upward and pay only the first exact "leader".
-      while (leaderSearchId) {
-        const currentId = String(leaderSearchId);
+      while (searchId) {
+        const currentId = String(searchId);
 
-        if (leaderVisited.has(currentId)) break;
-        leaderVisited.add(currentId);
+        if (visited.has(currentId)) break;
+        visited.add(currentId);
 
         const upline = await User.findOne({
-          userId: Number(leaderSearchId)
+          userId: Number(searchId)
         }).select("userId sponsorId role");
 
         if (!upline) break;
@@ -1223,12 +785,11 @@ async function distributePackageCommission(
           break;
         }
 
-        // Skip normal users and continue upward.
-        leaderSearchId = upline.sponsorId;
+        searchId = upline.sponsorId;
       }
 
       if (nearestLeader) {
-        const leaderBonus = Number(
+        const bonus = Number(
           ((amount * 10) / 100).toFixed(2)
         );
 
@@ -1236,50 +797,44 @@ async function distributePackageCommission(
           `${subscriptionId}:nearest-leader:${nearestLeader.userId}`;
 
         try {
-          // Create transaction first to prevent duplicate credit.
           const txn = await Transaction.create({
             userId: nearestLeader.userId,
             type: "leader_income",
             source: "nearest_leader",
-            amount: mongoose.Types.Decimal128.fromString(
-              leaderBonus.toFixed(2)
-            ),
+            amount: bonus,
             package: amount,
             subscriptionId,
             fromUserId: targetUser.userId,
             idempotencyKey,
-            description: `Nearest Leader Bonus 10% from user ${targetUser.userId}`,
+            description:
+              `Nearest Leader Bonus 10% from ${targetUser.userId}`,
             status: "completed",
             date: new Date()
           });
 
-          // 10% goes directly to walletBalance.
           const result = await User.updateOne(
             { userId: nearestLeader.userId },
             {
               $inc: {
-                walletBalance: leaderBonus
+                walletBalance: bonus
               }
             }
           );
 
           if (result.matchedCount !== 1) {
             await Transaction.deleteOne({ _id: txn._id });
-
-            throw new Error(
-              `Leader wallet update failed for ${nearestLeader.userId}`
-            );
+            throw new Error("Leader wallet update failed.");
           }
 
           credited.push({
             transactionId: txn._id,
             userId: nearestLeader.userId,
             type: "leader_income",
-            amount: leaderBonus
+            amount: bonus
           });
 
           console.log(
-            `[NEAREST LEADER] Leader ${nearestLeader.userId} | Wallet +$${leaderBonus}`
+            `[LEADER BONUS] ${nearestLeader.userId} | $${bonus}`
           );
 
         } catch (err) {
@@ -1289,16 +844,7 @@ async function distributePackageCommission(
             throw err;
           }
         }
-      } else {
-        console.log(
-          `[NEAREST LEADER] No leader found for user ${targetUser.userId}`
-        );
       }
-
-    } else {
-      console.log(
-        `[NEAREST LEADER] Free first package: 10% bonus skipped for user ${targetUser.userId}`
-      );
     }
 
     return credited;
@@ -1310,177 +856,57 @@ async function distributePackageCommission(
 }
 
 
+// ==========================================
+// COMMISSION ROLLBACK
+// ==========================================
 
-async function distributeRetopupCommission(
-  targetUser,
-  packageAmount,
-  subscriptionId,
-  retopupTransactionId
-) {
-  const amount = Number(packageAmount);
+async function rollbackPackageCommission(credits) {
+  for (const credit of [...(credits || [])].reverse()) {
+    let update;
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error("Invalid retopup commission amount.");
-  }
-
-  const credited = [];
-
-  try {
-    // =========================================
-    // DIRECT INCOME ONLY — 25%
-    // =========================================
-
-    if (targetUser.sponsorId) {
-      const sponsor = await User.findOne({
-        userId: Number(targetUser.sponsorId)
-      }).select("userId");
-
-      if (sponsor) {
-        const commission = Number(
-          ((amount * 25) / 100).toFixed(2)
-        );
-
-        const idempotencyKey =
-          `${retopupTransactionId}:retopup-direct:${sponsor.userId}`;
-
-        try {
-          const txn = await Transaction.create({
-            userId: sponsor.userId,
-            type: "direct_income",
-            source: "direct",
-            amount: commission,
-            package: amount,
-            subscriptionId,
-            fromUserId: targetUser.userId,
-            idempotencyKey,
-            description:
-              `Retopup Direct Income 25% from ${targetUser.userId}`,
-            status: "completed",
-            date: new Date()
-          });
-
-          const result = await User.updateOne(
-            { userId: sponsor.userId },
-            {
-              $inc: {
-                directIncome: commission,
-                totalDirectIncome: commission
-              }
-            }
-          );
-
-          if (result.matchedCount !== 1) {
-            await Transaction.deleteOne({ _id: txn._id });
-            throw new Error("Direct income credit failed.");
-          }
-
-          credited.push({
-            transactionId: txn._id,
-            userId: sponsor.userId,
-            type: "direct_income",
-            amount: commission
-          });
-        } catch (err) {
-          if (err.code !== 11000) throw err;
+    if (credit.type === "direct_income") {
+      update = {
+        $inc: {
+          directIncome: -credit.amount,
+          totalDirectIncome: -credit.amount
         }
-      }
-    }
-
-    // =========================================
-    // NEAREST LEADER BONUS — 10%
-    // =========================================
-
-    let searchId = targetUser.sponsorId;
-    let nearestLeader = null;
-    const visited = new Set();
-
-    while (searchId) {
-      const currentId = String(searchId);
-
-      if (visited.has(currentId)) break;
-      visited.add(currentId);
-
-      const upline = await User.findOne({
-        userId: Number(searchId)
-      }).select("userId sponsorId role");
-
-      if (!upline) break;
-
-      if (
-        String(upline.role || "").toLowerCase() === "leader"
-      ) {
-        nearestLeader = upline;
-        break;
-      }
-
-      searchId = upline.sponsorId;
-    }
-
-    if (nearestLeader) {
-      const bonus = Number(
-        ((amount * 10) / 100).toFixed(2)
-      );
-
-      const idempotencyKey =
-        `${retopupTransactionId}:retopup-leader:${nearestLeader.userId}`;
-
-      try {
-        const txn = await Transaction.create({
-          userId: nearestLeader.userId,
-          type: "leader_income",
-          source: "nearest_leader",
-          amount: mongoose.Types.Decimal128.fromString(
-            bonus.toFixed(2)
-          ),
-          package: amount,
-          subscriptionId,
-          fromUserId: targetUser.userId,
-          idempotencyKey,
-          description:
-            `Retopup Nearest Leader Bonus 10% from ${targetUser.userId}`,
-          status: "completed",
-          date: new Date()
-        });
-
-        const result = await User.updateOne(
-          { userId: nearestLeader.userId },
-          {
-            $inc: {
-              walletBalance: bonus
-            }
-          }
-        );
-
-        if (result.matchedCount !== 1) {
-          await Transaction.deleteOne({ _id: txn._id });
-          throw new Error("Leader bonus credit failed.");
+      };
+    } else if (credit.type === "level_income") {
+      update = {
+        $inc: {
+          levelIncome: -credit.amount,
+          totalLevelIncome: -credit.amount
         }
-
-        credited.push({
-          transactionId: txn._id,
-          userId: nearestLeader.userId,
-          type: "leader_income",
-          amount: bonus
-        });
-      } catch (err) {
-        if (err.code !== 11000) throw err;
-      }
+      };
+    } else if (credit.type === "leader_income") {
+      update = {
+        $inc: {
+          walletBalance: -credit.amount
+        }
+      };
+    } else {
+      continue;
     }
 
-    return credited;
+    await User.updateOne(
+      { userId: credit.userId },
+      update
+    );
 
-  } catch (error) {
-    await rollbackPackageCommission(credited);
-    throw error;
+    await Transaction.deleteOne({
+      _id: credit.transactionId
+    });
   }
 }
 
 
+ 
 
-// ============================================================
-// COMMISSION ROLLBACK
-// ============================================================
+ 
 
+
+
+ 
 async function rollbackPackageCommission(credits) {
   for (const credit of [...(credits || [])].reverse()) {
     let update;
@@ -1530,408 +956,14 @@ async function rollbackPackageCommission(credits) {
 
  
 
- 
-
-
-async function processStageFiveRetopup({
-  payerUserId,
-  targetUserId,
-  amount,
-  originalPackageAmount,
-  subscriptionId,
-  minimumReserve = 0
-}) {
-  const packageAmount = Number(amount);
-  const payerId = Number(payerUserId);
-  const targetId = Number(targetUserId);
-  const reserve = Number(minimumReserve || 0);
-  const originalAmount = Number(originalPackageAmount);
-
-  // Validate retopup amount
-  if (![30, 60, 120, 240, 480, 960].includes(packageAmount)) {
-    throw new Error("Invalid retopup package amount.");
-  }
-
-  // Validate user IDs
-  if (
-    !Number.isFinite(payerId) ||
-    payerId <= 0 ||
-    !Number.isFinite(targetId) ||
-    targetId <= 0
-  ) {
-    throw new Error("Invalid payer or target user ID.");
-  }
-
-  // Validate wallet reserve
-  if (!Number.isFinite(reserve) || reserve < 0) {
-    throw new Error("Invalid minimum wallet reserve.");
-  }
-
-  // Validate original package amount
-  if (
-    !Number.isFinite(originalAmount) ||
-    ![30, 60, 120, 240, 480, 960].includes(originalAmount)
-  ) {
-    throw new Error("Invalid original package amount.");
-  }
-
-  // =========================================================
-  // FIND EXACT ORIGINAL SUBSCRIPTION
-  // =========================================================
-
-  let subscription;
-
-  if (packageAmount === 30) {
-    // $30 retopup MUST use the exact $30 subscription ID.
-    // Never select the user's $60 or another package subscription.
-
-    if (!subscriptionId) {
-      throw new Error(
-        "Original $30 subscription ID is required for retopup."
-      );
-    }
-
-    // subscription = await PackageSubscription.findOne({
-    //   _id: subscriptionId,
-    //   userId: targetId,
-    //   packageAmount: 30,
-    //   status: "ACTIVE"
-    // });
-
-    subscription = await PackageSubscription.findOne({
-  _id: subscriptionId,
-  userId: targetId,
-  packageAmount: 30,
-  status: { $in: ["ACTIVE", "COMPLETED"] }
-});
-
-    if (!subscription) {
-      throw new Error(
-        "Selected active $30 subscription was not found."
-      );
-    }
-  } else {
-    // Preserve existing lookup behavior for other retopup amounts.
-    subscription = await PackageSubscription.findOne({
-      userId: targetId,
-      packageAmount: originalAmount,
-      status: "ACTIVE"
-    }).sort({ createdAt: -1 });
-
-    if (!subscription) {
-      throw new Error(
-        `No active $${originalAmount} original package subscription found.`
-      );
-    }
-  }
-
-  // =========================================================
-  // $30 RETOPUP ELIGIBILITY
-  // Stage 5 = ACHIEVED
-  // Stage 6 = WAITING or RUNNING
-  // Current Stage = 6
-  // =========================================================
-
-  // if (packageAmount === 30) {
-  //   const stage5 = (subscription.stages || []).find(
-  //     stage => Number(stage.stageNumber) === 5
-  //   );
-
-  //   const stage6 = (subscription.stages || []).find(
-  //     stage => Number(stage.stageNumber) === 6
-  //   );
-
-  //   console.log("========== $30 RETOPUP DEBUG ==========");
-  //   console.log("Target User:", targetId);
-  //   console.log("Subscription ID:", String(subscription._id));
-  //   console.log("Original Package:", subscription.packageAmount);
-  //   console.log("Retopup Amount:", packageAmount);
-  //   console.log("Current Stage:", subscription.currentStage);
-  //   console.log("Stage 5 Status:", stage5?.status);
-  //   console.log("Stage 6 Status:", stage6?.status);
-  //   console.log("=======================================");
-
-  //   if (
-  //     Number(subscription.currentStage) !== 6 ||
-  //     String(stage5?.status) !== "ACHIEVED" ||
-  //     !["WAITING", "RUNNING"].includes(String(stage6?.status))
-  //   ) {
-  //     throw new Error(
-  //       "Your $30 retopup is allowed only after Stage 5 is achieved and Stage 6 is WAITING or RUNNING."
-  //     );
-  //   }
-  // }
-
-  // $30 retopup allowed after Stage 5 is achieved.
-// Any stage from Stage 6 onward can be RUNNING or ACHIEVED.
-if (packageAmount === 30) {
-  const stages = Array.isArray(subscription.stages)
-    ? subscription.stages
-    : [];
-
-  // Check Stage 5 completion
-  // const stageFive = stages.find(
-  //   stage => Number(stage.stageNumber) === 5
-  // );
-
-  // const stageFiveCompleted =
-  //   String(stageFive?.status || "").toUpperCase() === "ACHIEVED";
-
-  // // Check any stage from Stage 6 onward
-  // const laterStageAllowed = stages.some(stage =>
-  //   Number(stage.stageNumber) >= 6 &&
-  //   ["RUNNING", "ACHIEVED"].includes(
-  //     String(stage.status || "").toUpperCase()
-  //   )
-  // );
-
-  // if (!stageFiveCompleted || !laterStageAllowed) {
-  //   throw new Error(
-  //     "$30 retopup is allowed after Stage 5 is achieved and any later stage is running or achieved."
-  //   );
-  // }
-}
-
-  // =========================================================
-  // UNIQUE RETOPUP TRANSACTION ID
-  // =========================================================
-
-  const retopupId = new mongoose.Types.ObjectId();
-
-  const idempotencyKey =
-    `${subscription._id}:retopup:${retopupId}`;
-
-  // =========================================================
-  // DEBIT PAYER WALLET
-  // =========================================================
-
-  const debitResult = await User.updateOne(
-    {
-      userId: payerId,
-      walletBalance: {
-        $gte: packageAmount + reserve
-      }
-    },
-    {
-      $inc: {
-        walletBalance: -packageAmount
-      }
-    }
-  );
-
-  if (debitResult.modifiedCount !== 1) {
-    throw new Error(
-      `Insufficient balance. Required $${packageAmount}` +
-      (reserve ? ` plus $${reserve} reserve.` : ".")
-    );
-  }
-
-  let transaction = null;
-  let capUpdated = false;
-  let commissionCredits = [];
-
-  try {
-    // =======================================================
-    // CREATE RETOPUP TRANSACTION
-    // =======================================================
-
-    transaction = await Transaction.create({
-      _id: retopupId,
-      userId: targetId,
-      fromUserId: payerId,
-      toUserId: targetId,
-      type: "package_retopup",
-      source: "same_package_retopup",
-      amount: packageAmount,
-      package: packageAmount,
-      subscriptionId: subscription._id,
-      idempotencyKey,
-      description: `Same package retopup $${packageAmount}`,
-      status: "completed",
-      date: new Date()
-    });
-
-    // =======================================================
-    // RECHECK ELIGIBILITY DURING CAP UPDATE
-    // =======================================================
-
-
-    const eligibilityFilter = {};
-
-  //  const eligibilityFilter = packageAmount === 30
-  // ? {
-  //     $and: [
-  //       {
-  //         stages: {
-  //           $elemMatch: {
-  //             stageNumber: 5,
-  //             status: "ACHIEVED"
-  //           }
-  //         }
-  //       },
-  //       {
-  //         stages: {
-  //           $elemMatch: {
-  //             stageNumber: { $gte: 6 },
-  //             status: {
-  //               $in: ["RUNNING", "ACHIEVED"]
-  //             }
-  //           }
-  //         }
-  //       }
-  //     ]
-  //   }
-  // : {};
-
-    // =======================================================
-    // UPDATE SAME SUBSCRIPTION ACCOUNTING CAP
-    // No new subscription
-    // No cycle reset
-    // No stage reset
-    // No timer reset
-    // =======================================================
-
-    // const updateResult = await PackageSubscription.updateOne(
-    //   {
-    //     _id: subscription._id,
-    //     userId: targetId,
-    //     packageAmount: packageAmount === 30 ? 30 : originalAmount,
-    //     status: "ACTIVE",
-    //     ...eligibilityFilter
-    //   },
-    //   {
-    //     $inc: {
-    //       accountingCapAmount: packageAmount * 2
-    //     }
-    //   }
-    // );
-
-    const updateResult = await PackageSubscription.updateOne(
-  {
-    _id: subscription._id,
-    userId: targetId,
-    packageAmount: packageAmount === 30 ? 30 : originalAmount,
-    status: {
-      $in: ["ACTIVE", "COMPLETED"]
-    },
-    ...eligibilityFilter
-  },
-  {
-    $inc: {
-      accountingCapAmount: packageAmount * 2
-    }
-  }
-);
-
-if (updateResult.modifiedCount !== 1) {
-  throw new Error(
-    "Retopup eligibility changed or subscription allowance update failed."
-  );
-}
-    if (updateResult.modifiedCount !== 1) {
-      throw new Error(
-        "Retopup eligibility changed or subscription allowance update failed."
-      );
-    }
-
-    capUpdated = true;
-
-    // =======================================================
-    // RETOPUP COMMISSION
-    // Existing logic: Direct Sponsor 25% + Nearest Leader 10%
-    // =======================================================
-
-    const targetUser = await User.findOne({
-      userId: targetId
-    });
-
-    if (!targetUser) {
-      throw new Error("Target user not found.");
-    }
-
-    commissionCredits = await distributeRetopupCommission(
-      targetUser,
-      packageAmount,
-      subscription._id,
-      transaction._id
-    );
-
-    // =======================================================
-    // GET UPDATED PAYER BALANCE
-    // =======================================================
-
-    const updatedPayer = await User.findOne({
-      userId: payerId
-    })
-      .select("walletBalance")
-      .lean();
-
-    return {
-      success: true,
-      retopup: true,
-      subscriptionId: subscription._id,
-      transactionId: transaction._id,
-      packageAmount,
-      addedAllowance: packageAmount * 2,
-      walletBalance: Number(updatedPayer?.walletBalance || 0)
-    };
-
-  } catch (error) {
-    // =======================================================
-    // ROLLBACK COMMISSION
-    // =======================================================
-
-    if (commissionCredits.length) {
-      await rollbackPackageCommission(commissionCredits);
-    }
-
-    // =======================================================
-    // ROLLBACK ACCOUNTING CAP
-    // =======================================================
-
-    if (capUpdated) {
-      await PackageSubscription.updateOne(
-        {
-          _id: subscription._id
-        },
-        {
-          $inc: {
-            accountingCapAmount: -(packageAmount * 2)
-          }
-        }
-      );
-    }
-
-    // =======================================================
-    // DELETE FAILED TRANSACTION
-    // =======================================================
-
-    if (transaction) {
-      await Transaction.deleteOne({
-        _id: transaction._id
-      });
-    }
-
-    // =======================================================
-    // REFUND PAYER WALLET
-    // =======================================================
-
-    await User.updateOne(
-      {
-        userId: payerId
-      },
-      {
-        $inc: {
-          walletBalance: packageAmount
-        }
-      }
-    );
-
-    throw error;
-  }
-}
+// ============================================================
+// USD INTERNATIONAL - NORMAL TOPUP ROUTE
+// PACKAGE SEQUENCE: $15 -> $35 -> $75 -> $200
+// NO RETOPUP
+// ============================================================
 
 router.put("/topup/:userId", authMiddleware, async (req, res) => {
+
   let walletDebited = false;
   let packageSaved = false;
   let subscriptionId = null;
@@ -1943,9 +975,22 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
   let amount = 0;
 
   const now = new Date();
-  const packageSteps = [30, 60, 120, 240, 480, 960];
+
+  const PACKAGE_STEPS = [15, 35, 75, 200];
+
+  const PACKAGE_NAMES = {
+    15: "Silver",
+    35: "Gold",
+    75: "Ruby",
+    200: "Diamond"
+  };
 
   try {
+
+    // ==========================================
+    // 1. VALIDATE USER AND PACKAGE
+    // ==========================================
+
     targetUserId = Number(req.params.userId);
     amount = Number(req.body.amount);
 
@@ -1958,12 +1003,16 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
-    if (!packageSteps.includes(amount)) {
+    if (!PACKAGE_STEPS.includes(amount)) {
       return res.status(400).json({
         success: false,
         message: "Invalid package amount."
       });
     }
+
+    // ==========================================
+    // 2. FIND CURRENT USER
+    // ==========================================
 
     const currentUser = await User.findOne({
       userId: req.user.userId
@@ -1977,6 +1026,10 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
     }
 
     currentUserId = currentUser.userId;
+
+    // ==========================================
+    // 3. TRANSACTION PASSWORD
+    // ==========================================
 
     if (!transactionPassword) {
       return res.status(400).json({
@@ -1996,9 +1049,15 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
+    // ==========================================
+    // 4. FIND TARGET USER
+    // ==========================================
+
     const targetUser = await User.findOne({
       userId: targetUserId
     });
+
+    const wasAlreadyActive = targetUser.isToppedUp === true;
 
     if (!targetUser) {
       return res.status(404).json({
@@ -2014,19 +1073,28 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
-    // --------------------------------------------------------
-    // SELF OR DOWNLINE PERMISSION
-    // --------------------------------------------------------
+    // ==========================================
+    // 5. SELF / DOWNLINE PERMISSION
+    // ==========================================
 
     if (
       Number(currentUser.userId) !== targetUserId &&
       currentUser.role !== "admin"
     ) {
+
       let isDownline = false;
       let traceId = targetUser.sponsorId;
       let depth = 0;
 
+      const visited = new Set();
+
       while (traceId && depth < 50) {
+
+        const id = String(traceId);
+
+        if (visited.has(id)) break;
+        visited.add(id);
+
         if (Number(traceId) === Number(currentUser.userId)) {
           isDownline = true;
           break;
@@ -2051,9 +1119,9 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       }
     }
 
-    // --------------------------------------------------------
-    // CHECK EXISTING SUBSCRIPTIONS
-    // --------------------------------------------------------
+    // ==========================================
+    // 6. CHECK PREVIOUS PACKAGES
+    // ==========================================
 
     const previousSubscriptions = await PackageSubscription.find({
       userId: targetUserId
@@ -2077,75 +1145,27 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       ...subscriptionAmounts,
       ...legacyAmounts,
       Number(targetUser.topUpAmount || 0)
-    ].filter(value => packageSteps.includes(value));
+    ].filter(value => PACKAGE_STEPS.includes(value));
 
     const highestPackage = previousAmounts.length
       ? Math.max(...previousAmounts)
       : 0;
 
-    // --------------------------------------------------------
-    // STAGE 5 RETOPUP CHECK
-    // --------------------------------------------------------
+    // ==========================================
+    // 7. STRICT PACKAGE SEQUENCE
+    // NO RETOPUP ALLOWED
+    // ==========================================
 
-    /*
-     * Retopup is not a new package purchase.
-     * It must be handled before strict package sequence.
-     */
-
-//    if (
-//   highestPackage > 0 &&
-//   amount === highestPackage
-// ) {
-//       const retopupResult = await processStageFiveRetopup({
-//         payerUserId: currentUserId,
-//         targetUserId,
-//         amount,
-//         minimumReserve: 0
-//       });
-
-
-if (
-  highestPackage > 0 &&
-  amount <= highestPackage
-) {
-  const retopupResult = await processStageFiveRetopup({
-    payerUserId: currentUserId,
-    targetUserId,
-    amount,
-    originalPackageAmount:
-      Number(amount) === 30 ? 30 : highestPackage,
-    subscriptionId: req.body.subscriptionId,
-    minimumReserve: 0
-  });
-
-      return res.status(200).json({
-        success: true,
-        message:
-          `Stage 5 retopup of $${amount} completed successfully. Stage 6 can now be checked.`,
-        retopup: true,
-        package: {
-          subscriptionId: retopupResult.subscriptionId,
-          packageAmount: amount
-        },
-        transactionId: retopupResult.transactionId,
-        walletBalance: retopupResult.walletBalance
-      });
-    }
-
-    // --------------------------------------------------------
-    // STRICT PACKAGE SEQUENCE
-    // --------------------------------------------------------
-
-    const currentIndex = packageSteps.indexOf(highestPackage);
+    const currentIndex = PACKAGE_STEPS.indexOf(highestPackage);
 
     const nextPackage = highestPackage === 0
-      ? packageSteps[0]
-      : packageSteps[currentIndex + 1];
+      ? PACKAGE_STEPS[0]
+      : PACKAGE_STEPS[currentIndex + 1];
 
     if (!nextPackage) {
       return res.status(400).json({
         success: false,
-        message: "You have already completed all package levels."
+        message: "You have already completed all packages."
       });
     }
 
@@ -2153,7 +1173,7 @@ if (
       return res.status(400).json({
         success: false,
         message:
-          `You must purchase the $${nextPackage} package next. Follow the package sequence.`
+          `You must purchase the $${nextPackage} ${PACKAGE_NAMES[nextPackage]} package next.`
       });
     }
 
@@ -2163,9 +1183,9 @@ if (
 
     const cycleNumber = 1;
 
-    // --------------------------------------------------------
-    // NORMAL WALLET DEDUCTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 8. DEBIT WALLET
+    // ==========================================
 
     const debitResult = await User.updateOne(
       {
@@ -2189,12 +1209,12 @@ if (
 
     walletDebited = true;
 
-    // --------------------------------------------------------
-    // SAVE PACKAGE TO USER
-    // --------------------------------------------------------
+    // ==========================================
+    // 9. SAVE PACKAGE TO TARGET USER
+    // ==========================================
 
     const packageEntry = {
-      plan: "Global Auto-Pool",
+      plan: PACKAGE_NAMES[amount],
       amount,
       startDate: now,
       withdrawn: 0
@@ -2219,27 +1239,26 @@ if (
     await targetUser.save();
     packageSaved = true;
 
-    // --------------------------------------------------------
-    // CREATE SUBSCRIPTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 10. CREATE PACKAGE SUBSCRIPTION
+    // ==========================================
 
     const subscription = await PackageSubscription.create({
+
       userId: targetUserId,
+
       packageAmount: amount,
+
       purchaseType,
       cycleNumber,
 
       status: "ACTIVE",
+
       purchasedAt: now,
       activatedAt: now,
 
       accountingCapAmount: amount * 2,
       recordedActivityAmount: 0,
-
-      stage5RetopupAmount: 0,
-      stage5RetopupPaidAt: null,
-      stage5RetopupTransactionId: null,
-      stage5RetopupConfirmed: false,
 
       timer: {
         durationSeconds: 0,
@@ -2249,33 +1268,40 @@ if (
         totalPausedSeconds: 0
       },
 
-      notes: `Purchased by user ${currentUserId}`
+      notes:
+        `${PACKAGE_NAMES[amount]} package purchased by user ${currentUserId}`
+
     });
 
     subscriptionId = subscription._id;
 
-    // --------------------------------------------------------
-    // CREATE TOPUP TRANSACTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 11. CREATE TOPUP TRANSACTION
+    // ==========================================
 
     const transaction = await Transaction.create({
+
       userId: targetUserId,
+
       type: "topup",
+
       amount,
 
       fromUserId: currentUserId,
       toUserId: targetUserId,
 
       package: amount,
-      plan: "Global Auto-Pool",
+      plan: PACKAGE_NAMES[amount],
 
       subscriptionId: subscription._id,
 
       description:
-        `Package ${purchaseType}: $${amount}`,
+        `${PACKAGE_NAMES[amount]} Package ${purchaseType}: $${amount}`,
 
       status: "completed",
+
       date: now
+
     });
 
     transactionId = transaction._id;
@@ -2283,40 +1309,65 @@ if (
     subscription.transactionId = transaction._id;
     await subscription.save();
 
-    // --------------------------------------------------------
-    // COMMISSION DISTRIBUTION
-    // Existing commission helper is retained.
-    // --------------------------------------------------------
+    // ==========================================
+    // 12. DISTRIBUTE COMMISSION
+    // ==========================================
 
     commissionCredits = await distributePackageCommission(
       targetUser,
       amount,
-      subscription._id
+      subscription._id,
+      false
     );
 
-    // Save first successful top-up only for Royalty timer
-// Save first successful top-up only for Royalty timer
-await User.updateOne(
-  {
-    userId: targetUserId,
-    firstTopUpAt: null
-  },
-  {
-    $set: {
-      firstTopUpAt: now,
-      firstTopUpAmount: amount
-    }
-  }
-);
-    // --------------------------------------------------------
-    // SUCCESS
-    // --------------------------------------------------------
+    // ==========================================
+    // 13. FIRST TOPUP DATE
+    // ==========================================
 
-    commissionCredits = [];
-    walletDebited = false;
-    packageSaved = false;
-    subscriptionId = null;
-    transactionId = null;
+    await User.updateOne(
+      {
+        userId: targetUserId,
+        firstTopUpAt: null
+      },
+      {
+        $set: {
+          firstTopUpAt: now,
+          firstTopUpAmount: amount
+        }
+      }
+    );
+
+
+    // ==========================================
+// REAL GLOBAL TEAM SYNC
+// FIRST ACTIVATION ONLY - UPGRADE = NO +1
+// ==========================================
+
+let realTeamSyncPending = false;
+
+if (!wasAlreadyActive) {
+  try {
+    const {
+      recordRealTeamActivation
+    } = require("../services/globalTeamProgressService");
+
+    await recordRealTeamActivation(targetUserId);
+
+  } catch (teamError) {
+    // Do not rollback a successfully completed package
+    // just because the team counter needs a retry.
+    realTeamSyncPending = true;
+
+    console.error(
+      "[REAL TEAM SYNC PENDING]",
+      targetUserId,
+      teamError
+    );
+  }
+}
+    // ==========================================
+    // 14. SUCCESS
+    // ==========================================
 
     const freshWallet = await User.findOne({
       userId: currentUserId
@@ -2324,10 +1375,23 @@ await User.updateOne(
       .select("walletBalance")
       .lean();
 
+    const finalWallet = Number(
+      freshWallet?.walletBalance || 0
+    );
+
+    // Prevent rollback after successful completion.
+    commissionCredits = [];
+    walletDebited = false;
+    packageSaved = false;
+    subscriptionId = null;
+    transactionId = null;
+
     return res.status(200).json({
+
       success: true,
+
       message:
-        `Package of $${amount} activated successfully.`,
+        `${PACKAGE_NAMES[amount]} package of $${amount} activated successfully.`,
 
       retopup: false,
 
@@ -2335,22 +1399,37 @@ await User.updateOne(
         subscriptionId: subscription._id,
         userId: targetUserId,
         packageAmount: amount,
+        packageName: PACKAGE_NAMES[amount],
         purchaseType,
         cycleNumber,
         status: subscription.status
       },
 
-      walletBalance: Number(freshWallet?.walletBalance || 0),
-      transactionId: transaction._id
+      walletBalance: finalWallet,
+
+      transactionId: transaction._id,
+      realTeamSyncPending
+      
+
     });
 
   } catch (err) {
-    console.error("Normal Top-up Error:", err);
+
+    console.error("USD International Normal Topup Error:", err);
+
+    // ==========================================
+    // 15. ROLLBACK COMMISSION
+    // ==========================================
 
     try {
+
       if (commissionCredits.length) {
         await rollbackPackageCommission(commissionCredits);
       }
+
+      // ==========================================
+      // DELETE FAILED TRANSACTION
+      // ==========================================
 
       if (transactionId) {
         await Transaction.deleteOne({
@@ -2358,11 +1437,19 @@ await User.updateOne(
         });
       }
 
+      // ==========================================
+      // DELETE FAILED SUBSCRIPTION
+      // ==========================================
+
       if (subscriptionId) {
         await PackageSubscription.deleteOne({
           _id: subscriptionId
         });
       }
+
+      // ==========================================
+      // REMOVE SAVED PACKAGE
+      // ==========================================
 
       if (packageSaved) {
         await User.updateOne(
@@ -2372,12 +1459,46 @@ await User.updateOne(
               packages: {
                 amount,
                 startDate: now,
-                plan: "Global Auto-Pool"
+                plan: PACKAGE_NAMES[amount]
               }
             }
           }
         );
+
+        // Restore previous topUpAmount from remaining packages.
+        const remainingUser = await User.findOne({
+          userId: targetUserId
+        }).select("packages topUpAmount").lean();
+
+        const remainingAmounts = (remainingUser?.packages || [])
+          .map(item => Number(item.amount || 0))
+          .filter(value => PACKAGE_STEPS.includes(value));
+
+        const remainingSubscriptions = await PackageSubscription.find({
+          userId: targetUserId
+        }).select("packageAmount").lean();
+
+        const allRemaining = [
+          ...remainingAmounts,
+          ...remainingSubscriptions.map(item => Number(item.packageAmount || 0))
+        ];
+
+        await User.updateOne(
+          { userId: targetUserId },
+          {
+            $set: {
+              topUpAmount: allRemaining.length
+                ? Math.max(...allRemaining)
+                : 0,
+              isToppedUp: allRemaining.length > 0
+            }
+          }
+        );
       }
+
+      // ==========================================
+      // REFUND WALLET
+      // ==========================================
 
       if (walletDebited && currentUserId) {
         await User.updateOne(
@@ -2391,39 +1512,37 @@ await User.updateOne(
       }
 
     } catch (rollbackError) {
+
       console.error(
-        "Normal top-up rollback error:",
+        "USD Topup Rollback Error:",
         rollbackError
       );
+
     }
 
     if (!res.headersSent) {
       return res.status(500).json({
         success: false,
         message:
-          err.message || "Top-up failed. Please check wallet and package records."
+          err.message || "Package activation failed."
       });
     }
   }
 });
 
+ 
+
+ 
+ 
 // ============================================================
-// LEADER TOP-UP ROUTE
-// ============================================================
-
-
-
-
-// ============================================================
-// LEADER TOP-UP ROUTE
-// Supports:
-// 1. Free first $30 for leader self/direct referral
-// 2. Paid package upgrades
-// 3. Same-package Stage 5 retopup
-// 4. Maintains $30 minimum wallet reserve
+// USD INTERNATIONAL - LEADER TOPUP ROUTE
+// PACKAGE: $15 -> $35 -> $75 -> $200
+// NO RETOPUP
+// MINIMUM LEADER WALLET RESERVE: $30
 // ============================================================
 
 router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
+
   let walletDebited = false;
   let packageSaved = false;
   let subscriptionId = null;
@@ -2434,17 +1553,24 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
   let targetUserId = null;
   let amount = 0;
 
-  let isFreeFirstPackage = false;
-
   const now = new Date();
 
+  const PACKAGE_STEPS = [15, 35, 75, 200];
+
+  const PACKAGE_NAMES = {
+    15: "Silver",
+    35: "Gold",
+    75: "Ruby",
+    200: "Diamond"
+  };
+
   const LEADER_MINIMUM_RESERVE = 30;
-  const packageSteps = [30, 60, 120, 240, 480, 960];
 
   try {
-    // --------------------------------------------------------
-    // VALIDATE TARGET AND AMOUNT
-    // --------------------------------------------------------
+
+    // ==========================================
+    // 1. VALIDATE PACKAGE
+    // ==========================================
 
     targetUserId = Number(req.params.userId);
     amount = Number(req.body.amount);
@@ -2458,16 +1584,16 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
-    if (!packageSteps.includes(amount)) {
+    if (!PACKAGE_STEPS.includes(amount)) {
       return res.status(400).json({
         success: false,
         message: "Invalid package amount."
       });
     }
 
-    // --------------------------------------------------------
-    // FIND LEADER
-    // --------------------------------------------------------
+    // ==========================================
+    // 2. FIND CURRENT USER
+    // ==========================================
 
     const currentUser = await User.findOne({
       userId: req.user.userId
@@ -2482,16 +1608,22 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
 
     currentUserId = currentUser.userId;
 
-    if (currentUser.role !== "leader") {
+    // ==========================================
+    // 3. CHECK LEADER ROLE
+    // ==========================================
+
+    if (
+      String(currentUser.role || "").toLowerCase() !== "leader"
+    ) {
       return res.status(403).json({
         success: false,
         message: "Only leaders can use this route."
       });
     }
 
-    // --------------------------------------------------------
-    // TRANSACTION PASSWORD
-    // --------------------------------------------------------
+    // ==========================================
+    // 4. TRANSACTION PASSWORD
+    // ==========================================
 
     if (!transactionPassword) {
       return res.status(400).json({
@@ -2511,13 +1643,16 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
-    // --------------------------------------------------------
-    // FIND TARGET
-    // --------------------------------------------------------
+    // ==========================================
+    // 5. FIND TARGET USER
+    // ==========================================
 
     const targetUser = await User.findOne({
       userId: targetUserId
     });
+
+    // Capture activation state BEFORE setting isToppedUp = true.
+const wasAlreadyActive = targetUser.isToppedUp === true;
 
     if (!targetUser) {
       return res.status(404).json({
@@ -2533,25 +1668,29 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       });
     }
 
-    // --------------------------------------------------------
-    // SELF / DIRECT / DOWNLINE CHECK
-    // --------------------------------------------------------
+    // ==========================================
+    // 6. SELF / DOWNLINE PERMISSION
+    // ==========================================
 
     const isSelfActivation =
       Number(targetUser.userId) === Number(currentUserId);
 
-    const isDirectReferral =
-      Number(targetUser.sponsorId) === Number(currentUserId);
+    let isDownline = isSelfActivation;
 
-    let isDownline = false;
+    if (!isSelfActivation) {
 
-    if (isSelfActivation) {
-      isDownline = true;
-    } else {
       let checkUplineId = targetUser.sponsorId;
-      let depth = 1;
+      let depth = 0;
 
-      while (checkUplineId && depth <= 50) {
+      const visited = new Set();
+
+      while (checkUplineId && depth < 50) {
+
+        const id = String(checkUplineId);
+
+        if (visited.has(id)) break;
+        visited.add(id);
+
         if (Number(checkUplineId) === Number(currentUserId)) {
           isDownline = true;
           break;
@@ -2563,9 +1702,7 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
           .select("sponsorId")
           .lean();
 
-        if (!nextNode) {
-          break;
-        }
+        if (!nextNode) break;
 
         checkUplineId = nextNode.sponsorId;
         depth++;
@@ -2576,13 +1713,13 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       return res.status(403).json({
         success: false,
         message:
-          "You can only activate yourself or users from your own downline. Upline and crossline activation is not allowed."
+          "You can only activate yourself or users from your own downline."
       });
     }
 
-    // --------------------------------------------------------
-    // CHECK PREVIOUS PACKAGES
-    // --------------------------------------------------------
+    // ==========================================
+    // 7. CHECK PREVIOUS PACKAGES
+    // ==========================================
 
     const previousSubscriptions = await PackageSubscription.find({
       userId: targetUserId
@@ -2594,97 +1731,34 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       ? targetUser.packages
       : [];
 
-    const subscriptionAmounts = previousSubscriptions.map(
-      item => Number(item.packageAmount || 0)
-    );
-
-    const legacyAmounts = legacyPackages.map(
-      item => Number(item.amount || 0)
-    );
-
     const previousAmounts = [
-      ...subscriptionAmounts,
-      ...legacyAmounts,
+      ...previousSubscriptions.map(
+        item => Number(item.packageAmount || 0)
+      ),
+      ...legacyPackages.map(
+        item => Number(item.amount || 0)
+      ),
       Number(targetUser.topUpAmount || 0)
-    ].filter(value => packageSteps.includes(value));
+    ].filter(value => PACKAGE_STEPS.includes(value));
 
     const highestPackage = previousAmounts.length
       ? Math.max(...previousAmounts)
       : 0;
 
-    // --------------------------------------------------------
-    // STAGE 5 RETOPUP CHECK
-    // --------------------------------------------------------
+    // ==========================================
+    // 8. STRICT PACKAGE SEQUENCE
+    // ==========================================
 
-    /*
-     * Same package amount + existing package means
-     * check for Stage 5 retopup before upgrade sequence.
-     */
-
- if (
-  highestPackage > 0 &&
-  amount <= highestPackage
-) {
-  const retopupResult = await processStageFiveRetopup({
-    payerUserId: currentUserId,
-    targetUserId,
-    amount,
-    originalPackageAmount:
-      Number(amount) === 30 ? 30 : highestPackage,
-    subscriptionId: req.body.subscriptionId,
-    minimumReserve: LEADER_MINIMUM_RESERVE
-  });
-      const freshLeader = await User.findOne({
-        userId: currentUserId
-      })
-        .select("walletBalance")
-        .lean();
-
-      const finalBalance = Number(
-        freshLeader?.walletBalance || 0
-      );
-
-      return res.status(200).json({
-        success: true,
-
-        message:
-          `Stage 5 retopup of $${amount} completed successfully.`,
-
-        retopup: true,
-
-        package: {
-          subscriptionId: retopupResult.subscriptionId,
-          packageAmount: amount
-        },
-
-        transactionId: retopupResult.transactionId,
-
-        walletBalance: finalBalance,
-
-        minimumReserve: LEADER_MINIMUM_RESERVE,
-
-        maximumSpendable: Math.max(
-          0,
-          finalBalance - LEADER_MINIMUM_RESERVE
-        )
-      });
-    }
-
-    // --------------------------------------------------------
-    // STRICT PACKAGE SEQUENCE
-    // --------------------------------------------------------
-
-    const currentIndex = packageSteps.indexOf(highestPackage);
+    const currentIndex = PACKAGE_STEPS.indexOf(highestPackage);
 
     const nextPackage = highestPackage === 0
-      ? packageSteps[0]
-      : packageSteps[currentIndex + 1];
+      ? PACKAGE_STEPS[0]
+      : PACKAGE_STEPS[currentIndex + 1];
 
     if (!nextPackage) {
       return res.status(400).json({
         success: false,
-        message:
-          "This user has already completed all package levels."
+        message: "This user has already completed all packages."
       });
     }
 
@@ -2692,18 +1766,9 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       return res.status(400).json({
         success: false,
         message:
-          `This user must purchase the $${nextPackage} package next. Follow the package sequence.`
+          `This user must purchase the $${nextPackage} ${PACKAGE_NAMES[nextPackage]} package next.`
       });
     }
-
-    // --------------------------------------------------------
-    // FREE FIRST $30 RULE
-    // --------------------------------------------------------
-
-    isFreeFirstPackage =
-      amount === 30 &&
-      highestPackage === 0 &&
-      (isSelfActivation || isDirectReferral);
 
     const purchaseType = highestPackage === 0
       ? "FIRST_PURCHASE"
@@ -2711,9 +1776,9 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
 
     const cycleNumber = 1;
 
-    // --------------------------------------------------------
-    // LEADER WALLET RESERVE
-    // --------------------------------------------------------
+    // ==========================================
+    // 9. CHECK LEADER WALLET RESERVE
+    // ==========================================
 
     const latestLeader = await User.findOne({
       userId: currentUserId
@@ -2732,64 +1797,54 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       latestLeader.walletBalance || 0
     );
 
-    const maximumSpendable = Math.max(
-      0,
-      freshLeaderBalance - LEADER_MINIMUM_RESERVE
-    );
+    const requiredBalance =
+      amount + LEADER_MINIMUM_RESERVE;
 
-    // --------------------------------------------------------
-    // PAID ACTIVATION
-    // --------------------------------------------------------
-
-    if (!isFreeFirstPackage) {
-      const requiredWalletBalance =
-        amount + LEADER_MINIMUM_RESERVE;
-
-      if (freshLeaderBalance < requiredWalletBalance) {
-        return res.status(400).json({
-          success: false,
-
-          message:
-            `Insufficient wallet balance. Package cost: $${amount}. You must keep $30 in your wallet. Total required: $${requiredWalletBalance}.`,
-
-          walletBalance: freshLeaderBalance,
-          packageAmount: amount,
-          minimumReserve: LEADER_MINIMUM_RESERVE,
-          maximumSpendable
-        });
-      }
-
-      const debitResult = await User.updateOne(
-        {
-          userId: currentUserId,
-          walletBalance: {
-            $gte: requiredWalletBalance
-          }
-        },
-        {
-          $inc: {
-            walletBalance: -amount
-          }
-        }
-      );
-
-      if (debitResult.modifiedCount !== 1) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Wallet balance changed. Please refresh and try again."
-        });
-      }
-
-      walletDebited = true;
+    if (freshLeaderBalance < requiredBalance) {
+      return res.status(400).json({
+        success: false,
+        message:
+          `Insufficient wallet balance. Package cost: $${amount}. Minimum $30 reserve must remain.`,
+        walletBalance: freshLeaderBalance,
+        packageAmount: amount,
+        minimumReserve: LEADER_MINIMUM_RESERVE
+      });
     }
 
-    // --------------------------------------------------------
-    // SAVE PACKAGE
-    // --------------------------------------------------------
+    // ==========================================
+    // 10. DEBIT LEADER WALLET
+    // ==========================================
+
+    const debitResult = await User.updateOne(
+      {
+        userId: currentUserId,
+        walletBalance: {
+          $gte: requiredBalance
+        }
+      },
+      {
+        $inc: {
+          walletBalance: -amount
+        }
+      }
+    );
+
+    if (debitResult.modifiedCount !== 1) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Wallet balance changed. Please refresh and try again."
+      });
+    }
+
+    walletDebited = true;
+
+    // ==========================================
+    // 11. SAVE TARGET PACKAGE
+    // ==========================================
 
     const packageEntry = {
-      plan: "Global Auto-Pool",
+      plan: PACKAGE_NAMES[amount],
       amount,
       startDate: now,
       withdrawn: 0
@@ -2808,29 +1863,29 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
     targetUser.updatedAt = now;
 
     await targetUser.save();
+
     packageSaved = true;
 
-    // --------------------------------------------------------
-    // CREATE SUBSCRIPTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 12. CREATE SUBSCRIPTION
+    // ==========================================
 
     const subscription = await PackageSubscription.create({
+
       userId: targetUserId,
+
       packageAmount: amount,
+
       purchaseType,
       cycleNumber,
 
       status: "ACTIVE",
+
       purchasedAt: now,
       activatedAt: now,
 
       accountingCapAmount: amount * 2,
       recordedActivityAmount: 0,
-
-      stage5RetopupAmount: 0,
-      stage5RetopupPaidAt: null,
-      stage5RetopupTransactionId: null,
-      stage5RetopupConfirmed: false,
 
       timer: {
         durationSeconds: 0,
@@ -2841,38 +1896,40 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
       },
 
       notes: isSelfActivation
-        ? `Self package activated by  ${currentUserId}`
-        : isDirectReferral
-          ? `Direct referral package activated by  ${currentUserId}`
-          : `Downline package activated by  ${currentUserId}`
+        ? `Self package activated by leader ${currentUserId}`
+        : `Downline package activated by leader ${currentUserId}`
+
     });
 
     subscriptionId = subscription._id;
 
-    // --------------------------------------------------------
-    // CREATE TOPUP TRANSACTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 13. CREATE TRANSACTION
+    // ==========================================
 
     const transaction = await Transaction.create({
+
       userId: targetUserId,
 
       type: "topup",
+
       amount,
 
       fromUserId: currentUserId,
       toUserId: targetUserId,
 
       package: amount,
-      plan: "Global Auto-Pool",
+      plan: PACKAGE_NAMES[amount],
 
       subscriptionId: subscription._id,
 
-      description: isFreeFirstPackage
-        ? `Free first $30 package activated by  ${currentUserId}`
-        : `Leader package ${purchaseType}: $${amount}`,
+      description:
+        `Leader ${purchaseType}: ${PACKAGE_NAMES[amount]} $${amount}`,
 
       status: "completed",
+
       date: now
+
     });
 
     transactionId = transaction._id;
@@ -2880,40 +1937,73 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
     subscription.transactionId = transaction._id;
     await subscription.save();
 
-    // --------------------------------------------------------
-    // COMMISSION DISTRIBUTION
-    // --------------------------------------------------------
+    // ==========================================
+    // 14. COMMISSION DISTRIBUTION
+    // ==========================================
 
-    // commissionCredits = await distributePackageCommission(
-    //   targetUser,
-    //   amount,
-    //   subscription._id
-    // );
-commissionCredits = await distributePackageCommission(
-  targetUser,
-  amount,
-  subscription._id,
-  isFreeFirstPackage
-);
+    commissionCredits = await distributePackageCommission(
+      targetUser,
+      amount,
+      subscription._id,
+      false
+    );
 
-    // Save first successful top-up only for Royalty timer
-// Save first successful top-up only for Royalty timer
-await User.updateOne(
-  {
-    userId: targetUserId,
-    firstTopUpAt: null
-  },
-  {
-    $set: {
-      firstTopUpAt: now,
-      firstTopUpAmount: amount
-    }
+    // ==========================================
+    // 15. SAVE FIRST TOPUP DATE
+    // ==========================================
+
+    await User.updateOne(
+      {
+        userId: targetUserId,
+        firstTopUpAt: null
+      },
+      {
+        $set: {
+          firstTopUpAt: now,
+          firstTopUpAmount: amount
+        }
+      }
+    );
+
+    // ==========================================
+// REAL GLOBAL TEAM SYNC
+// FIRST ACTIVATION ONLY
+// ==========================================
+
+let realTeamSyncPending = false;
+
+if (!wasAlreadyActive) {
+  try {
+    const {
+      recordRealTeamActivation
+    } = require("../services/globalTeamProgressService");
+
+    await recordRealTeamActivation(targetUserId);
+
+  } catch (teamError) {
+    realTeamSyncPending = true;
+
+    console.error(
+      "[REAL TEAM SYNC PENDING]",
+      targetUserId,
+      teamError
+    );
   }
-);
+}
 
-    // --------------------------------------------------------
-    // SUCCESS
-    // --------------------------------------------------------
+    // ==========================================
+    // 16. SUCCESS
+    // ==========================================
+
+    const freshLeader = await User.findOne({
+      userId: currentUserId
+    })
+      .select("walletBalance")
+      .lean();
+
+    const finalWalletBalance = Number(
+      freshLeader?.walletBalance || 0
+    );
 
     commissionCredits = [];
     walletDebited = false;
@@ -2921,36 +2011,24 @@ await User.updateOne(
     subscriptionId = null;
     transactionId = null;
 
-    const freshWallet = await User.findOne({
-      userId: currentUserId
-    })
-      .select("walletBalance")
-      .lean();
-
-    const finalWalletBalance = Number(
-      freshWallet?.walletBalance || 0
-    );
-
     return res.status(200).json({
+
       success: true,
 
-      message: isFreeFirstPackage
-        ? "First $30 package activated successfully without wallet deduction."
-        : `Package of $${amount} activated successfully. $30 minimum wallet reserve maintained.`,
+      message:
+        `${PACKAGE_NAMES[amount]} package activated successfully.`,
 
-      freePackage: isFreeFirstPackage,
       retopup: false,
 
       activationType: isSelfActivation
         ? "SELF"
-        : isDirectReferral
-          ? "DIRECT_REFERRAL"
-          : "DOWNLINE",
+        : "DOWNLINE",
 
       package: {
         subscriptionId: subscription._id,
         userId: targetUserId,
         packageAmount: amount,
+        packageName: PACKAGE_NAMES[amount],
         purchaseType,
         cycleNumber,
         status: subscription.status
@@ -2965,16 +2043,28 @@ await User.updateOne(
         finalWalletBalance - LEADER_MINIMUM_RESERVE
       ),
 
-      transactionId: transaction._id
+      transactionId: transaction._id,
+      realTeamSyncPending,
+
     });
 
   } catch (err) {
-    console.error("Leader Top-up Error:", err);
+
+    console.error("USD International Leader Topup Error:", err);
 
     try {
+
+      // ==========================================
+      // ROLLBACK COMMISSION
+      // ==========================================
+
       if (commissionCredits.length) {
         await rollbackPackageCommission(commissionCredits);
       }
+
+      // ==========================================
+      // DELETE TRANSACTION
+      // ==========================================
 
       if (transactionId) {
         await Transaction.deleteOne({
@@ -2982,11 +2072,19 @@ await User.updateOne(
         });
       }
 
+      // ==========================================
+      // DELETE SUBSCRIPTION
+      // ==========================================
+
       if (subscriptionId) {
         await PackageSubscription.deleteOne({
           _id: subscriptionId
         });
       }
+
+      // ==========================================
+      // REMOVE PACKAGE
+      // ==========================================
 
       if (packageSaved) {
         await User.updateOne(
@@ -2996,12 +2094,45 @@ await User.updateOne(
               packages: {
                 amount,
                 startDate: now,
-                plan: "Global Auto-Pool"
+                plan: PACKAGE_NAMES[amount]
               }
             }
           }
         );
+
+        const remainingUser = await User.findOne({
+          userId: targetUserId
+        }).select("packages").lean();
+
+        const remainingSubscriptions = await PackageSubscription.find({
+          userId: targetUserId
+        }).select("packageAmount").lean();
+
+        const remainingAmounts = [
+          ...(remainingUser?.packages || []).map(
+            item => Number(item.amount || 0)
+          ),
+          ...remainingSubscriptions.map(
+            item => Number(item.packageAmount || 0)
+          )
+        ].filter(value => PACKAGE_STEPS.includes(value));
+
+        await User.updateOne(
+          { userId: targetUserId },
+          {
+            $set: {
+              topUpAmount: remainingAmounts.length
+                ? Math.max(...remainingAmounts)
+                : 0,
+              isToppedUp: remainingAmounts.length > 0
+            }
+          }
+        );
       }
+
+      // ==========================================
+      // REFUND LEADER WALLET
+      // ==========================================
 
       if (walletDebited && currentUserId) {
         await User.updateOne(
@@ -3015,904 +2146,27 @@ await User.updateOne(
       }
 
     } catch (rollbackError) {
+
       console.error(
-        "Leader top-up rollback error:",
+        "USD Leader Topup Rollback Error:",
         rollbackError
       );
+
     }
 
     if (!res.headersSent) {
       return res.status(500).json({
         success: false,
         message:
-          err.message || "Leader top-up failed. Please check wallet and package records."
+          err.message || "Leader package activation failed."
       });
     }
   }
 });
-// Backend Route: promo-dummy-topup
-// ✅ PROMO DUMMY TOPUP - FIXED & ROBUST
-// ✅ UPDATED BACKEND ROUTE (Using DummyTransaction Model)
-// 🚀 PROMO USER TOPUP ROUTE (Strictly for Showcase/Screenshot Popup)
-// 🚀 PROMO USER TOPUP ROUTE (Strictly for Today's Fake IDs)
 
 
 
-
-
-// router.put("/topup/:userId", authMiddleware, async (req, res) => {
-//   let walletDebited = false;
-//   let packageSaved = false;
-//   let subscriptionId = null;
-//   let transactionId = null;
-//   let commissionCredits = [];
-
-//   let currentUserId = null;
-//   let targetUserId = null;
-//   let amount = 0;
-
-//   const now = new Date();
-
-//   try {
-//     targetUserId = Number(req.params.userId);
-//     amount = Number(req.body.amount);
-
-//     const { transactionPassword } = req.body;
-
-//     const packageSteps = [30, 60, 120, 240, 480, 960];
-
-//     if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
-//       return res.status(400).json({
-//         message: "Invalid target user ID."
-//       });
-//     }
-
-//     if (!packageSteps.includes(amount)) {
-//       return res.status(400).json({
-//         message: "Invalid package amount."
-//       });
-//     }
-
-//     const currentUser = await User.findOne({
-//       userId: req.user.userId
-//     });
-
-//     if (!currentUser) {
-//       return res.status(404).json({
-//         message: "Current user not found."
-//       });
-//     }
-
-//     currentUserId = currentUser.userId;
-
-//     if (!transactionPassword) {
-//       return res.status(400).json({
-//         message: "Transaction password is required."
-//       });
-//     }
-
-//     if (
-//       !currentUser.transactionPassword ||
-//       String(transactionPassword).toLowerCase() !==
-//       String(currentUser.transactionPassword).toLowerCase()
-//     ) {
-//       return res.status(403).json({
-//         message: "Invalid transaction password."
-//       });
-//     }
-
-//     const targetUser = await User.findOne({
-//       userId: targetUserId
-//     });
-
-//     if (!targetUser) {
-//       return res.status(404).json({
-//         message: "Target user not found."
-//       });
-//     }
-
-//     if (targetUser.isBlocked) {
-//       return res.status(403).json({
-//         message: "This user account is blocked."
-//       });
-//     }
-
-//     // SELF OR DOWNLINE PERMISSION
-//     if (
-//       Number(currentUser.userId) !== targetUserId &&
-//       currentUser.role !== "admin"
-//     ) {
-//       let isDownline = false;
-//       let traceId = targetUser.sponsorId;
-//       let depth = 0;
-
-//       while (traceId && depth < 50) {
-//         if (Number(traceId) === Number(currentUser.userId)) {
-//           isDownline = true;
-//           break;
-//         }
-
-//         const upline = await User.findOne({
-//           userId: Number(traceId)
-//         }).select("sponsorId").lean();
-
-//         traceId = upline ? upline.sponsorId : null;
-//         depth++;
-//       }
-
-//       if (!isDownline) {
-//         return res.status(403).json({
-//           message: "You can only activate your own account or eligible downline."
-//         });
-//       }
-//     }
-
-//     // STRICT PACKAGE SEQUENCE
-//     const previousSubscriptions = await PackageSubscription.find({
-//       userId: targetUserId
-//     }).select("packageAmount").lean();
-
-//     const legacyPackages = Array.isArray(targetUser.packages)
-//       ? targetUser.packages
-//       : [];
-
-//     const subscriptionAmounts = previousSubscriptions.map(
-//       item => Number(item.packageAmount || 0)
-//     );
-
-//     const legacyAmounts = legacyPackages.map(
-//       item => Number(item.amount || 0)
-//     );
-
-//     const previousAmounts = [
-//       ...subscriptionAmounts,
-//       ...legacyAmounts,
-//       Number(targetUser.topUpAmount || 0)
-//     ].filter(value => packageSteps.includes(value));
-
-//     const highestPackage = previousAmounts.length
-//       ? Math.max(...previousAmounts)
-//       : 0;
-
-//     const currentIndex = packageSteps.indexOf(highestPackage);
-
-//     const nextPackage = highestPackage === 0
-//       ? packageSteps[0]
-//       : packageSteps[currentIndex + 1];
-
-//     if (!nextPackage) {
-//       return res.status(400).json({
-//         message: "You have already completed all package levels."
-//       });
-//     }
-
-//     if (amount !== nextPackage) {
-//       return res.status(400).json({
-//         message: `You must purchase the $${nextPackage} package next. Follow the package sequence.`
-//       });
-//     }
-
-//     const purchaseType = highestPackage === 0
-//       ? "FIRST_PURCHASE"
-//       : "UPGRADE";
-
-//     const cycleNumber = 1;
-
-//     // WALLET DEDUCTION
-//     const debitResult = await User.updateOne(
-//       {
-//         userId: currentUserId,
-//         walletBalance: { $gte: amount }
-//       },
-//       {
-//         $inc: { walletBalance: -amount }
-//       }
-//     );
-
-//     if (debitResult.modifiedCount !== 1) {
-//       return res.status(400).json({
-//         message: `Insufficient wallet balance. Required: $${amount}.`
-//       });
-//     }
-
-//     walletDebited = true;
-
-//     // SAVE PACKAGE
-//     const packageEntry = {
-//       plan: "Global Auto-Pool",
-//       amount,
-//       startDate: now,
-//       withdrawn: 0
-//     };
-
-//     targetUser.packages = targetUser.packages || [];
-//     targetUser.packages.push(packageEntry);
-
-//     targetUser.topUpAmount = Math.max(
-//       Number(targetUser.topUpAmount || 0),
-//       amount
-//     );
-
-//     targetUser.isToppedUp = true;
-
-//     if (!targetUser.topUpDate) {
-//       targetUser.topUpDate = now;
-//     }
-
-//     targetUser.updatedAt = now;
-
-//     await targetUser.save();
-//     packageSaved = true;
-
-//     // CREATE PACKAGE SUBSCRIPTION
-//     const subscription = await PackageSubscription.create({
-//       userId: targetUserId,
-//       packageAmount: amount,
-//       purchaseType,
-//       cycleNumber,
-//       status: "ACTIVE",
-//       purchasedAt: now,
-//       activatedAt: now,
-//       accountingCapAmount: amount * 2,
-//       recordedActivityAmount: 0,
-//       timer: {
-//         durationSeconds: 0,
-//         startedAt: null,
-//         endsAt: null,
-//         pausedAt: null,
-//         totalPausedSeconds: 0
-//       },
-//       notes: `Purchased by user ${currentUserId}`
-//     });
-
-//     subscriptionId = subscription._id;
-
-//     // TOP-UP TRANSACTION
-//     const transaction = await Transaction.create({
-//       userId: targetUserId,
-//       type: "topup",
-//       amount,
-//       fromUserId: currentUserId,
-//       toUserId: targetUserId,
-//       package: amount,
-//       plan: "Global Auto-Pool",
-//       description: `Package ${purchaseType}: $${amount}`,
-//       status: "completed",
-//       date: now
-//     });
-
-//     transactionId = transaction._id;
-
-//     subscription.transactionId = transaction._id;
-//     await subscription.save();
-
-//     // CREDIT DIRECT 25% + LEVEL 2-20
-//     commissionCredits = await distributePackageCommission(
-//       targetUser,
-//       amount,
-//       subscription._id
-//     );
-
-//     // SUCCESS
-//     commissionCredits = [];
-//     walletDebited = false;
-//     packageSaved = false;
-//     subscriptionId = null;
-//     transactionId = null;
-
-//     const freshWallet = await User.findOne({
-//       userId: currentUserId
-//     }).select("walletBalance").lean();
-
-//     return res.json({
-//       success: true,
-//       message: `Package of $${amount} activated successfully.`,
-//       package: {
-//         subscriptionId: subscription._id,
-//         userId: targetUserId,
-//         packageAmount: amount,
-//         purchaseType,
-//         cycleNumber,
-//         status: subscription.status
-//       },
-//       walletBalance: Number(freshWallet?.walletBalance || 0),
-//       transactionId: transaction._id
-//     });
-
-//   } catch (err) {
-//     console.error("Normal Top-up Error:", err);
-
-//     try {
-//       if (commissionCredits.length) {
-//         await rollbackPackageCommission(commissionCredits);
-//       }
-
-//       if (transactionId) {
-//         await Transaction.deleteOne({ _id: transactionId });
-//       }
-
-//       if (subscriptionId) {
-//         await PackageSubscription.deleteOne({
-//           _id: subscriptionId
-//         });
-//       }
-
-//       if (packageSaved) {
-//         await User.updateOne(
-//           { userId: targetUserId },
-//           {
-//             $pull: {
-//               packages: {
-//                 amount,
-//                 startDate: now,
-//                 plan: "Global Auto-Pool"
-//               }
-//             }
-//           }
-//         );
-//       }
-
-//       if (walletDebited && currentUserId) {
-//         await User.updateOne(
-//           { userId: currentUserId },
-//           {
-//             $inc: { walletBalance: amount }
-//           }
-//         );
-//       }
-
-//     } catch (rollbackError) {
-//       console.error("Top-up rollback error:", rollbackError);
-//     }
-
-//     if (!res.headersSent) {
-//       return res.status(500).json({
-//         message: "Top-up failed. Please check wallet and package records."
-//       });
-//     }
-//   }
-// });
-
-
-// router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
-//   let walletDebited = false;
-//   let packageSaved = false;
-//   let subscriptionId = null;
-//   let transactionId = null;
-//   let commissionCredits = [];
-
-//   let currentUserId = null;
-//   let targetUserId = null;
-//   let amount = 0;
-
-//   let isFreeFirstPackage = false;
-//   let now = new Date();
-
-//   const LEADER_MINIMUM_RESERVE = 30;
-//   const packageSteps = [30, 60, 120, 240, 480, 960];
-
-//   try {
-//     // ==========================================
-//     // 1. VALIDATE TARGET USER AND PACKAGE
-//     // ==========================================
-
-//     targetUserId = Number(req.params.userId);
-//     amount = Number(req.body.amount);
-
-//     const { transactionPassword } = req.body;
-
-//     if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid target user ID."
-//       });
-//     }
-
-//     if (!packageSteps.includes(amount)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid package amount."
-//       });
-//     }
-
-//     // ==========================================
-//     // 2. FIND CURRENT LEADER
-//     // ==========================================
-
-//     const currentUser = await User.findOne({
-//       userId: req.user.userId
-//     });
-
-//     if (!currentUser) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Current user not found."
-//       });
-//     }
-
-//     currentUserId = currentUser.userId;
-
-//     if (String(currentUser.role).toLowerCase() !== "leader") {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Only leaders can use this route."
-//       });
-//     }
-
-//     // ==========================================
-//     // 3. TRANSACTION PASSWORD
-//     // ==========================================
-
-//     if (!transactionPassword) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Transaction password is required."
-//       });
-//     }
-
-//     if (
-//       !currentUser.transactionPassword ||
-//       String(transactionPassword).toLowerCase() !==
-//       String(currentUser.transactionPassword).toLowerCase()
-//     ) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Invalid transaction password."
-//       });
-//     }
-
-//     // ==========================================
-//     // 4. FIND TARGET USER
-//     // ==========================================
-
-//     const targetUser = await User.findOne({
-//       userId: targetUserId
-//     });
-
-//     if (!targetUser) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Target user not found."
-//       });
-//     }
-
-//     if (targetUser.isBlocked) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "This user account is blocked."
-//       });
-//     }
-
-//     // ==========================================
-//     // 5. SELF / DIRECT / ANY DOWNLINE CHECK
-//     // ==========================================
-
-//     const isSelfActivation =
-//       Number(targetUser.userId) === Number(currentUserId);
-
-//     const isDirectReferral =
-//       Number(targetUser.sponsorId) === Number(currentUserId);
-
-//     let isDownline = false;
-
-//     if (isSelfActivation) {
-//       isDownline = true;
-//     } else {
-//       // Check target user's complete upline chain.
-//       // Leader must exist anywhere in target's upline.
-
-//       let checkUplineId = targetUser.sponsorId;
-//       let depth = 1;
-
-//       while (checkUplineId && depth <= 50) {
-//         if (Number(checkUplineId) === Number(currentUserId)) {
-//           isDownline = true;
-//           break;
-//         }
-
-//         const nextNode = await User.findOne({
-//           userId: Number(checkUplineId)
-//         }).select("sponsorId").lean();
-
-//         if (!nextNode) {
-//           break;
-//         }
-
-//         checkUplineId = nextNode.sponsorId;
-//         depth++;
-//       }
-//     }
-
-//     if (!isDownline) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "You can only activate yourself or users from your own downline. Upline and crossline activation is not allowed."
-//       });
-//     }
-
-//     // ==========================================
-//     // 6. CHECK PREVIOUS PACKAGES
-//     // ==========================================
-
-//     const previousSubscriptions = await PackageSubscription.find({
-//       userId: targetUserId
-//     }).select("packageAmount").lean();
-
-//     const legacyPackages = Array.isArray(targetUser.packages)
-//       ? targetUser.packages
-//       : [];
-
-//     const subscriptionAmounts = previousSubscriptions.map(
-//       item => Number(item.packageAmount || 0)
-//     );
-
-//     const legacyAmounts = legacyPackages.map(
-//       item => Number(item.amount || 0)
-//     );
-
-//     const previousAmounts = [
-//       ...subscriptionAmounts,
-//       ...legacyAmounts,
-//       Number(targetUser.topUpAmount || 0)
-//     ].filter(value => packageSteps.includes(value));
-
-//     const highestPackage = previousAmounts.length
-//       ? Math.max(...previousAmounts)
-//       : 0;
-
-//     // ==========================================
-//     // 7. STRICT PACKAGE SEQUENCE
-//     // ==========================================
-
-//     const currentIndex = packageSteps.indexOf(highestPackage);
-
-//     const nextPackage = highestPackage === 0
-//       ? packageSteps[0]
-//       : packageSteps[currentIndex + 1];
-
-//     if (!nextPackage) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "This user has already completed all package levels."
-//       });
-//     }
-
-//     if (amount !== nextPackage) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `This user must purchase the $${nextPackage} package next. Follow the package sequence.`
-//       });
-//     }
-
-//     // ==========================================
-//     // 8. FREE FIRST $30 PACKAGE RULE
-//     // ==========================================
-
-//     // FREE only for:
-//     // 1. Leader's own first $30 package.
-//     // 2. Each direct referral's first $30 package.
-//     //
-//     // Level 2+ downline first $30 is PAID.
-
-//     isFreeFirstPackage =
-//       amount === 30 &&
-//       highestPackage === 0 &&
-//       (isSelfActivation || isDirectReferral);
-
-//     const purchaseType = highestPackage === 0
-//       ? "FIRST_PURCHASE"
-//       : "UPGRADE";
-
-//     const cycleNumber = 1;
-
-//     // ==========================================
-//     // 9. LEADER WALLET RESERVE CHECK
-//     // ==========================================
-
-//     const latestLeader = await User.findOne({
-//       userId: currentUserId
-//     }).select("walletBalance").lean();
-
-//     if (!latestLeader) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Leader account not found."
-//       });
-//     }
-
-//     const freshLeaderBalance = Number(
-//       latestLeader.walletBalance || 0
-//     );
-
-//     const maximumSpendable = Math.max(
-//       0,
-//       freshLeaderBalance - LEADER_MINIMUM_RESERVE
-//     );
-
-//     // ==========================================
-//     // 10. FREE OR PAID ACTIVATION
-//     // ==========================================
-
-//     if (!isFreeFirstPackage) {
-
-//       // Paid activation:
-//       // Package amount + $30 reserve required.
-
-//       const requiredWalletBalance =
-//         amount + LEADER_MINIMUM_RESERVE;
-
-//       if (freshLeaderBalance < requiredWalletBalance) {
-//         return res.status(400).json({
-//           success: false,
-
-//           message:
-//             `Insufficient wallet balance. Package cost: $${amount}. You must keep $30 in your wallet. Total required: $${requiredWalletBalance}.`,
-
-//           walletBalance: freshLeaderBalance,
-//           packageAmount: amount,
-//           minimumReserve: LEADER_MINIMUM_RESERVE,
-//           maximumSpendable
-//         });
-//       }
-
-//       // ATOMIC WALLET DEDUCTION
-//       const debitResult = await User.updateOne(
-//         {
-//           userId: currentUserId,
-//           walletBalance: {
-//             $gte: requiredWalletBalance
-//           }
-//         },
-//         {
-//           $inc: {
-//             walletBalance: -amount
-//           }
-//         }
-//       );
-
-//       if (debitResult.modifiedCount !== 1) {
-//         const latestBalanceUser = await User.findOne({
-//           userId: currentUserId
-//         }).select("walletBalance").lean();
-
-//         const latestBalance = Number(
-//           latestBalanceUser?.walletBalance || 0
-//         );
-
-//         return res.status(400).json({
-//           success: false,
-//           message: "Wallet balance changed. Please refresh and try again.",
-//           walletBalance: latestBalance,
-//           minimumReserve: LEADER_MINIMUM_RESERVE,
-//           maximumSpendable: Math.max(
-//             0,
-//             latestBalance - LEADER_MINIMUM_RESERVE
-//           )
-//         });
-//       }
-
-//       walletDebited = true;
-//     }
-
-//     // ==========================================
-//     // 11. SAVE TARGET USER PACKAGE
-//     // ==========================================
-
-//     const packageEntry = {
-//       plan: "Global Auto-Pool",
-//       amount,
-//       startDate: now,
-//       withdrawn: 0
-//     };
-
-//     targetUser.packages = targetUser.packages || [];
-//     targetUser.packages.push(packageEntry);
-
-//     targetUser.topUpAmount = Math.max(
-//       Number(targetUser.topUpAmount || 0),
-//       amount
-//     );
-
-//     targetUser.isToppedUp = true;
-//     targetUser.topUpDate = targetUser.topUpDate || now;
-//     targetUser.updatedAt = now;
-
-//     await targetUser.save();
-
-//     packageSaved = true;
-
-//     // ==========================================
-//     // 12. CREATE PACKAGE SUBSCRIPTION
-//     // ==========================================
-
-//     const subscription = await PackageSubscription.create({
-//       userId: targetUserId,
-//       packageAmount: amount,
-//       purchaseType,
-//       cycleNumber,
-//       status: "ACTIVE",
-//       purchasedAt: now,
-//       activatedAt: now,
-//       accountingCapAmount: amount * 2,
-//       recordedActivityAmount: 0,
-
-//       timer: {
-//         durationSeconds: 0,
-//         startedAt: null,
-//         endsAt: null,
-//         pausedAt: null,
-//         totalPausedSeconds: 0
-//       },
-
-//       notes: isSelfActivation
-//         ? `Self package activated by leader ${currentUserId}`
-//         : isDirectReferral
-//           ? `Direct referral package activated by leader ${currentUserId}`
-//           : `Downline package activated by leader ${currentUserId}`
-//     });
-
-//     subscriptionId = subscription._id;
-
-//     // ==========================================
-//     // 13. CREATE TOP-UP TRANSACTION
-//     // ==========================================
-
-//     const transaction = await Transaction.create({
-//       userId: targetUserId,
-//       type: "topup",
-//       amount,
-//       fromUserId: currentUserId,
-//       toUserId: targetUserId,
-//       package: amount,
-//       plan: "Global Auto-Pool",
-
-//       description: isFreeFirstPackage
-//         ? `Free first $30 package activated by leader ${currentUserId}`
-//         : `Leader package ${purchaseType}: $${amount}`,
-
-//       status: "completed",
-//       date: now
-//     });
-
-//     transactionId = transaction._id;
-
-//     subscription.transactionId = transaction._id;
-//     await subscription.save();
-
-//     // ==========================================
-//     // 14. DISTRIBUTE PACKAGE COMMISSION
-//     // ==========================================
-
-//     commissionCredits = await distributePackageCommission(
-//       targetUser,
-//       amount,
-//       subscription._id
-//     );
-
-//     // ==========================================
-//     // 15. SUCCESS
-//     // ==========================================
-
-//     commissionCredits = [];
-//     walletDebited = false;
-//     packageSaved = false;
-//     subscriptionId = null;
-//     transactionId = null;
-
-//     const freshWallet = await User.findOne({
-//       userId: currentUserId
-//     }).select("walletBalance").lean();
-
-//     const finalWalletBalance = Number(
-//       freshWallet?.walletBalance || 0
-//     );
-
-//     return res.status(200).json({
-//       success: true,
-
-//       message: isFreeFirstPackage
-//         ? "First $30 package activated successfully without wallet deduction."
-//         : `Package of $${amount} activated successfully. $30 minimum wallet reserve maintained.`,
-
-//       freePackage: isFreeFirstPackage,
-
-//       activationType: isSelfActivation
-//         ? "SELF"
-//         : isDirectReferral
-//           ? "DIRECT_REFERRAL"
-//           : "DOWNLINE",
-
-//       package: {
-//         subscriptionId: subscription._id,
-//         userId: targetUserId,
-//         packageAmount: amount,
-//         purchaseType,
-//         cycleNumber,
-//         status: subscription.status
-//       },
-
-//       walletBalance: finalWalletBalance,
-
-//       minimumReserve: LEADER_MINIMUM_RESERVE,
-
-//       maximumSpendable: Math.max(
-//         0,
-//         finalWalletBalance - LEADER_MINIMUM_RESERVE
-//       ),
-
-//       transactionId: transaction._id
-//     });
-
-//   } catch (err) {
-//     console.error("Leader Top-up Error:", err);
-
-//     // ==========================================
-//     // 16. ROLLBACK
-//     // ==========================================
-
-//     try {
-//       if (commissionCredits.length) {
-//         await rollbackPackageCommission(commissionCredits);
-//       }
-
-//       if (transactionId) {
-//         await Transaction.deleteOne({
-//           _id: transactionId
-//         });
-//       }
-
-//       if (subscriptionId) {
-//         await PackageSubscription.deleteOne({
-//           _id: subscriptionId
-//         });
-//       }
-
-//       if (packageSaved) {
-//         await User.updateOne(
-//           {
-//             userId: targetUserId
-//           },
-//           {
-//             $pull: {
-//               packages: {
-//                 amount,
-//                 startDate: now,
-//                 plan: "Global Auto-Pool"
-//               }
-//             }
-//           }
-//         );
-//       }
-
-//       if (walletDebited && currentUserId) {
-//         await User.updateOne(
-//           {
-//             userId: currentUserId
-//           },
-//           {
-//             $inc: {
-//               walletBalance: amount
-//             }
-//           }
-//         );
-//       }
-
-//     } catch (rollbackError) {
-//       console.error(
-//         "Leader top-up rollback error:",
-//         rollbackError
-//       );
-//     }
-
-//     if (!res.headersSent) {
-//       return res.status(500).json({
-//         success: false,
-//         message: "Leader top-up failed. Please check wallet and package records."
-//       });
-//     }
-//   }
-// });
-
+ 
 router.post('/promo-dummy-topup', authMiddleware, async (req, res) => {
   try {
     const { amount, transactionPassword } = req.body;
@@ -4208,43 +2462,7 @@ router.post('/promo-dummy-topup', authMiddleware, async (req, res) => {
 
 
 
- // Downline Team Business Details
-router.get("/binary-summary/:userId", authMiddleware, async (req, res) => {
-    try {
-      if (Number(req.params.userId) !== Number(req.user.userId)) {
-  return res.status(403).json({ message: "Access denied" });
-}
-    const user = await User.findOne({ userId: Number(req.params.userId) });
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    const strong = user.strongLegBusiness || 0;
-    const weak   = user.weakLegBusiness || 0;
-
-    const totalMatching = Math.min(strong, weak);
-    const carryForward  = Math.abs(strong - weak);
-
-    res.json({
-      strongLegBusiness: strong,
-      weakLegBusiness: weak,
-      totalMatching,
-      carryForward,
-
-      // 🔷 current unreleased / available binary
-      binaryIncome: user.binaryIncome || 0,
-
-      // 🔥 VERY IMPORTANT FOR UI (eligibility)
-      hasWithdrawn100: user.hasWithdrawn100 === true,
-
-      // 🔥 optional (agar future me total released track karna ho)
-      totalEarnedSoFar: user.totalBinaryEarned || user.binaryIncome || 0,
-    });
-  } catch (err) {
-    console.error("Binary summary error:", err);
-    res.status(500).json({ message: "Server error" });
-  }
-});
+ 
 
 
 
@@ -4321,186 +2539,12 @@ router.get("/profile", authMiddleware, async (req, res) => {
 });
 
 
-
-// GET Downline Business
-// 🚀 UPDATED (SUPER FAST): Downline Business Route
-router.get("/downline-business/:userId", authMiddleware, async (req, res) => {
-    try {
-      if (Number(req.params.userId) !== Number(req.user.userId)) {
-  return res.status(403).json({ message: "Access denied" });
-}
-    const userId = Number(req.params.userId);
-
-    // 1. Find main user
-    const user = await User.findOne({ userId });
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    // 2. Sirf 1 DB call mein saari downline team nikal lo (GraphLookup)
-    const teamResult = await User.aggregate([
-      { $match: { userId: userId } },
-      {
-        $graphLookup: {
-          from: "users",
-          startWith: "$userId",
-          connectFromField: "userId",
-          connectToField: "sponsorId",
-          as: "downline",
-          maxDepth: 15, // 15 level deep tak ki team fetch karega
-          depthField: "level"
-        }
-      }
-    ]);
-
-    // Agar downline nahi hai, toh empty data bhej do
-    if (!teamResult || teamResult.length === 0 || !teamResult[0].downline) {
-      return res.json({
-        totalTopup: 0,
-        totalWithdrawal: 0,
-        totalBusiness: 0,
-        totalTeamCount: 0,
-        directCount: 0,
-        indirectCount: 0,
-        team: []
-      });
-    }
-
-    const rawTeam = teamResult[0].downline;
-    // Saare downline users ki ID ek array mein nikal lo
-    const downlineUserIds = rawTeam.map(u => u.userId);
-
-    // 3. Poori team ki transactions sirf 1 DB call mein nikal lo (Yahan loop khatam ho gaya!)
-    const allTransactions = await Transaction.find({
-      userId: { $in: downlineUserIds },
-      type: { $in: ["topup", "withdrawal"] }
-    }).lean().sort({ date: -1 });
-
-    // 4. Transactions ko fast processing ke liye Map (Dictionary) mein daal lo
-    const txMap = {};
-    allTransactions.forEach(t => {
-      if (!txMap[t.userId]) txMap[t.userId] = [];
-      
-      // Amount format fix
-      let amt = t.amount;
-      if (amt && typeof amt === "object") {
-        amt = parseFloat(amt.toString());
-      } else {
-        amt = Number(amt || 0);
-      }
-
-      txMap[t.userId].push({
-        type: t.type,
-        amount: amt,
-        date: t.date
-      });
-    });
-
-    // 5. Final Calculations
-    let totalSystemTopup = 0;
-    let totalSystemWithdrawal = 0;
-    let totalSystemBusiness = 0;
-    let directCount = 0;
-    let indirectCount = 0;
-
-    const formattedTeam = rawTeam.map((u, idx) => {
-      const actualLevel = (u.level || 0) + 1; // GraphLookup 0 se start karta hai
-      
-      if (actualLevel === 1) directCount++;
-      else indirectCount++;
-
-      const userTxs = txMap[u.userId] || [];
-      
-      let totalTopup = 0;
-      let totalWithdrawal = 0;
-      let totalBusiness = 0;
-
-      userTxs.forEach(t => {
-        if (t.type === "topup") totalTopup += t.amount;
-        if (t.type === "withdrawal") totalWithdrawal += t.amount;
-        totalBusiness += t.amount;
-      });
-
-      totalSystemTopup += totalTopup;
-      totalSystemWithdrawal += totalWithdrawal;
-      totalSystemBusiness += totalBusiness;
-
-      return {
-        userId: u.userId,
-        name: u.name || "N/A",
-        level: actualLevel,
-        totalTopup,
-        totalWithdrawal,
-        totalBusiness,
-        transactions: userTxs
-      };
-    });
-
-    // Level ke hisaab se sort karo (Directs pehle aayenge)
-    formattedTeam.sort((a, b) => a.level - b.level);
-
-    // Frontend ke hisaab se srNo add karo
-    const finalTeam = formattedTeam.map((u, idx) => ({
-      srNo: idx + 1,
-      ...u
-    }));
-
-    // 6. Return response
-    res.json({
-      totalTopup: totalSystemTopup,
-      totalWithdrawal: totalSystemWithdrawal,
-      totalBusiness: totalSystemBusiness,
-      totalTeamCount: finalTeam.length,
-      directCount,
-      indirectCount,
-      team: finalTeam
-    });
-
-  } catch (err) {
-    console.error("Error fetching downline business:", err);
-    res.status(500).json({ message: "Server error" });
-  }
-});
-
+ 
 
 
 
   
-
-
-// routes/user.js
-// ✅ UPDATED: Sponsor Name Fetch (Dono tables check karega)
-// router.get('/sponsor-name/:id', async (req, res) => {
-//   try {
-//     const id = Number(req.params.id);
-
-//     // 1. Pehle 'User' (Real) collection mein dhoondo
-//     // Sirf 'name' select kar rahe hain taaki query fast ho
-//     let sponsor = await User.findOne({ userId: id }).select('name');
-
-//     // 2. 🔥 Agar Real mein nahi mila, toh 'FakeUser' table mein check karo
-//     if (!sponsor) {
-//       // Ensure karna ki FakeUser model upar require/import kiya hua hai
-//       if (typeof FakeUser !== 'undefined') {
-//         sponsor = await FakeUser.findOne({ userId: id }).select('name');
-//       } else if (typeof DummyUser !== 'undefined') {
-//         // Fallback agar galti se purana model use ho raha ho
-//         sponsor = await DummyUser.findOne({ userId: id }).select('name');
-//       }
-//     }
-
-//     // 3. Agar dono jagah nahi mila toh 404
-//     if (!sponsor) {
-//       return res.status(404).json({ message: 'Sponsor not found' });
-//     }
-
-//     // 4. Sirf naam bhej do (Frontend isi ka intezaar kar raha hai)
-//     res.json({ name: sponsor.name });
-
-//   } catch (err) {
-//     console.error("Sponsor Name Fetch Error:", err);
-//     res.status(500).json({ message: 'Server error' });
-//   }
-// });
-
+ 
 
 
 router.get('/sponsor-name/:id', async (req, res) => {
@@ -4581,433 +2625,14 @@ router.get('/sponsor-name/:id', async (req, res) => {
   }
 });
 
-// ==========================================
-// ✅ GET REWARD PROGRESS STATS API
-// ==========================================
-// ==========================================
-// ✅ FAST: GET REWARD PROGRESS STATS API
-// ==========================================
-router.get('/reward-stats/:userId', authMiddleware, async (req, res) => {
-    try {
-      if (Number(req.params.userId) !== Number(req.user.userId)) {
-  return res.status(403).json({ message: "Access denied" });
-}
-    const userId = Number(req.params.userId);
-    const user = await User.findOne({ userId });
-    
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    // 🔥 FASTER WAY: Ek single database call se saari team nikal lo
-    const result = await User.aggregate([
-      { $match: { userId: userId } },
-      {
-        $graphLookup: {
-          from: "users",
-          startWith: "$userId",
-          connectFromField: "userId",
-          connectToField: "sponsorId",
-          as: "fullTeam",
-          maxDepth: 15,
-          depthField: "level" // direct = level 0, indirect = level 1+
-        }
-      }
-    ]);
-
-    let teamSize30 = 0;
-    let teamSize60 = 0;
-    let teamSize120 = 0;
-    let directs = [];
-
-    // Memory (RAM) mein fast counting
-    if (result.length > 0 && result[0].fullTeam) {
-       const fullTeam = result[0].fullTeam;
-       
-       for (const member of fullTeam) {
-           // Level 0 ka matlab Direct Member hai
-           if (member.level === 0) {
-               directs.push(member);
-           } 
-           // Level > 0 ka matlab Downline Team (indirects) hai
-           else {
-               const amt = member.topUpAmount || 0;
-               if (amt >= 30) teamSize30++;
-               if (amt >= 60) teamSize60++;
-               if (amt >= 120) teamSize120++;
-           }
-       }
-    }
-
-    res.json({
-      success: true,
-      ownTopUpAmount: user.topUpAmount || 0,
-      currentRanks: {
-        managerRank: user.managerRank || 0,
-        seniorManagerRank: user.seniorManagerRank || 0,
-        executiveManagerRank: user.executiveManagerRank || 0
-      },
-      teamSizes: {
-        30: teamSize30,
-        60: teamSize60,
-        120: teamSize120
-      },
-      directs: directs.map(d => ({
-        topUpAmount: d.topUpAmount || 0,
-        managerRank: d.managerRank || 0,
-        seniorManagerRank: d.seniorManagerRank || 0,
-        executiveManagerRank: d.executiveManagerRank || 0
-      }))
-    });
-
-  } catch (err) {
-    console.error("Reward Stats Error:", err);
-    res.status(500).json({ message: "Server error fetching reward stats" });
-  }
-});
  
 // ---------------------------
  
 
  
-
-
-// ✅ UPDATED GET ROUTE: Supports both Real and Dummy Users
-// Is file ke top par 'bot' import hona chahiye (jahan aapne bot setup kiya hai)
-// const { bot } = require('../utils/telegramBot'); 
-
 const mongoose = require('mongoose');
 const sanitizeUser = require('../utils/sanitizeUser');
-
-// router.get('/:userId', authMiddleware, async (req, res) => {
-//   try {
-//     const rawUserId = req.params.userId;
-//     const loggedInUserId = Number(req.user.userId);
-
-//     // 🛡️ 1. Validation
-//     if (!rawUserId || rawUserId === "undefined") {
-//       return res.status(400).json({ success: false, message: 'User ID is missing' });
-//     }
-
-//     let query = {};
-//     let targetUserId = null;
-    
-//     // 💡 2. Smart Detection
-//     if (mongoose.Types.ObjectId.isValid(rawUserId) && rawUserId.length === 24) {
-//       query = { _id: rawUserId };
-//     } else if (!isNaN(Number(rawUserId))) {
-//       targetUserId = Number(rawUserId);
-//       query = { userId: targetUserId };
-//     } else {
-//       return res.status(400).json({ success: false, message: 'Invalid ID format' });
-//     }
-
-  
-
-//     // 3. Search Real User
-//     // let user = await User.findOne(query).select('-password -transactionPassword -resetToken -__v');
-//    let user = await User.findOne(query).select(
-//   '-password -transactionPassword -resetToken -editProfileOtp -editProfileOtpExpiry -profileEditAccessExpiry -__v'
-// );
-//     let isFake = false;
-    
-//     // 🔥 4. Search Fake User if Real not found
-//     if (!user) {
-//         const FakeUser = require('../models/FakeUser');
-//         user = await FakeUser.findOne(query).select('-__v');
-        
-//         if (!user && typeof DummyUser !== 'undefined') {
-//             user = await DummyUser.findOne(query).select('-__v');
-//         }
-
-//         if (user) {
-//             isFake = true;
-//             user = user.toObject ? user.toObject() : user;
-//             if (user.isToppedUp && (!user.packages || user.packages.length === 0)) {
-//                 user.packages = [{ amount: user.topUpAmount || 30 }];
-//             }
-//         }
-//     }
-
-//     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-
  
-
-//     // 🏆 5. Sync Logic
-//     if (!isFake && user.totalRewardIncome === 0 && user.rewardIncome > 0) {
-//         user.totalRewardIncome = user.rewardIncome;
-//         await user.save();
-//     }
-
-//     // 🔥 Mongoose Document ko Plain Object me convert karna zaroori hai taaki naya data inject ho sake
-//     user = user.toObject ? user.toObject() : user;
-
-//     // =========================================================
-//     // 🔥 5.5: LEVEL-WISE ACTIVE TEAM CALCULATION YAHAN AAYEGA
-//     // =========================================================
-//     const allUsersForTeam = await User.find({}, 'userId sponsorId isToppedUp').lean();
-//     const directMap = new Map();
-    
-//     for (let u of allUsersForTeam) {
-//         if (u.sponsorId) {
-//             if (!directMap.has(u.sponsorId)) directMap.set(u.sponsorId, []);
-//             directMap.get(u.sponsorId).push(u);
-//         }
-//     }
-
-//     let currentLevelUsers = directMap.get(user.userId) || [];
-//     let levelActiveCounts = {};
-
-//     for (let depth = 1; depth <= 12; depth++) {
-//         let activeCount = 0;
-//         let nextLevelUsers = [];
-        
-//         for (let u of currentLevelUsers) {
-//             if (u.isToppedUp) activeCount++; // Sirf ID Topped Up wale count honge
-//             const children = directMap.get(u.userId) || [];
-//             nextLevelUsers.push(...children);
-//         }
-        
-//         levelActiveCounts[depth] = activeCount; // Inject mapping { 1: 5, 2: 10, ... }
-//         currentLevelUsers = nextLevelUsers;
-//     }
-
-//     // Calculate kiye gaye data ko user object me assign kar do
-//     user.levelActiveCounts = levelActiveCounts;
-//     // =========================================================
-
-//     // Dashboard UI ke liye Real aur Fake users count (Optional, but UI me set hota hai)
-//     const totalRealUsers = await User.countDocuments({ isFake: { $ne: true } }).catch(() => 0);
-
-//     // 💰 6. Response
-//     res.json({ 
-//         success: true,
-//         user: user, 
-//         totalRealUsers: totalRealUsers, // Dashboard ko ye chahiye total system users show karne ke liye
-//         income: {
-//             totalDirectIncome: user.totalDirectIncome || user.directIncome || 0,
-            
-//             // 🔥 FIX: Yahan user.totalLevelIncome add kar diya hai
-//             totalLevelIncome: user.totalLevelIncome || user.levelIncome || 0, 
-            
-//             totalRewardIncome: user.totalRewardIncome || user.rewardIncome || 0,
-            
-//             // 🔥 FIX: Total income mein bhi totalLevelIncome add kar diya
-//             totalIncome: (user.totalDirectIncome || 0) + (user.totalLevelIncome || user.levelIncome || 0) + (user.totalRewardIncome || 0)
-//         }
-//     });
-
-//   } catch (err) {
-//     console.error("Error fetching user profile:", err.message);
-//     res.status(500).json({ success: false, message: 'Server error' });
-//   }
-// });
-
-
-// ---------------------------
-// 2. UPDATE PROFILE ROUTE - 🔥 SECURED
-// ---------------------------
-
-
-
-// router.get('/:userId', authMiddleware, async (req, res) => {
-//   try {
-//     const rawUserId = req.params.userId;
-//     const loggedInUserId = Number(req.user.userId);
-
-//     // 🛡️ 1. Validation
-//     if (!rawUserId || rawUserId === "undefined") {
-//       return res.status(400).json({
-//         success: false,
-//         message: 'User ID is missing'
-//       });
-//     }
-
-//     let query = {};
-//     let targetUserId = null;
-
-//     // 💡 2. Smart Detection
-//     if (
-//       mongoose.Types.ObjectId.isValid(rawUserId) &&
-//       rawUserId.length === 24
-//     ) {
-//       query = { _id: rawUserId };
-//     } else if (!isNaN(Number(rawUserId))) {
-//       targetUserId = Number(rawUserId);
-//       query = { userId: targetUserId };
-//     } else {
-//       return res.status(400).json({
-//         success: false,
-//         message: 'Invalid ID format'
-//       });
-//     }
-
-//     // 3. Search Real User
-//     let user = await User.findOne(query).select(
-//       '-password -transactionPassword -resetToken -editProfileOtp -editProfileOtpExpiry -profileEditAccessExpiry -__v'
-//     );
-
-//     let isFake = false;
-
-//     // 🔥 4. Search Fake User if Real not found
-//     if (!user) {
-//       const FakeUser = require('../models/FakeUser');
-
-//       user = await FakeUser.findOne(query).select('-__v');
-
-//       if (!user && typeof DummyUser !== 'undefined') {
-//         user = await DummyUser.findOne(query).select('-__v');
-//       }
-
-//       if (user) {
-//         isFake = true;
-//         user = user.toObject ? user.toObject() : user;
-
-//         if (
-//           user.isToppedUp &&
-//           (!user.packages || user.packages.length === 0)
-//         ) {
-//           user.packages = [{ amount: user.topUpAmount || 30 }];
-//         }
-//       }
-//     }
-
-//     if (!user) {
-//       return res.status(404).json({
-//         success: false,
-//         message: 'User not found'
-//       });
-//     }
-
-//     // 🏆 5. Sync Logic
-//     if (
-//       !isFake &&
-//       user.totalRewardIncome === 0 &&
-//       user.rewardIncome > 0
-//     ) {
-//       user.totalRewardIncome = user.rewardIncome;
-//       await user.save();
-//     }
-
-//     // 🔥 Convert Mongoose Document to Plain Object
-//     user = user.toObject ? user.toObject() : user;
-
-//     // =========================================================
-//     // 🔥 $30 RETOPUP ELIGIBILITY
-//     // Only ACTIVE $30 subscription required
-//     // No Stage 5 / Stage 6 condition
-//     // =========================================================
-
-//     let retopupEligible30 = false;
-//     let retopupSubscriptionId = null;
-
-//     if (!isFake && user.userId) {
-//       const original30Subscription =
-//         await PackageSubscription.findOne({
-//           userId: Number(user.userId),
-//           packageAmount: 30,
-//           status: "ACTIVE"
-//         })
-//           .select("_id")
-//           .sort({ createdAt: -1 })
-//           .lean();
-
-//       if (original30Subscription) {
-//         retopupEligible30 = true;
-//         retopupSubscriptionId = original30Subscription._id;
-//       }
-//     }
-
-//     // Frontend ke liye Retopup fields
-//     user.retopupEligible30 = retopupEligible30;
-//     user.retopupSubscriptionId = retopupSubscriptionId;
-
-//     // =========================================================
-//     // 🔥 5.5 LEVEL-WISE ACTIVE TEAM CALCULATION
-//     // =========================================================
-
-//     const allUsersForTeam = await User.find(
-//       {},
-//       'userId sponsorId isToppedUp'
-//     ).lean();
-
-//     const directMap = new Map();
-
-//     for (let u of allUsersForTeam) {
-//       if (u.sponsorId) {
-//         if (!directMap.has(u.sponsorId)) {
-//           directMap.set(u.sponsorId, []);
-//         }
-
-//         directMap.get(u.sponsorId).push(u);
-//       }
-//     }
-
-//     let currentLevelUsers = directMap.get(user.userId) || [];
-//     let levelActiveCounts = {};
-
-//     for (let depth = 1; depth <= 12; depth++) {
-//       let activeCount = 0;
-//       let nextLevelUsers = [];
-
-//       for (let u of currentLevelUsers) {
-//         if (u.isToppedUp) {
-//           activeCount++;
-//         }
-
-//         const children = directMap.get(u.userId) || [];
-//         nextLevelUsers.push(...children);
-//       }
-
-//       levelActiveCounts[depth] = activeCount;
-//       currentLevelUsers = nextLevelUsers;
-//     }
-
-//     user.levelActiveCounts = levelActiveCounts;
-
-//     // =========================================================
-//     // Dashboard UI: Total Real Users
-//     // =========================================================
-
-//     const totalRealUsers = await User.countDocuments({
-//       isFake: { $ne: true }
-//     }).catch(() => 0);
-
-//     // =========================================================
-//     // 💰 6. FINAL RESPONSE
-//     // =========================================================
-
-//     res.json({
-//       success: true,
-//       user: user,
-
-//       totalRealUsers: totalRealUsers,
-
-//       income: {
-//         totalDirectIncome:
-//           user.totalDirectIncome || user.directIncome || 0,
-
-//         totalLevelIncome:
-//           user.totalLevelIncome || user.levelIncome || 0,
-
-//         totalRewardIncome:
-//           user.totalRewardIncome || user.rewardIncome || 0,
-
-//         totalIncome:
-//           (user.totalDirectIncome || 0) +
-//           (user.totalLevelIncome || user.levelIncome || 0) +
-//           (user.totalRewardIncome || 0)
-//       }
-//     });
-
-//   } catch (err) {
-//     console.error("Error fetching user profile:", err);
-
-//     res.status(500).json({
-//       success: false,
-//       message: 'Server error'
-//     });
-//   }
-// });
-
 
 
 router.get('/:userId', authMiddleware, async (req, res) => {

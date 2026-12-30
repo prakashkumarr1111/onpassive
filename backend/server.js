@@ -13,26 +13,27 @@ const allRoutes = require('./routes');
 
 const startSweeper = require('./cron/sweepJob');
 
+// Automatic Demo User Generator
+const {
+    startDemoUserCron
+} = require("./cron/demoUserCron");
+
 // Package Progress Cron
 const {
     startPackageProgressCron,
 } = require('./cron/packageProgressCron');
+ 
 
+// Package Daily Payout Cron
 const {
-  startRoyaltyCron
-} = require("./cron/royaltyCron");
-
+    startPackageDailyPayoutCron
+} = require("./cron/packageDailyPayoutCron");
 
 const {
   startPromoDemoWithdrawalCron
 } = require("./cron/promoDemoWithdrawalCron");
 
-// Year Ending Fast Track Offer Cron
-const {
-  startYearEndingFastTrackCron
-} = require("./cron/yearEndingFastTrackCron");
-
-
+ 
 // Demo Community Counter
 const DemoCounter = require('./models/DemoCounter');
 const {
@@ -55,9 +56,9 @@ const allowedOrigins = [
     'http://127.0.0.1:5173',
     'http://good.localhost:5173',
 
-    'https://helpingpools.online',
-    'https://www.helpingpools.online',
-    'https://good.helpingpools.online'
+    'https://usdt.online',
+    'https://www.usdt.online',
+    'https://good.usdt.online'
 ];
 
 app.use(cors({
@@ -131,94 +132,46 @@ if (process.env.NODE_ENV === 'production') {
         res.send('API is running locally... Use React Dev Server for UI.');
     });
 }
+ 
 
-// ====================== 6. DEMO COUNTER SCHEDULER ======================
-
-
-// async function startDemoCounter() {
-//     try {
-//         // Create or update the community counter settings
-//         const demo = await DemoCounter.findOneAndUpdate(
-//             { name: 'community' },
-//             {
-//                 $set: {
-//                     enabled: true,
-//                     incrementBy: 1,
-//                     intervalMinutes: 4
-//                 },
-//                 $setOnInsert: {
-//                     demoUsers: 0,
-//                     lastIncrementAt: null
-//                 }
-//             },
-//             {
-//                 upsert: true,
-//                 returnDocument: 'after',
-//                 runValidators: true
-//             }
-//         );
-
-//         console.log(
-//             `✅ Demo Counter Enabled | Current: ${demo.demoUsers} | +${demo.incrementBy} every ${demo.intervalMinutes} minutes`
-//         );
-
-//         // Check every minute; actual increment happens only when due
-//         setInterval(() => {
-//             incrementDemoCounter();
-//         }, 60 * 1000);
-
-//         // Check once immediately after startup
-//         await incrementDemoCounter();
-
-//         console.log('✅ Demo Counter Scheduler Started');
-
-//     } catch (error) {
-//         console.error('❌ Demo Counter Startup Error:', error);
-//     }
-// }
-
-
-// ====================== 6. DEMO COUNTER SCHEDULER ======================
 
 async function startDemoCounter() {
     try {
         const demo = await DemoCounter.findOneAndUpdate(
-            { name: 'community' },
+            { name: "community" },
             {
-                $set: {
+                $setOnInsert: {
+                    name: "community",
+                    demoUsers: 0,
                     enabled: true,
                     incrementBy: 1,
-                    intervalMinutes: 5
-                },
-                $setOnInsert: {
-                    demoUsers: 0,
+                    intervalMinutes: 5,
                     lastIncrementAt: null
                 }
             },
             {
                 upsert: true,
-                returnDocument: 'after',
+                returnDocument: "after",
                 runValidators: true
             }
         );
 
         console.log(
-            `✅ Demo Counter | Current: ${demo.demoUsers} | +${demo.incrementBy} every ${demo.intervalMinutes} minutes`
+            `[DEMO COMMUNITY] Current: ${demo.demoUsers} | ` +
+            `Enabled: ${demo.enabled} | ` +
+            `Increment: ${demo.incrementBy} | ` +
+            `Interval: ${demo.intervalMinutes} minutes`
         );
 
-        // Check every minute
-        setInterval(async () => {
-            try {
-                await incrementDemoCounter();
-            } catch (error) {
-                console.error('Demo Counter Error:', error);
-            }
+        // Check every minute; increment only when due
+        setInterval(() => {
+            incrementDemoCounter();
         }, 60 * 1000);
 
-        console.log('✅ Demo Counter Scheduler Started');
+        console.log("[DEMO COMMUNITY] Scheduler Started");
 
     } catch (error) {
-        console.error('❌ Demo Counter Startup Error:', error);
+        console.error("[DEMO COMMUNITY] Startup Error:", error);
     }
 }
 
@@ -249,9 +202,13 @@ async function startServer() {
             console.log('✅ Package Progress Cron Started');
         }
 
-        // Royalty Offer Cron
-startRoyaltyCron();
-console.log("✅ Royalty Cron Started");
+
+        // Start Package Daily Payout Cron
+if (typeof startPackageDailyPayoutCron === "function") {
+    startPackageDailyPayoutCron();
+    console.log("✅ Package Daily Payout Cron Started");
+}
+       
 
 // Promo Demo Withdrawal Cron
 if (typeof startPromoDemoWithdrawalCron === 'function') {
@@ -260,14 +217,16 @@ if (typeof startPromoDemoWithdrawalCron === 'function') {
 }
 
 
-// Year Ending Fast Track Offer
-if (typeof startYearEndingFastTrackCron === "function") {
-    startYearEndingFastTrackCron();
-    console.log("✅ Year Ending Fast Track Cron Started");
-}
+ 
 
         // Start Demo Counter
         await startDemoCounter();
+
+        // Start Automatic Demo User Generator
+if (typeof startDemoUserCron === "function") {
+    startDemoUserCron();
+    console.log("✅ Automatic Demo User Cron Started | 1 user every 5 minutes");
+}
 
         const PORT = process.env.PORT || 5000;
 

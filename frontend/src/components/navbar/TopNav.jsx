@@ -1,403 +1,7 @@
-// // import React from "react";
-// // import { useNavigate } from "react-router-dom";
-// // import { useAuth } from "../../context/AuthContext";
-// // import { Menu, LogOut } from "lucide-react";
-
-// // const TopNav = ({ onHamburgerClick }) => {
-// //   const navigate = useNavigate();
-// //   const { logout } = useAuth();
-
-// //   // 🔥 UPDATE: Naya function jo Dashboard pe bhi le jayega aur page ko top par bhi scroll karega
-// //   const handleLogoClick = () => {
-// //     navigate("/dashboard");
-// //     window.scrollTo({ top: 0, behavior: "smooth" }); // Smooth scroll to top
-// //   };
-
-// //   return (
-// //     // 🔥 UPDATE: Background changed to White Glass with soft shadow
-// //     <header className="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm z-50">
-// //       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-// //         {/* Relative container for perfect centering */}
-// //         <div className="flex justify-between items-center h-16 md:h-20 relative">
-          
-// //           {/* 1. Left Section: Hamburger Icon */}
-// //           <div className="flex-1 flex justify-start">
-// //             <button 
-// //               onClick={onHamburgerClick} 
-// //               // 🔥 UPDATE: Hamburger icon matched to Light Green Theme
-// //               className="p-2 -ml-2 bg-green-50 rounded-xl border border-green-100 text-green-600 hover:bg-green-100 hover:border-green-200 transition-all active:scale-95 flex items-center justify-center cursor-pointer shadow-sm"
-// //             >
-// //               <Menu size={26} strokeWidth={2.5} />
-// //             </button>
-// //           </div>
-
-// //           {/* 2. Center Section: Brand Name (Centered on Mobile & PC) */}
-// //           <div
-// //             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center w-[60%] md:w-auto"
-// //             onClick={handleLogoClick} // 👈 Yahan naya function call kiya hai
-// //           >
-// //             {/* 🔥 UPDATE: Orange gradient hata kar Dark Slate aur Green color diya */}
-// //             <span className="text-base sm:text-lg md:text-2xl font-black tracking-widest uppercase text-center whitespace-nowrap">
-// //               <span className="text-slate-800">Crypto</span> <span className="text-green-600">Community</span>
-// //             </span>
-// //           </div>
-
-// //           {/* 3. Right Section: Logout */}
-// //           <div className="flex-1 flex justify-end">
-// //             <button
-// //               onClick={logout}
-// //               // 🔥 UPDATE: Red button styling made soft and clean
-// //               className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-2 md:px-4 md:py-2 rounded-xl transition-all active:scale-95 shadow-sm"
-// //             >
-// //               <LogOut size={18} strokeWidth={2.5} />
-// //               <span className="hidden md:inline font-bold text-sm tracking-wider uppercase">Logout</span>
-// //             </button>
-// //           </div>
-
-// //         </div>
-// //       </div>
-// //     </header>
-// //   );
-// // };
-
-// // export default TopNav;
-
-
-
-// import React from "react";
-// import { useNavigate } from "react-router-dom";
-// import { useAuth } from "../../context/AuthContext";
-// import { Menu, LogOut, HandHeart } from "lucide-react";
-
-// const TopNav = ({ onHamburgerClick }) => {
-//   const navigate = useNavigate();
-//   const { logout } = useAuth();
-
-//   const handleLogoClick = () => {
-//     navigate("/dashboard");
-//     window.scrollTo({
-//       top: 0,
-//       behavior: "smooth",
-//     });
-//   };
-
-//   return (
-//     <>
-//       <style>{`
-//         .hp-navbar {
-//           position: fixed;
-//           top: 0;
-//           left: 0;
-//           width: 100%;
-//           z-index: 1000;
-//           background: rgba(255, 255, 255, 0.97);
-//           backdrop-filter: blur(16px);
-//           -webkit-backdrop-filter: blur(16px);
-//           border-bottom: 2px solid #e8d49a;
-//           box-shadow: 0 4px 22px rgba(14, 74, 34, 0.10);
-//         }
-
-//         .hp-nav-inner {
-//           width: 100%;
-//           max-width: 1440px;
-//           height: 76px;
-//           padding: 0 28px;
-//           margin: auto;
-//           display: grid;
-//           grid-template-columns: 1fr auto 1fr;
-//           align-items: center;
-//         }
-
-//         .hp-nav-left,
-//         .hp-nav-right {
-//           display: flex;
-//           align-items: center;
-//         }
-
-//         .hp-nav-left {
-//           justify-content: flex-start;
-//         }
-
-//         .hp-nav-right {
-//           justify-content: flex-end;
-//         }
-
-//         .hp-menu-btn {
-//           width: 44px;
-//           height: 44px;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//           border-radius: 13px;
-//           border: 1px solid #d6e8d7;
-//           background: #eff8ed;
-//           color: #087b35;
-//           cursor: pointer;
-//           transition: all 0.25s ease;
-//         }
-
-//         .hp-menu-btn:hover {
-//           background: #087b35;
-//           color: #ffffff;
-//           border-color: #087b35;
-//           box-shadow: 0 5px 14px rgba(8, 123, 53, 0.2);
-//         }
-
-//         .hp-menu-btn:active,
-//         .hp-logout-btn:active {
-//           transform: scale(0.95);
-//         }
-
-//         .hp-brand {
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//           gap: 10px;
-//           cursor: pointer;
-//           user-select: none;
-//           min-width: 0;
-//         }
-
-//         .hp-brand-icon {
-//           width: 43px;
-//           height: 43px;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//           flex-shrink: 0;
-//           border-radius: 50%;
-//           color: #ffffff;
-//           background: linear-gradient(145deg, #087c30, #19a83e);
-//           border: 2px solid #e9c75c;
-//           box-shadow: 0 3px 10px rgba(13, 107, 40, 0.18);
-//         }
-
-//         .hp-brand-text {
-//           display: flex;
-//           flex-direction: column;
-//           align-items: flex-start;
-//           line-height: 1.05;
-//         }
-
-//         .hp-brand-name {
-//           font-size: 22px;
-//           font-weight: 950;
-//           letter-spacing: 1px;
-//           white-space: nowrap;
-//           text-transform: uppercase;
-//           color: #087b35;
-//         }
-
-//         .hp-brand-name span {
-//           color: #c58b13;
-//         }
-
-//         .hp-brand-tagline {
-//           margin-top: 5px;
-//           font-size: 8px;
-//           font-weight: 800;
-//           letter-spacing: 2.2px;
-//           text-transform: uppercase;
-//           color: #89968b;
-//         }
-
-//         .hp-logout-btn {
-//           min-height: 43px;
-//           padding: 0 17px;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//           gap: 8px;
-//           border-radius: 12px;
-//           border: 1px solid #f0d4b9;
-//           background: #fff8ed;
-//           color: #b76b19;
-//           font-size: 12px;
-//           font-weight: 850;
-//           letter-spacing: 0.7px;
-//           text-transform: uppercase;
-//           cursor: pointer;
-//           transition: all 0.25s ease;
-//         }
-
-//         .hp-logout-btn:hover {
-//           background: #b7791f;
-//           border-color: #b7791f;
-//           color: white;
-//           box-shadow: 0 5px 14px rgba(183, 121, 31, 0.2);
-//         }
-
-//         /* TABLET */
-//         @media (max-width: 768px) {
-//           .hp-nav-inner {
-//             height: 68px;
-//             padding: 0 18px;
-//           }
-
-//           .hp-brand-name {
-//             font-size: 19px;
-//           }
-
-//           .hp-brand-icon {
-//             width: 39px;
-//             height: 39px;
-//           }
-//         }
-
-//         /* MOBILE */
-//         @media (max-width: 480px) {
-//           .hp-nav-inner {
-//             height: 62px;
-//             padding: 0 11px;
-//           }
-
-//           .hp-menu-btn {
-//             width: 38px;
-//             height: 38px;
-//             border-radius: 11px;
-//           }
-
-//           .hp-brand {
-//             gap: 6px;
-//           }
-
-//           .hp-brand-icon {
-//             width: 32px;
-//             height: 32px;
-//             border-width: 1px;
-//           }
-
-//           .hp-brand-icon svg {
-//             width: 19px;
-//             height: 19px;
-//           }
-
-//           .hp-brand-name {
-//             font-size: 14px;
-//             letter-spacing: 0.5px;
-//           }
-
-//           .hp-brand-tagline {
-//             margin-top: 4px;
-//             font-size: 6px;
-//             letter-spacing: 1.4px;
-//           }
-
-//           .hp-logout-btn {
-//             width: 38px;
-//             height: 38px;
-//             min-height: 38px;
-//             padding: 0;
-//             border-radius: 11px;
-//           }
-//         }
-
-//         /* EXTRA SMALL MOBILE */
-//         @media (max-width: 350px) {
-//           .hp-nav-inner {
-//             padding: 0 7px;
-//           }
-
-//           .hp-menu-btn,
-//           .hp-logout-btn {
-//             width: 34px;
-//             height: 34px;
-//           }
-
-//           .hp-brand {
-//             gap: 4px;
-//           }
-
-//           .hp-brand-icon {
-//             width: 28px;
-//             height: 28px;
-//           }
-
-//           .hp-brand-name {
-//             font-size: 12px;
-//             letter-spacing: 0;
-//           }
-
-//           .hp-brand-tagline {
-//             font-size: 5px;
-//             letter-spacing: 1px;
-//           }
-//         }
-//       `}</style>
-
-//       <header className="hp-navbar">
-//         <div className="hp-nav-inner">
-
-//           {/* LEFT: HAMBURGER */}
-//           <div className="hp-nav-left">
-//             <button
-//               type="button"
-//               className="hp-menu-btn"
-//               onClick={onHamburgerClick}
-//               aria-label="Open menu"
-//             >
-//               <Menu size={24} strokeWidth={2.5} />
-//             </button>
-//           </div>
-
-//           {/* CENTER: HELPING POOLS BRAND */}
-//           <div
-//             className="hp-brand"
-//             onClick={handleLogoClick}
-//             role="button"
-//             tabIndex={0}
-//             onKeyDown={(e) => {
-//               if (e.key === "Enter" || e.key === " ") {
-//                 e.preventDefault();
-//                 handleLogoClick();
-//               }
-//             }}
-//             aria-label="Go to Helping Pools dashboard"
-//           >
-//             <div className="hp-brand-icon">
-//               <HandHeart size={25} strokeWidth={2.2} />
-//             </div>
-
-//             <div className="hp-brand-text">
-//               <div className="hp-brand-name">
-//                 HELPING <span>POOLS</span>
-//               </div>
-
-//               <div className="hp-brand-tagline">
-//                 Together We Grow
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* RIGHT: LOGOUT */}
-//           <div className="hp-nav-right">
-//             <button
-//               type="button"
-//               onClick={logout}
-//               className="hp-logout-btn"
-//               aria-label="Logout"
-//               title="Logout"
-//             >
-//               <LogOut size={18} strokeWidth={2.5} />
-//               <span className="hidden md:inline">Logout</span>
-//             </button>
-//           </div>
-
-//         </div>
-//       </header>
-//     </>
-//   );
-// };
-
-// export default TopNav;
-
-
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Menu, LogOut } from "lucide-react";
+import { Menu, LogOut, ChevronDown } from "lucide-react";
 
 const TopNav = ({ onHamburgerClick }) => {
   const navigate = useNavigate();
@@ -405,237 +9,108 @@ const TopNav = ({ onHamburgerClick }) => {
 
   const handleLogoClick = () => {
     navigate("/dashboard");
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <>
       <style>{`
-        .hp-navbar {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          z-index: 1000;
-          background: rgba(255,255,255,.97);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          border-bottom: 2px solid #e8d49a;
-          box-shadow: 0 4px 22px rgba(14,74,34,.10);
+        .onpassive-topnav,.onpassive-topnav *{box-sizing:border-box}
+        .onpassive-topnav{
+          position:fixed;inset:0 0 auto;z-index:1000;width:100%;
+          background:linear-gradient(105deg,rgba(8,46,112,.97),rgba(20,75,157,.97) 58%,rgba(11,52,120,.97));
+          border-bottom:3px solid #D6A51D;
+          -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+          box-shadow:0 10px 30px rgba(8,46,112,.18);
         }
-
-        .hp-nav-inner {
-          width: 100%;
-          max-width: 1440px;
-          height: 76px;
-          padding: 0 28px;
-          margin: auto;
-          display: grid;
-          grid-template-columns: 1fr auto 1fr;
-          align-items: center;
+        .onpassive-topnav:after{
+          content:"";position:absolute;left:5%;right:5%;bottom:-3px;height:1px;
+          background:linear-gradient(90deg,transparent,#FFE58A,transparent);pointer-events:none;
         }
-
-        .hp-nav-left,
-        .hp-nav-right {
-          display: flex;
-          align-items: center;
+        .onpassive-topnav-inner{
+          display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+          align-items:center;width:min(100%,1500px);height:76px;margin:0 auto;padding:0 30px;
         }
-
-        .hp-nav-left {
-          justify-content: flex-start;
+        .onpassive-topnav-left,.onpassive-topnav-right{display:flex;align-items:center;min-width:0}
+        .onpassive-topnav-left{justify-content:flex-start}.onpassive-topnav-right{justify-content:flex-end}
+        .onpassive-topnav-menu,.onpassive-topnav-logout{
+          display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+          border:1px solid rgba(244,212,106,.65);border-radius:13px;color:#fff;
+          background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.06));
+          cursor:pointer;transition:all .2s ease;
         }
-
-        .hp-nav-right {
-          justify-content: flex-end;
+        .onpassive-topnav-menu{width:45px;height:45px;padding:0}
+        .onpassive-topnav-menu:hover,.onpassive-topnav-logout:hover{
+          color:#082E70;border-color:#FFE58A;background:linear-gradient(120deg,#FFE58A,#D6A51D);
+          box-shadow:0 7px 20px rgba(244,212,106,.22);transform:translateY(-1px);
         }
-
-        .hp-menu-btn {
-          width: 44px;
-          height: 44px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 13px;
-          border: 1px solid #d6e8d7;
-          background: #eff8ed;
-          color: #087b35;
-          cursor: pointer;
-          transition: all .25s ease;
+        .onpassive-topnav-menu:active,.onpassive-topnav-logout:active{transform:scale(.96)}
+        .onpassive-topnav-menu:focus-visible,.onpassive-topnav-logout:focus-visible,
+        .onpassive-topnav-brand:focus-visible{outline:2px solid #FFE58A;outline-offset:4px}
+        .onpassive-topnav-brand{
+          display:inline-flex;align-items:center;justify-content:center;min-width:0;padding:3px 14px;
+          border:0;border-radius:12px;background:transparent;cursor:pointer;user-select:none;
+          -webkit-tap-highlight-color:transparent;
         }
-
-        .hp-menu-btn:hover {
-          background: #087b35;
-          color: #fff;
-          border-color: #087b35;
-          box-shadow: 0 5px 14px rgba(8,123,53,.2);
+        .onpassive-topnav-logo{
+          display:block;width:190px;height:66px;object-fit:contain;
+          filter:drop-shadow(0 3px 10px rgba(0,0,0,.2));transition:transform .25s ease,filter .25s ease;
         }
-
-        .hp-menu-btn:active,
-        .hp-logout-btn:active {
-          transform: scale(.95);
+        .onpassive-topnav-brand:hover .onpassive-topnav-logo{
+          transform:scale(1.035);filter:drop-shadow(0 4px 14px rgba(244,212,106,.28));
         }
-
-        /* LOGO */
-        .hp-brand {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          user-select: none;
-          min-width: 0;
-          text-decoration: none;
+        .onpassive-topnav-logout{
+          min-width:108px;padding:0 16px;color:#fff;border-color:rgba(244,212,106,.7);
+          background:rgba(255,255,255,.09);font-size:10px;font-weight:850;
+          letter-spacing:1.2px;text-transform:uppercase;
         }
-
-        .hp-brand-logo {
-          width: 180px;
-          height: 68px;
-          object-fit: contain;
-          display: block;
-          transition: transform .25s ease;
+        .onpassive-topnav-logout-label{display:inline-flex;align-items:center;gap:5px}
+        @media(max-width:768px){
+          .onpassive-topnav-inner{height:68px;padding:0 19px}
+          .onpassive-topnav-logo{width:160px;height:59px}
         }
-
-        .hp-brand:hover .hp-brand-logo {
-          transform: scale(1.04);
+        @media(max-width:480px){
+          .onpassive-topnav-inner{height:63px;padding:0 11px}
+          .onpassive-topnav-menu{width:39px;height:39px;min-height:39px;border-radius:11px}
+          .onpassive-topnav-menu svg{width:21px;height:21px}
+          .onpassive-topnav-brand{padding:2px 4px}
+          .onpassive-topnav-logo{width:130px;height:53px}
+          .onpassive-topnav-logout{width:39px;min-width:39px;height:39px;min-height:39px;padding:0;border-radius:11px}
         }
-
-        .hp-logout-btn {
-          min-height: 43px;
-          padding: 0 17px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          border-radius: 12px;
-          border: 1px solid #f0d4b9;
-          background: #fff8ed;
-          color: #b76b19;
-          font-size: 12px;
-          font-weight: 850;
-          letter-spacing: .7px;
-          text-transform: uppercase;
-          cursor: pointer;
-          transition: all .25s ease;
+        @media(max-width:350px){
+          .onpassive-topnav-inner{padding:0 7px}
+          .onpassive-topnav-menu,.onpassive-topnav-logout{width:35px;min-width:35px;height:35px;min-height:35px}
+          .onpassive-topnav-logo{width:110px;height:48px}
         }
-
-        .hp-logout-btn:hover {
-          background: #b7791f;
-          border-color: #b7791f;
-          color: white;
-          box-shadow: 0 5px 14px rgba(183,121,31,.2);
-        }
-
-        /* TABLET */
-        @media (max-width: 768px) {
-          .hp-nav-inner {
-            height: 68px;
-            padding: 0 18px;
-          }
-
-          .hp-brand-logo {
-            width: 155px;
-            height: 60px;
-          }
-        }
-
-        /* MOBILE */
-        @media (max-width: 480px) {
-          .hp-nav-inner {
-            height: 62px;
-            padding: 0 11px;
-          }
-
-          .hp-menu-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-          }
-
-          .hp-brand-logo {
-            width: 125px;
-            height: 54px;
-          }
-
-          .hp-logout-btn {
-            width: 38px;
-            height: 38px;
-            min-height: 38px;
-            padding: 0;
-            border-radius: 11px;
-          }
-        }
-
-        /* EXTRA SMALL MOBILE */
-        @media (max-width: 350px) {
-          .hp-nav-inner {
-            padding: 0 7px;
-          }
-
-          .hp-menu-btn,
-          .hp-logout-btn {
-            width: 34px;
-            height: 34px;
-          }
-
-          .hp-brand-logo {
-            width: 105px;
-            height: 48px;
-          }
+        @media(prefers-reduced-motion:reduce){
+          .onpassive-topnav-menu,.onpassive-topnav-logout,.onpassive-topnav-logo{transition:none}
         }
       `}</style>
 
-      <header className="hp-navbar">
-        <div className="hp-nav-inner">
-
-          {/* LEFT: HAMBURGER */}
-          <div className="hp-nav-left">
-            <button
-              type="button"
-              className="hp-menu-btn"
-              onClick={onHamburgerClick}
-              aria-label="Open menu"
-            >
-              <Menu size={24} strokeWidth={2.5} />
+      <header className="onpassive-topnav">
+        <div className="onpassive-topnav-inner">
+          <div className="onpassive-topnav-left">
+            <button type="button" className="onpassive-topnav-menu"
+              onClick={onHamburgerClick} aria-label="Open navigation menu" title="Open menu">
+              <Menu size={23} strokeWidth={2.2} />
             </button>
           </div>
 
-          {/* CENTER: HELPING POOLS LOGO */}
-          <div
-            className="hp-brand"
-            onClick={handleLogoClick}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleLogoClick();
-              }
-            }}
-            aria-label="Go to Helping Pools dashboard"
-          >
-            <img
-               src="/logo1.jpg"
-              alt="Helping Pools Logo"
-              className="hp-brand-logo"
-            />
-          </div>
+          <button type="button" className="onpassive-topnav-brand"
+            onClick={handleLogoClick} aria-label="Go to ONPASSIVE GLOBAL dashboard">
+            <img src="/logo1.jpg" alt="ONPASSIVE GLOBAL" className="onpassive-topnav-logo" />
+          </button>
 
-          {/* RIGHT: LOGOUT */}
-          <div className="hp-nav-right">
-            <button
-              type="button"
-              onClick={logout}
-              className="hp-logout-btn"
-              aria-label="Logout"
-              title="Logout"
-            >
-              <LogOut size={18} strokeWidth={2.5} />
-              <span className="hidden md:inline">Logout </span>
+          <div className="onpassive-topnav-right">
+            <button type="button" onClick={logout} className="onpassive-topnav-logout"
+              aria-label="Logout" title="Logout">
+              <LogOut size={17} strokeWidth={2.2} />
+              <span className="onpassive-topnav-logout-label">
+                <span className="hidden md:inline">Logout</span>
+                <ChevronDown className="hidden md:inline" size={13} />
+              </span>
             </button>
           </div>
-
         </div>
       </header>
     </>
