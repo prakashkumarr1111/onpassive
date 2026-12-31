@@ -116,7 +116,7 @@ async function syncPendingDemoUsers() {
 function startDemoUserCron() {
 
     // Every 5 minutes create one DemoUser
-    cron.schedule("*/5 * * * *", async () => {
+    cron.schedule("*/2 * * * *", async () => {
         await createDemoUser();
     });
 
@@ -126,7 +126,7 @@ function startDemoUserCron() {
     });
 
     console.log(
-        "[DEMO USER CRON] Scheduled: 1 user every 5 minutes."
+        "[DEMO USER CRON] Scheduled: 1 user every 2 minutes."
     );
 
     console.log(

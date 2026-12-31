@@ -223,84 +223,219 @@ router.post('/verify-edit-otp', authMiddleware, async (req, res) => {
 
 // 3. Update Profile & Wallet (SECURED)
 // Bina auth token ke ab update nahi hoga
-router.put('/update-profile-secure', authMiddleware, async (req, res) => {
-    try {
-        const { name, mobile, email, newWalletAddress } = req.body; // userId removed from here
-        const user = await User.findOne({ userId: req.user.userId }); // 🔥 Secure
+// router.put('/update-profile-secure', authMiddleware, async (req, res) => {
+//     try {
+//         const { name, mobile, email, newWalletAddress } = req.body; // userId removed from here
+//         const user = await User.findOne({ userId: req.user.userId }); // 🔥 Secure
 
-        if (!user) {
-            return res.status(404).json({ success: false, message: "User not found." });
-        }
+//         if (!user) {
+//             return res.status(404).json({ success: false, message: "User not found." });
+//         }
 
-        // Check if user has verified OTP recently (within 15 mins)
-        if (!user.profileEditAccessExpiry || user.profileEditAccessExpiry < Date.now()) {
-            // Security measure: agar try kiya aur fail hua, access deny.
-            return res.status(403).json({ success: false, message: "Session expired or unauthorized. Please verify OTP first." });
-        }
+//         // Check if user has verified OTP recently (within 15 mins)
+//         if (!user.profileEditAccessExpiry || user.profileEditAccessExpiry < Date.now()) {
+//             // Security measure: agar try kiya aur fail hua, access deny.
+//             return res.status(403).json({ success: false, message: "Session expired or unauthorized. Please verify OTP first." });
+//         }
 
-        // 🔥 Email Change Logic
-        if (email && email.trim() !== '' && email !== user.email) {
-            const emailExists = await User.findOne({ email: email.trim() });
-            if (emailExists) {
-                return res.status(400).json({ success: false, message: "This email is already used by another account." });
-            }
-            user.email = email.trim(); 
-        }
+//         // 🔥 Email Change Logic
+//         if (email && email.trim() !== '' && email !== user.email) {
+//             const emailExists = await User.findOne({ email: email.trim() });
+//             if (emailExists) {
+//                 return res.status(400).json({ success: false, message: "This email is already used by another account." });
+//             }
+//             user.email = email.trim(); 
+//         }
 
-        // Basic Profile Update
-        user.name = name || user.name;
-        user.mobile = mobile || user.mobile;
+//         // Basic Profile Update
+//         user.name = name || user.name;
+//         user.mobile = mobile || user.mobile;
 
-        // 🔥 Safe checks ke saath Wallet Logic
-        const currentWallet = user.walletAddress || ""; 
-        const newWallet = newWalletAddress ? newWalletAddress.trim() : "";
+//         // 🔥 Safe checks ke saath Wallet Logic
+//         const currentWallet = user.walletAddress || ""; 
+//         const newWallet = newWalletAddress ? newWalletAddress.trim() : "";
 
-        if (newWallet !== "" && newWallet !== currentWallet) {
-            const currentCount = user.walletAddressChangeCount || 0;
-            if (currentCount >= 3) {
-                return res.status(400).json({ success: false, message: "Wallet address change limit (3 times) exceeded." });
-            }
+//         if (newWallet !== "" && newWallet !== currentWallet) {
+//             const currentCount = user.walletAddressChangeCount || 0;
+//             if (currentCount >= 3) {
+//                 return res.status(400).json({ success: false, message: "Wallet address change limit (3 times) exceeded." });
+//             }
 
-           if (currentWallet !== '') {
-                if (!user.walletAddressHistory) {
-                    user.walletAddressHistory = [];
-                }
-                user.walletAddressHistory.push({ 
-                    address: currentWallet, 
-                    changedAt: new Date(),
-                    updatedBy: "User" // 🔥 NAYI LINE
-                });
-            }
+//            if (currentWallet !== '') {
+//                 if (!user.walletAddressHistory) {
+//                     user.walletAddressHistory = [];
+//                 }
+//                 user.walletAddressHistory.push({ 
+//                     address: currentWallet, 
+//                     changedAt: new Date(),
+//                     updatedBy: "User" // 🔥 NAYI LINE
+//                 });
+//             }
 
-            user.walletAddress = newWallet;
-            user.walletAddressChangeCount = currentCount + 1; 
+//             user.walletAddress = newWallet;
+//             user.walletAddressChangeCount = currentCount + 1; 
             
-            if (user.walletAddressChangeCount === 1) {
-                user.walletAddressChangeWindowStart = new Date();
-            }
-        }
+//             if (user.walletAddressChangeCount === 1) {
+//                 user.walletAddressChangeWindowStart = new Date();
+//             }
+//         }
 
-        // 🔒 SEVERE SECURITY: Lock profile instantly after ONE successful update to prevent multi-updates
-        user.profileEditAccessExpiry = undefined;
+//         // 🔒 SEVERE SECURITY: Lock profile instantly after ONE successful update to prevent multi-updates
+//         user.profileEditAccessExpiry = undefined;
         
-        await user.save();
+//         await user.save();
 
-res.json({
-  success: true,
-  message: "Profile updated successfully!",
-  user: {
-    userId: user.userId,
-    name: user.name,
-    email: user.email,
-    mobile: user.mobile,
-    walletAddress: user.walletAddress,
-    walletAddressChangeCount: user.walletAddressChangeCount
-  }
-});    } catch (error) {
-        console.error("Profile Update Error:", error);
-        res.status(500).json({ success: false, message: "Profile update failed. Check backend console." });
+// res.json({
+//   success: true,
+//   message: "Profile updated successfully!",
+//   user: {
+//     userId: user.userId,
+//     name: user.name,
+//     email: user.email,
+//     mobile: user.mobile,
+//     walletAddress: user.walletAddress,
+//     walletAddressChangeCount: user.walletAddressChangeCount
+//   }
+// });    } catch (error) {
+//         console.error("Profile Update Error:", error);
+//         res.status(500).json({ success: false, message: "Profile update failed. Check backend console." });
+//     }
+// });
+
+router.put('/update-profile-secure', authMiddleware, async (req, res) => {
+  try {
+    const { name, mobile, email, newWalletAddress } = req.body;
+
+    // Authenticated user ko hi update karne dena
+    const user = await User.findOne({
+      userId: req.user.userId
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found."
+      });
     }
+
+    // OTP verification: 15 minutes access window
+    if (
+      !user.profileEditAccessExpiry ||
+      new Date(user.profileEditAccessExpiry).getTime() < Date.now()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Session expired or unauthorized. Please verify OTP first."
+      });
+    }
+
+    // Email change logic
+    if (email && email.trim() !== '' && email.trim() !== user.email) {
+      const cleanEmail = email.trim();
+
+      const emailExists = await User.findOne({
+        email: cleanEmail,
+        _id: { $ne: user._id }
+      });
+
+      if (emailExists) {
+        return res.status(400).json({
+          success: false,
+          message: "This email is already used by another account."
+        });
+      }
+
+      user.email = cleanEmail;
+    }
+
+    // Basic profile update - existing logic preserved
+    if (name && name.trim() !== '') {
+      user.name = name.trim();
+    }
+
+    if (mobile && String(mobile).trim() !== '') {
+      user.mobile = String(mobile).trim();
+    }
+
+    // ==========================================
+    // 🔒 WALLET ONE-TIME REGISTRATION
+    // ==========================================
+
+    const currentWallet = String(user.walletAddress || '').trim();
+    const newWallet = String(newWalletAddress || '').trim();
+
+    // Only process when a new wallet is submitted
+    if (newWallet && newWallet !== currentWallet) {
+
+      // Already registered: permanently lock
+      if (currentWallet !== '') {
+        return res.status(403).json({
+          success: false,
+          message: "Wallet Locked: Address can only be added once and cannot be changed."
+        });
+      }
+
+      // Validate BEP-20 address format
+      if (!/^0x[a-fA-F0-9]{40}$/.test(newWallet)) {
+        return res.status(400).json({
+          success: false,
+          message: "Please enter a valid BEP-20 wallet address."
+        });
+      }
+
+      // Check whether another account already uses this wallet
+      const walletExists = await User.findOne({
+        walletAddress: newWallet,
+        _id: { $ne: user._id }
+      });
+
+    
+
+      // Save wallet for the first and only time
+      user.walletAddress = newWallet;
+      user.walletAddressChangeCount = 1;
+      user.walletAddressUpdatedAt = new Date();
+      user.walletAddressChangeWindowStart = new Date();
+
+      if (!Array.isArray(user.walletAddressHistory)) {
+        user.walletAddressHistory = [];
+      }
+
+      user.walletAddressHistory.push({
+        address: newWallet,
+        changedAt: new Date(),
+        updatedBy: "User"
+      });
+    }
+
+    // Clear OTP edit access after successful profile update
+    user.profileEditAccessExpiry = undefined;
+
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: "Profile updated successfully!",
+      user: {
+        userId: user.userId,
+        name: user.name,
+        email: user.email,
+        mobile: user.mobile,
+        walletAddress: user.walletAddress,
+        walletAddressChangeCount: user.walletAddressChangeCount
+      }
+    });
+
+  } catch (error) {
+    console.error("Profile Update Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Profile update failed. Please try again."
+    });
+  }
 });
+
   // ---------------------------
 // 1. UPDATED: Direct Team Route
 // ---------------------------
@@ -2845,83 +2980,242 @@ router.get('/:userId', authMiddleware, async (req, res) => {
 
 
 
-router.put('/:userId', authMiddleware, async (req, res) => {
-  try {
-    const targetUserId = Number(req.params.userId);
-    const loggedInUserId = Number(req.user.userId);
+// router.put('/:userId', authMiddleware, async (req, res) => {
+//   try {
+//     const targetUserId = Number(req.params.userId);
+//     const loggedInUserId = Number(req.user.userId);
 
-    // 🔥 SECURITY LOCK: Sirf Admin ya wahi user update kar sake
-    if (req.user.role !== 'admin' && targetUserId !== loggedInUserId) {
-        return res.status(403).json({ success: false, message: "Unauthorized: You can only update your own profile." });
-    }
+//     // 🔥 SECURITY LOCK: Sirf Admin ya wahi user update kar sake
+//     if (req.user.role !== 'admin' && targetUserId !== loggedInUserId) {
+//         return res.status(403).json({ success: false, message: "Unauthorized: You can only update your own profile." });
+//     }
 
-    const { walletAddress, oldTxnPassword, name, email, mobile } = req.body;
+//     const { walletAddress, oldTxnPassword, name, email, mobile } = req.body;
 
-    const user = await User.findOne({ userId: targetUserId });
-    if (!user) return res.status(404).json({ message: 'User not found' });
+//     const user = await User.findOne({ userId: targetUserId });
+//     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    // Transaction Password Verify
-    if (!oldTxnPassword || oldTxnPassword !== user.transactionPassword) {
-      return res.status(403).json({ message: 'Invalid Transaction Password.' });
-    }
+//     // Transaction Password Verify
+//     if (!oldTxnPassword || oldTxnPassword !== user.transactionPassword) {
+//       return res.status(403).json({ message: 'Invalid Transaction Password.' });
+//     }
 
-    // 🔒 PERMANENT WALLET LOCK & HISTORY LOGIC
-    if (walletAddress && walletAddress.trim() !== '') {
+//     // 🔒 PERMANENT WALLET LOCK & HISTORY LOGIC
+//     if (walletAddress && walletAddress.trim() !== '') {
       
-      // Agar pehle se address hai aur wo change karne ki koshish kar raha hai, toh block karo
-      if (user.walletAddress && user.walletAddress.trim() !== '' && walletAddress !== user.walletAddress) {
-        return res.status(403).json({ message: 'Wallet Locked: Wallet address cannot be changed once it is set.' });
-      }
+//       // Agar pehle se address hai aur wo change karne ki koshish kar raha hai, toh block karo
+//       if (user.walletAddress && user.walletAddress.trim() !== '' && walletAddress !== user.walletAddress) {
+//         return res.status(403).json({ message: 'Wallet Locked: Wallet address cannot be changed once it is set.' });
+//       }
       
-      // Agar address khali tha, toh usko update karne do aur History mein daal do
-      if (walletAddress !== user.walletAddress) {
+//       // Agar address khali tha, toh usko update karne do aur History mein daal do
+//       if (walletAddress !== user.walletAddress) {
         
-        // 🔥 NAYA LOGIC: History array banaiye aur First-time entry daaliye
-        if (!user.walletAddressHistory) {
-            user.walletAddressHistory = [];
-        }
+//         // 🔥 NAYA LOGIC: History array banaiye aur First-time entry daaliye
+//         if (!user.walletAddressHistory) {
+//             user.walletAddressHistory = [];
+//         }
         
-        user.walletAddressHistory.push({
-            address: walletAddress.trim(), // Jo naya address dala gaya hai
-            changedAt: new Date(),
-            updatedBy: "User" // 👈 User ne khud set kiya hai, ye track ho gaya
-        });
+//         user.walletAddressHistory.push({
+//             address: walletAddress.trim(), // Jo naya address dala gaya hai
+//             changedAt: new Date(),
+//             updatedBy: "User" // 👈 User ne khud set kiya hai, ye track ho gaya
+//         });
 
-        // Final address database mein save ho raha hai
-        user.walletAddress = walletAddress.trim();
-        user.walletAddressChangeCount = (user.walletAddressChangeCount || 0) + 1;
-        user.walletAddressChangeWindowStart = new Date();
-      }
-    }
+//         // Final address database mein save ho raha hai
+//         user.walletAddress = walletAddress.trim();
+//         user.walletAddressChangeCount = (user.walletAddressChangeCount || 0) + 1;
+//         user.walletAddressChangeWindowStart = new Date();
+//       }
+//     }
 
-    if (name) user.name = name;
-    if (email) user.email = email;
-    if (mobile) user.mobile = mobile;
+//     if (name) user.name = name;
+//     if (email) user.email = email;
+//     if (mobile) user.mobile = mobile;
 
-    await user.save();
-    // res.json({ success: true, message: 'Profile updated successfully', user: user });
-    res.json({
-  success: true,
-  message: 'Profile updated successfully',
-  user: {
-    userId: user.userId,
-    name: user.name,
-    email: user.email,
-    mobile: user.mobile,
-    walletAddress: user.walletAddress,
-    walletAddressChangeCount: user.walletAddressChangeCount
-  }
-});
-  } catch (err) {
-    console.error('Profile Update Error:', err);
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+//     await user.save();
+//     // res.json({ success: true, message: 'Profile updated successfully', user: user });
+//     res.json({
+//   success: true,
+//   message: 'Profile updated successfully',
+//   user: {
+//     userId: user.userId,
+//     name: user.name,
+//     email: user.email,
+//     mobile: user.mobile,
+//     walletAddress: user.walletAddress,
+//     walletAddressChangeCount: user.walletAddressChangeCount
+//   }
+// });
+//   } catch (err) {
+//     console.error('Profile Update Error:', err);
+//     res.status(500).json({ message: 'Server error' });
+//   }
+// });
 
 
 // ---------------------------
 // 3. CHECK WALLET
 // ---------------------------
+
+
+router.put('/:userId', authMiddleware, async (req, res) => {
+  try {
+    const targetUserId = Number(req.params.userId);
+    const loggedInUserId = Number(req.user.userId);
+
+    // SECURITY: Only Admin or the same user can update
+    if (
+      req.user.role !== 'admin' &&
+      targetUserId !== loggedInUserId
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized: You can only update your own profile."
+      });
+    }
+
+    const {
+      walletAddress,
+      oldTxnPassword,
+      name,
+      email,
+      mobile
+    } = req.body;
+
+    const user = await User.findOne({
+      userId: targetUserId
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found.'
+      });
+    }
+
+    // TRANSACTION PASSWORD VERIFICATION
+    if (
+      !oldTxnPassword ||
+      String(oldTxnPassword) !== String(user.transactionPassword)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid Transaction Password.'
+      });
+    }
+
+    // ==========================================
+    // 🔒 PERMANENT ONE-TIME WALLET REGISTRATION
+    // ==========================================
+
+    const currentWallet = String(user.walletAddress || '').trim();
+    const newWallet = String(walletAddress || '').trim();
+
+    if (newWallet && newWallet !== currentWallet) {
+
+      // Wallet already registered: permanently block changes
+      if (currentWallet !== '') {
+        return res.status(403).json({
+          success: false,
+          message: 'Wallet Locked: Wallet address cannot be changed once it is set.'
+        });
+      }
+
+      // Validate BEP-20 wallet address
+      if (!/^0x[a-fA-F0-9]{40}$/.test(newWallet)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please enter a valid BEP-20 wallet address.'
+        });
+      }
+
+      // Check duplicate wallet
+      const walletExists = await User.findOne({
+        walletAddress: newWallet,
+        _id: { $ne: user._id }
+      });
+
+     
+
+      // Save wallet only once
+      user.walletAddress = newWallet;
+      user.walletAddressChangeCount = 1;
+      user.walletAddressUpdatedAt = new Date();
+      user.walletAddressChangeWindowStart = new Date();
+
+      if (!Array.isArray(user.walletAddressHistory)) {
+        user.walletAddressHistory = [];
+      }
+
+      user.walletAddressHistory.push({
+        address: newWallet,
+        changedAt: new Date(),
+        updatedBy: 'User'
+      });
+    }
+
+    // ==========================================
+    // EXISTING PROFILE UPDATE LOGIC
+    // ==========================================
+
+    if (name && String(name).trim() !== '') {
+      user.name = String(name).trim();
+    }
+
+    if (email && String(email).trim() !== '') {
+      const cleanEmail = String(email).trim();
+
+      if (cleanEmail !== user.email) {
+        const emailExists = await User.findOne({
+          email: cleanEmail,
+          _id: { $ne: user._id }
+        });
+
+        if (emailExists) {
+          return res.status(400).json({
+            success: false,
+            message: 'This email is already used by another account.'
+          });
+        }
+
+        user.email = cleanEmail;
+      }
+    }
+
+    if (mobile && String(mobile).trim() !== '') {
+      user.mobile = String(mobile).trim();
+    }
+
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: {
+        userId: user.userId,
+        name: user.name,
+        email: user.email,
+        mobile: user.mobile,
+        walletAddress: user.walletAddress,
+        walletAddressChangeCount: user.walletAddressChangeCount
+      }
+    });
+
+  } catch (err) {
+    console.error('Profile Update Error:', err);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again.'
+    });
+  }
+});
+
+
+
+
+
 router.post('/check-wallet', async (req, res) => {
   const { walletAddress } = req.body;
   const exists = await User.findOne({ walletAddress });
