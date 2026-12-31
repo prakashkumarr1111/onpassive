@@ -56,7 +56,8 @@ className={`flex-1 w-full min-w-0 relative transition-all duration-300 ${
         >
           <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_-10%,_rgba(34,197,94,0.15),_transparent_50%)] z-0"></div>
 
-          <div className="relative z-10 p-2 sm:p-6 lg:p-10 w-full mx-auto overflow-x-hidden">
+          {/* <div className="relative z-10 p-2 sm:p-6 lg:p-10 w-full mx-auto overflow-x-hidden"> */}
+           <div className="relative z-10 p-2 sm:p-6 lg:p-10 pb-36 w-full mx-auto overflow-x-hidden">
             {React.Children.map(children, (child) => {
               if (React.isValidElement(child)) {
                 return React.cloneElement(child, {
@@ -68,6 +69,34 @@ className={`flex-1 w-full min-w-0 relative transition-all duration-300 ${
             })}
           </div>
         </main>
+        {/* FIXED BOTTOM QUICK ACTIONS */}
+<div className="fixed bottom-0 left-0 right-0 z-[90] bg-white/95 backdrop-blur-md border-t border-[#D6A51D]/40 shadow-[0_-5px_20px_rgba(8,46,112,0.10)]">
+  <div
+    className={`w-full transition-all duration-300 ${
+      sidebarOpen ? "lg:pl-64" : ""
+    }`}
+  >
+    <div className="max-w-5xl mx-auto px-2 py-2">
+      <QuickActions
+        onDepositClick={() =>
+          setModalState((prev) => ({ ...prev, showDeposit: true }))
+        }
+        onTopUpClick={() =>
+          setModalState((prev) => ({ ...prev, showTopUpForm: true }))
+        }
+        onWalletTransferClick={() =>
+          setModalState((prev) => ({ ...prev, showWalletTransfer: true }))
+        }
+        onWithdrawClick={() =>
+          setModalState((prev) => ({ ...prev, showWithdrawalModal: true }))
+        }
+        onCreditToWalletClick={() =>
+          setModalState((prev) => ({ ...prev, showCreditToWallet: true }))
+        }
+      />
+    </div>
+  </div>
+</div>
       </div>
 
   

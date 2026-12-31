@@ -28,7 +28,7 @@ import SuccessModal from "../../components/modals/SuccessModal";
 import TelegramPopup from "../../components/TelegramPopup";
  import AllWithdrawals from "./AllWithdrawals";
 
- import QuickActions from "../../components/dashboard/QuickActions";
+//  import QuickActions from "../../components/dashboard/QuickActions";
 
 const Dashboard = ({ setModalState }) => {
   const { user, token, setUser, logout } = useAuth();
@@ -503,7 +503,7 @@ const Dashboard = ({ setModalState }) => {
 
 
 
-<section className="pd-section">
+{/* <section className="pd-section">
   <div className="pd-surface pd-inner-component">
     <QuickActions
       onDepositClick={() =>
@@ -523,7 +523,7 @@ const Dashboard = ({ setModalState }) => {
       }
     />
   </div>
-</section>
+</section> */}
 
         <div className="pd-grid-two">
       

@@ -21,32 +21,27 @@ const QuickActions = ({
   const actions = [
     {
       label: "Deposit",
-      hint: "Add Funds",
-      icon: Landmark,
+       icon: Landmark,
       onClick: onDepositClick,
     },
     {
       label: "Top-Up",
-      hint: "Activate Package",
-      icon: Boxes,
+       icon: Boxes,
       onClick: onTopUpClick,
     },
     {
       label: "Transfer",
-      hint: "Move Funds",
-      icon: ArrowLeftRight,
+       icon: ArrowLeftRight,
       onClick: onWalletTransferClick,
     },
     {
       label: "Withdraw",
-      hint: "Cash Out",
-      icon: Banknote,
+       icon: Banknote,
       onClick: onWithdrawClick,
     },
     {
       label: "Fund to Wallet",
-      hint: "Credit Funds",
-      icon: Wallet,
+       icon: Wallet,
       onClick: onCreditToWalletClick,
     },
   ];
