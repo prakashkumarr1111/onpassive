@@ -40,6 +40,7 @@ const Dashboard = ({ setModalState }) => {
   const [totalRealUsers, setTotalRealUsers] = useState(0);
   const [globalFakeCount, setGlobalFakeCount] = useState(0);
   const [activeDownlineCount, setActiveDownlineCount] = useState(0);
+  const [totalActiveFakeUsers, setTotalActiveFakeUsers] = useState(0);
   const [latestGlobalUsers, setLatestGlobalUsers] = useState([]);
 
   const [income, setIncome] = useState({
@@ -151,9 +152,10 @@ const Dashboard = ({ setModalState }) => {
 
       if (response.data?.success) {
         const stats = response.data.data;
-        setTotalRealUsers(Number(stats.totalRealUsers) || 0);
-        setGlobalFakeCount(Number(stats.demoUsers) || 0);
-        setActiveDownlineCount(Number(stats.activeDownline) || 0);
+       setTotalRealUsers(Number(stats.totalRealUsers) || 0);
+setTotalActiveFakeUsers(Number(stats.totalActiveFakeUsers) || 0);
+setGlobalFakeCount(Number(stats.demoUsers) || 0);
+setActiveDownlineCount(Number(stats.activeDownline) || 0);
       }
     } catch (error) {
       console.error(
@@ -163,12 +165,21 @@ const Dashboard = ({ setModalState }) => {
     }
   };
 
-  useEffect(() => {
-    if (!token || !user?.userId) return;
+  
+useEffect(() => {
+  if (!token || !user?.userId) return;
+
+  // Dashboard open hote hi fresh count
+  fetchCommunityStats();
+
+  // Har 5 seconds mein automatic refresh
+  const interval = setInterval(() => {
     fetchCommunityStats();
-    const interval = setInterval(fetchCommunityStats, 30000);
-    return () => clearInterval(interval);
-  }, [token, user?.userId]);
+  }, 5000);
+
+  return () => clearInterval(interval);
+}, [token, user?.userId]);
+
 
   useEffect(() => {
     if (user?.userId) hasFetched.current = false;
@@ -475,13 +486,14 @@ const Dashboard = ({ setModalState }) => {
             <span className="pd-section-note">COMMUNITY INSIGHTS</span>
           </div>
           <div className="pd-surface pd-inner-component">
-            <TotalSystemUsers
-              user={user}
-              totalRealUsersFromDB={totalRealUsers}
-              globalFakeCount={globalFakeCount}
-              demoUsersCount={globalFakeCount}
-              activeDownlineCount={activeDownlineCount}
-            />
+         <TotalSystemUsers
+  user={user}
+  totalRealUsersFromDB={totalRealUsers}
+  totalActiveFakeUsers={totalActiveFakeUsers}
+  globalFakeCount={globalFakeCount}
+  demoUsersCount={globalFakeCount}
+  activeDownlineCount={activeDownlineCount}
+/>
           </div>
         </section>
 

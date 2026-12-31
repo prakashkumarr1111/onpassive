@@ -91,6 +91,27 @@ transactionResetTokenExpiry: Date,
       min: 0
     },
 
+    // Separate package team counting
+packageTeamStarted: {
+    type: Boolean,
+    default: false
+},
+
+packageTeamCount: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
+processedPackageTeamEvents: {
+    type: [String],
+    default: []
+},
+processedTeamEvents: {
+  type: [String],
+  default: []
+},
+
 
 realGlobalTeamCount: {
   type: Number,

@@ -1,3 +1,4 @@
+ 
 
 // import React, { useState } from "react";
 // import {
@@ -100,274 +101,110 @@
 //   return (
 //     <div className="new-team-plan">
 //       <style>{`
-//         .new-team-plan {
-//           --cyan: #00d9ed;
-//           --dark: #031923;
-//           --text: #eafaff;
-//           width: 100%;
-//           padding: 14px;
-//           border-radius: 16px;
-//           color: var(--text);
-//           background: linear-gradient(145deg,#031923,#062d3b,#03151e);
-//           font-family: Inter,Arial,sans-serif;
-//           box-sizing: border-box;
+
+//         .new-team-plan{
+//           --navy:#082E70;--blue:#0D4A9B;--gold:#D6A51D;--ink:#102A56;
+//           width:100%;padding:clamp(12px,2vw,22px);border-radius:22px;
+//           color:var(--ink);background:linear-gradient(135deg,#F8FBFF 0%,#EAF2FF 55%,#FFFDF7 100%);
+//           font-family:Inter,ui-sans-serif,Arial,sans-serif;box-sizing:border-box;
 //         }
-
-//         .new-team-plan * {
-//           box-sizing: border-box;
+//         .new-team-plan *{box-sizing:border-box}
+//         .plan-hero{
+//           position:relative;isolation:isolate;overflow:hidden;text-align:center;
+//           padding:clamp(25px,4vw,42px) 18px;margin-bottom:18px;
+//           border:1px solid var(--gold);border-radius:22px;
+//           background:linear-gradient(120deg,#082E70 0%,#1454A6 56%,#082B67 100%);
+//           box-shadow:0 16px 38px #0D3B8220;
 //         }
-
-//         .plan-hero {
-//           text-align: center;
-//           padding: 24px 12px;
-//           margin-bottom: 16px;
-//           border: 1px solid #00d9ed;
-//           border-radius: 15px;
-//           background: linear-gradient(120deg,#063348,#07516a,#062335);
-//           box-shadow: 0 0 18px #00cbe955;
+//         .plan-hero:before,.plan-hero:after{
+//           content:"";position:absolute;z-index:-1;border:1px solid #F4D46A55;
+//           width:230px;height:230px;border-radius:50%;top:-160px;left:-70px;
+//           box-shadow:0 0 0 20px #F4D46A0D,0 0 0 42px #F4D46A08;
 //         }
-
-//         .plan-hero h2 {
-//           margin: 0;
-//           font-size: clamp(21px,4vw,32px);
-//           font-weight: 1000;
-//           color: white;
-//           letter-spacing: 1px;
+//         .plan-hero:after{left:auto;right:-85px;top:auto;bottom:-175px}
+//         .plan-hero h2{margin:0;color:#fff;font-size:clamp(21px,4vw,34px);font-weight:950;letter-spacing:.7px;line-height:1.2}
+//         .plan-hero h2 span{color:#F4D46A}
+//         .plan-hero p{margin:11px 0 0;color:#EAF1FF;font-size:12px;font-weight:650;letter-spacing:.3px}
+//         .package-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 22px}
+//         .overview-card{
+//           min-width:0;position:relative;overflow:hidden;text-align:center;padding:17px 9px 15px;
+//           border:1px solid var(--package-color);border-radius:17px;
+//           background:linear-gradient(160deg,#fff 0%,#F2F7FF 100%);
+//           box-shadow:0 8px 22px #0D3B8210;transition:transform .2s ease,box-shadow .2s ease;
 //         }
-
-//         .plan-hero h2 span {
-//           color: #ffd75c;
+//         .overview-card:after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:3px;border-radius:9px 9px 0 0;background:var(--package-color)}
+//         .overview-card:hover{transform:translateY(-3px);box-shadow:0 13px 26px #0D3B8218}
+//         .overview-card svg{color:var(--package-color)}
+//         .overview-card h3{margin:8px 0 4px;font-size:13px;font-weight:950;color:var(--ink);letter-spacing:.5px}
+//         .overview-card strong{display:block;color:var(--navy);font-size:clamp(19px,2.2vw,25px);font-weight:1000}
+//         .overview-card small{display:block;margin-top:6px;color:#607493;font-size:10px;font-weight:850;letter-spacing:.45px}
+//         .plan-package{
+//           margin-bottom:16px;overflow:hidden;border:1px solid var(--package-color);
+//           border-radius:18px;background:#fff;box-shadow:0 9px 25px #0D3B8210;
 //         }
-
-//         .plan-hero p {
-//           margin: 9px 0 0;
-//           color: #bcecf4;
-//           font-size: 12px;
+//         .package-header{
+//           display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+//           padding:17px 19px;color:var(--ink);text-align:left;
+//           background:linear-gradient(105deg,#fff 0%,#F1F6FF 100%);
+//           border:0;border-bottom:1px solid #D8E3F3;cursor:pointer;transition:background .2s ease;
 //         }
-
-//         .package-overview {
-//           display: grid;
-//           grid-template-columns: repeat(4,minmax(0,1fr));
-//           gap: 10px;
-//           margin-bottom: 18px;
+//         .package-header:hover{background:linear-gradient(105deg,#FFFDF5,#EAF2FF)}
+//         .package-header-left{display:flex;align-items:center;gap:13px;min-width:0}
+//         .package-gem{
+//           display:grid;place-items:center;width:47px;height:47px;flex-shrink:0;
+//           color:var(--package-color);border:1px solid var(--package-color);border-radius:14px;
+//           background:linear-gradient(145deg,#fff,#EAF1FC);box-shadow:inset 0 1px #fff;
 //         }
-
-//         .overview-card {
-//           min-width: 0;
-//           text-align: center;
-//           padding: 15px 7px;
-//           border: 1px solid var(--package-color);
-//           border-radius: 12px;
-//           background: linear-gradient(160deg,#092c39,#041720);
-//           box-shadow: 0 0 12px color-mix(in srgb,var(--package-color) 30%,transparent);
+//         .package-header h3{margin:0;color:var(--ink);font-size:17px;font-weight:1000;letter-spacing:.4px}
+//         .package-header small{display:block;margin-top:5px;color:#607493;font-size:10px;font-weight:750}
+//         .package-price{color:var(--navy);font-size:clamp(18px,2vw,23px);font-weight:1000;white-space:nowrap}
+//         .package-header > div:last-child > svg{color:var(--blue)}
+//         .package-table-wrap{width:100%;overflow-x:auto;background:#fff;scrollbar-width:thin;scrollbar-color:#D6A51D #EAF1FC}
+//         .package-table{width:100%;min-width:700px;border-collapse:collapse;text-align:center}
+//         .package-table th{
+//           padding:13px 9px;color:#fff;background:linear-gradient(105deg,#0B3478,#1454A6);
+//           border-bottom:2px solid var(--package-color);font-size:10px;font-weight:950;white-space:nowrap;
 //         }
-
-//         .overview-card svg {
-//           color: var(--package-color);
+//         .package-table th svg{display:inline-block;vertical-align:middle;color:#F4D46A}
+//         .package-table td{padding:13px 9px;color:#334D73;border-bottom:1px solid #E1EAF6;font-size:12px;font-weight:750}
+//         .package-table tbody tr:nth-child(even){background:#F5F8FE}
+//         .package-table tbody tr:hover{background:#FFF9E8}
+//         .level-number{color:var(--package-color)!important;font-size:16px!important;font-weight:1000!important}
+//         .direct-requirement{color:#173D78!important}
+//         .team-income{color:#0D4A9B!important;font-size:15px!important;font-weight:1000!important}
+//         .daily-payout{color:#8A6500!important;white-space:nowrap}
+//         .package-total{
+//           display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 18px;
+//           color:#173D78;background:linear-gradient(100deg,#F4F8FF,#FFF9E8);font-weight:900;
+//           border-top:1px solid #D8E3F3;font-size:12px;
 //         }
-
-//         .overview-card h3 {
-//           margin: 8px 0 4px;
-//           font-size: 13px;
-//           font-weight: 950;
-//           color: var(--package-color);
+//         .package-total strong{color:#0D4A9B;font-size:19px;font-weight:1000}
+//         .plan-footer{margin-top:18px;padding:13px;color:#607493;text-align:center;font-size:10px;font-weight:850;letter-spacing:.8px}
+//         @media(max-width:760px){.package-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+//         @media(max-width:520px){
+//           .new-team-plan{padding:9px;border-radius:16px}
+//           .plan-hero{padding:24px 12px;border-radius:17px}
+//           .plan-hero p{font-size:10px;line-height:1.6}
+//           .overview-card{padding:14px 7px;border-radius:14px}
+//           .overview-card strong{font-size:20px}
+//           .package-header{padding:13px 11px}
+//           .package-gem{width:39px;height:39px;border-radius:11px}
+//           .package-header h3{font-size:13px}
+//           .package-header small{font-size:9px}
+//           .package-price{font-size:17px}
+//           .package-total{padding:13px 11px;font-size:10px}
+//           .package-total strong{font-size:17px}
 //         }
+//         @media(prefers-reduced-motion:reduce){.overview-card,.package-header{transition:none}}
 
-//         .overview-card strong {
-//           display: block;
-//           color: white;
-//           font-size: 21px;
-//           font-weight: 1000;
-//         }
-
-//         .overview-card small {
-//           display: block;
-//           margin-top: 6px;
-//           color: #b7dce5;
-//           font-size: 10px;
-//           font-weight: 800;
-//         }
-
-//         .plan-package {
-//           margin-bottom: 17px;
-//           overflow: hidden;
-//           border: 1px solid var(--package-color);
-//           border-radius: 13px;
-//           background: #041923;
-//           box-shadow: 0 0 13px color-mix(in srgb,var(--package-color) 20%,transparent);
-//         }
-
-//         .package-header {
-//           display: flex;
-//           align-items: center;
-//           justify-content: space-between;
-//           gap: 12px;
-//           width: 100%;
-//           padding: 17px;
-//           color: white;
-//           text-align: left;
-//           background: linear-gradient(110deg,#073a4c,#06232f);
-//           border: 0;
-//           cursor: pointer;
-//         }
-
-//         .package-header-left {
-//           display: flex;
-//           align-items: center;
-//           gap: 12px;
-//           min-width: 0;
-//         }
-
-//         .package-gem {
-//           display: grid;
-//           place-items: center;
-//           width: 43px;
-//           height: 43px;
-//           flex-shrink: 0;
-//           color: var(--package-color);
-//           border: 1px solid var(--package-color);
-//           border-radius: 12px;
-//           background: #ffffff0b;
-//         }
-
-//         .package-header h3 {
-//           margin: 0;
-//           color: var(--package-color);
-//           font-size: 18px;
-//           font-weight: 1000;
-//         }
-
-//         .package-header small {
-//           display: block;
-//           margin-top: 5px;
-//           color: #c0e5eb;
-//           font-size: 11px;
-//         }
-
-//         .package-price {
-//           color: white;
-//           font-size: 22px;
-//           font-weight: 1000;
-//           white-space: nowrap;
-//         }
-
-//         .package-table-wrap {
-//           width: 100%;
-//           overflow-x: auto;
-//         }
-
-//         .package-table {
-//           width: 100%;
-//           min-width: 720px;
-//           border-collapse: collapse;
-//           text-align: center;
-//         }
-
-//         .package-table th {
-//           padding: 13px 9px;
-//           color: var(--package-color);
-//           background: #0a3543;
-//           border-bottom: 1px solid #176071;
-//           font-size: 11px;
-//           font-weight: 950;
-//           white-space: nowrap;
-//         }
-
-//         .package-table td {
-//           padding: 13px 9px;
-//           color: #e8f9fc;
-//           border-bottom: 1px solid #17404c;
-//           font-size: 12px;
-//           font-weight: 750;
-//         }
-
-//         .package-table tbody tr:nth-child(even) {
-//           background: #ffffff08;
-//         }
-
-//         .level-number {
-//           color: var(--package-color) !important;
-//           font-size: 16px !important;
-//           font-weight: 1000 !important;
-//         }
-
-//         .direct-requirement {
-//           color: #ffe28a !important;
-//         }
-
-//         .team-income {
-//           color: #ffda61 !important;
-//           font-size: 15px !important;
-//           font-weight: 1000 !important;
-//         }
-
-//         .daily-payout {
-//           color: #5ee9f5 !important;
-//           white-space: nowrap;
-//         }
-
-//         .package-total {
-//           display: flex;
-//           justify-content: space-between;
-//           gap: 10px;
-//           padding: 15px;
-//           color: white;
-//           background: #0b3542;
-//           font-weight: 900;
-//         }
-
-//         .package-total strong {
-//           color: #ffdc65;
-//           font-size: 18px;
-//         }
-
-//         .plan-disclaimer {
-//           margin-top: 16px;
-//           padding: 13px;
-//           border: 1px solid #816a32;
-//           border-radius: 10px;
-//           background: #3a3015;
-//           color: #ffe8a5;
-//           font-size: 11px;
-//           line-height: 1.6;
-//         }
-
-//         .plan-footer {
-//           margin-top: 15px;
-//           color: #8bbbc6;
-//           text-align: center;
-//           font-size: 10px;
-//         }
-
-//         @media(max-width:650px) {
-//           .package-overview {
-//             grid-template-columns: repeat(2,minmax(0,1fr));
-//           }
-
-//           .overview-card strong {
-//             font-size: 19px;
-//           }
-
-//           .package-header {
-//             padding: 13px 10px;
-//           }
-
-//           .package-price {
-//             font-size: 18px;
-//           }
-
-//           .package-header h3 {
-//             font-size: 15px;
-//           }
-//         }
 //       `}</style>
 
 //       <div className="plan-hero">
 //         <h2>
-//           INTERNATIONAL <span>TEAM</span>
+//           ONPASSIVE <span>GLOBAL</span>
 //         </h2>
-//         <h2>INCOME PLAN</h2>
-//         <p>Four Packages • 25 Levels • Team-Based Plan</p>
+//         <h2>PARTICIPATION PACKAGE STRUCTURE</h2>
+//         <p>FOUR PACKAGES • 25 GLOBAL LEVELS</p>
 //       </div>
 
 //       <div className="package-overview">
@@ -488,7 +325,7 @@
 
       
 //       <div className="plan-footer">
-//         INTERNATIONAL TEAM • 25 LEVEL PACKAGE PLAN
+//         ONPASSIVE GLOBAL • 25 LEVEL PACKAGE STRUCTURE
 //       </div>
 //     </div>
 //   );
@@ -518,6 +355,12 @@ import {
   CalendarDays,
   Crown
 } from "lucide-react";
+
+import { useAuth } from "../../context/AuthContext";
+
+// ==========================================
+// PACKAGE DATA - EXISTING VALUES PRESERVED
+// ==========================================
 
 const packages = [
   {
@@ -587,10 +430,65 @@ const packages = [
   }
 ];
 
+// ==========================================
+// CUMULATIVE GLOBAL TEAM REQUIREMENTS
+// ==========================================
+
+const requiredTeamByLevel = {
+  1: 8,
+  2: 23,
+  3: 53,
+  4: 123,
+  5: 273,
+  6: 623,
+  7: 1423,
+  8: 2923,
+  9: 5423,
+  10: 8423,
+  11: 12423,
+  12: 17423,
+  13: 23423,
+  14: 30423,
+  15: 38423,
+  16: 47423,
+  17: 57423,
+  18: 68423,
+  19: 80423,
+  20: 93423,
+  21: 107423,
+  22: 122423,
+  23: 138423,
+  24: 155423,
+  25: 175423
+};
+
 const money = (value) =>
   "$" + Number(value).toLocaleString("en-US");
 
+function getColor(color) {
+  const colors = {
+    silver: "#dce9f2",
+    gold: "#ffd04d",
+    ruby: "#ff536d",
+    diamond: "#36d9ff"
+  };
+
+  return colors[color] || "#00d9ed";
+}
+
+// ==========================================
+// PLAN COMPONENT
+// ==========================================
+
 export default function Plan() {
+  const { user } = useAuth();
+
+  // Use overall global team count, not packageTeamCount.
+  const myGlobalTeam = Math.max(
+    0,
+    Number(user?.globalTeamCount) || 0
+  );
+
   const [expanded, setExpanded] = useState({
     Silver: true,
     Gold: true,
@@ -608,102 +506,479 @@ export default function Plan() {
   return (
     <div className="new-team-plan">
       <style>{`
-
         .new-team-plan{
-          --navy:#082E70;--blue:#0D4A9B;--gold:#D6A51D;--ink:#102A56;
-          width:100%;padding:clamp(12px,2vw,22px);border-radius:22px;
-          color:var(--ink);background:linear-gradient(135deg,#F8FBFF 0%,#EAF2FF 55%,#FFFDF7 100%);
-          font-family:Inter,ui-sans-serif,Arial,sans-serif;box-sizing:border-box;
+          --navy:#082E70;
+          --blue:#0D4A9B;
+          --gold:#D6A51D;
+          --ink:#102A56;
+          width:100%;
+          padding:clamp(12px,2vw,22px);
+          border-radius:22px;
+          color:var(--ink);
+          background:linear-gradient(135deg,#F8FBFF 0%,#EAF2FF 55%,#FFFDF7 100%);
+          font-family:Inter,ui-sans-serif,Arial,sans-serif;
+          box-sizing:border-box;
         }
+
         .new-team-plan *{box-sizing:border-box}
+
         .plan-hero{
-          position:relative;isolation:isolate;overflow:hidden;text-align:center;
-          padding:clamp(25px,4vw,42px) 18px;margin-bottom:18px;
-          border:1px solid var(--gold);border-radius:22px;
+          position:relative;
+          isolation:isolate;
+          overflow:hidden;
+          text-align:center;
+          padding:clamp(25px,4vw,42px) 18px;
+          margin-bottom:18px;
+          border:1px solid var(--gold);
+          border-radius:22px;
           background:linear-gradient(120deg,#082E70 0%,#1454A6 56%,#082B67 100%);
           box-shadow:0 16px 38px #0D3B8220;
         }
+
         .plan-hero:before,.plan-hero:after{
-          content:"";position:absolute;z-index:-1;border:1px solid #F4D46A55;
-          width:230px;height:230px;border-radius:50%;top:-160px;left:-70px;
+          content:"";
+          position:absolute;
+          z-index:-1;
+          border:1px solid #F4D46A55;
+          width:230px;
+          height:230px;
+          border-radius:50%;
+          top:-160px;
+          left:-70px;
           box-shadow:0 0 0 20px #F4D46A0D,0 0 0 42px #F4D46A08;
         }
-        .plan-hero:after{left:auto;right:-85px;top:auto;bottom:-175px}
-        .plan-hero h2{margin:0;color:#fff;font-size:clamp(21px,4vw,34px);font-weight:950;letter-spacing:.7px;line-height:1.2}
+
+        .plan-hero:after{
+          left:auto;
+          right:-85px;
+          top:auto;
+          bottom:-175px;
+        }
+
+        .plan-hero h2{
+          margin:0;
+          color:#fff;
+          font-size:clamp(21px,4vw,34px);
+          font-weight:950;
+          letter-spacing:.7px;
+          line-height:1.2;
+        }
+
         .plan-hero h2 span{color:#F4D46A}
-        .plan-hero p{margin:11px 0 0;color:#EAF1FF;font-size:12px;font-weight:650;letter-spacing:.3px}
-        .package-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 22px}
+
+        .plan-hero p{
+          margin:11px 0 0;
+          color:#EAF1FF;
+          font-size:12px;
+          font-weight:650;
+          letter-spacing:.3px;
+        }
+
+        .package-overview{
+          display:grid;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:13px;
+          margin:0 0 22px;
+        }
+
         .overview-card{
-          min-width:0;position:relative;overflow:hidden;text-align:center;padding:17px 9px 15px;
-          border:1px solid var(--package-color);border-radius:17px;
+          min-width:0;
+          position:relative;
+          overflow:hidden;
+          text-align:center;
+          padding:17px 9px 15px;
+          border:1px solid var(--package-color);
+          border-radius:17px;
           background:linear-gradient(160deg,#fff 0%,#F2F7FF 100%);
-          box-shadow:0 8px 22px #0D3B8210;transition:transform .2s ease,box-shadow .2s ease;
+          box-shadow:0 8px 22px #0D3B8210;
+          transition:transform .2s ease,box-shadow .2s ease;
         }
-        .overview-card:after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:3px;border-radius:9px 9px 0 0;background:var(--package-color)}
-        .overview-card:hover{transform:translateY(-3px);box-shadow:0 13px 26px #0D3B8218}
+
+        .overview-card:after{
+          content:"";
+          position:absolute;
+          left:12%;
+          right:12%;
+          bottom:0;
+          height:3px;
+          border-radius:9px 9px 0 0;
+          background:var(--package-color);
+        }
+
+        .overview-card:hover{
+          transform:translateY(-3px);
+          box-shadow:0 13px 26px #0D3B8218;
+        }
+
         .overview-card svg{color:var(--package-color)}
-        .overview-card h3{margin:8px 0 4px;font-size:13px;font-weight:950;color:var(--ink);letter-spacing:.5px}
-        .overview-card strong{display:block;color:var(--navy);font-size:clamp(19px,2.2vw,25px);font-weight:1000}
-        .overview-card small{display:block;margin-top:6px;color:#607493;font-size:10px;font-weight:850;letter-spacing:.45px}
+
+        .overview-card h3{
+          margin:8px 0 4px;
+          font-size:13px;
+          font-weight:950;
+          color:var(--ink);
+          letter-spacing:.5px;
+        }
+
+        .overview-card strong{
+          display:block;
+          color:var(--navy);
+          font-size:clamp(19px,2.2vw,25px);
+          font-weight:1000;
+        }
+
+        .overview-card small{
+          display:block;
+          margin-top:6px;
+          color:#607493;
+          font-size:10px;
+          font-weight:850;
+          letter-spacing:.45px;
+        }
+
         .plan-package{
-          margin-bottom:16px;overflow:hidden;border:1px solid var(--package-color);
-          border-radius:18px;background:#fff;box-shadow:0 9px 25px #0D3B8210;
+          margin-bottom:16px;
+          overflow:hidden;
+          border:1px solid var(--package-color);
+          border-radius:18px;
+          background:#fff;
+          box-shadow:0 9px 25px #0D3B8210;
         }
+
         .package-header{
-          display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
-          padding:17px 19px;color:var(--ink);text-align:left;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          gap:12px;
+          width:100%;
+          padding:17px 19px;
+          color:var(--ink);
+          text-align:left;
           background:linear-gradient(105deg,#fff 0%,#F1F6FF 100%);
-          border:0;border-bottom:1px solid #D8E3F3;cursor:pointer;transition:background .2s ease;
+          border:0;
+          border-bottom:1px solid #D8E3F3;
+          cursor:pointer;
+          transition:background .2s ease;
         }
-        .package-header:hover{background:linear-gradient(105deg,#FFFDF5,#EAF2FF)}
-        .package-header-left{display:flex;align-items:center;gap:13px;min-width:0}
+
+        .package-header:hover{
+          background:linear-gradient(105deg,#FFFDF5,#EAF2FF);
+        }
+
+        .package-header-left{
+          display:flex;
+          align-items:center;
+          gap:13px;
+          min-width:0;
+        }
+
         .package-gem{
-          display:grid;place-items:center;width:47px;height:47px;flex-shrink:0;
-          color:var(--package-color);border:1px solid var(--package-color);border-radius:14px;
-          background:linear-gradient(145deg,#fff,#EAF1FC);box-shadow:inset 0 1px #fff;
+          display:grid;
+          place-items:center;
+          width:47px;
+          height:47px;
+          flex-shrink:0;
+          color:var(--package-color);
+          border:1px solid var(--package-color);
+          border-radius:14px;
+          background:linear-gradient(145deg,#fff,#EAF1FC);
+          box-shadow:inset 0 1px #fff;
         }
-        .package-header h3{margin:0;color:var(--ink);font-size:17px;font-weight:1000;letter-spacing:.4px}
-        .package-header small{display:block;margin-top:5px;color:#607493;font-size:10px;font-weight:750}
-        .package-price{color:var(--navy);font-size:clamp(18px,2vw,23px);font-weight:1000;white-space:nowrap}
+
+        .package-header h3{
+          margin:0;
+          color:var(--ink);
+          font-size:17px;
+          font-weight:1000;
+          letter-spacing:.4px;
+        }
+
+        .package-header small{
+          display:block;
+          margin-top:5px;
+          color:#607493;
+          font-size:10px;
+          font-weight:750;
+        }
+
+        .package-price{
+          color:var(--navy);
+          font-size:clamp(18px,2vw,23px);
+          font-weight:1000;
+          white-space:nowrap;
+        }
+
         .package-header > div:last-child > svg{color:var(--blue)}
-        .package-table-wrap{width:100%;overflow-x:auto;background:#fff;scrollbar-width:thin;scrollbar-color:#D6A51D #EAF1FC}
-        .package-table{width:100%;min-width:700px;border-collapse:collapse;text-align:center}
-        .package-table th{
-          padding:13px 9px;color:#fff;background:linear-gradient(105deg,#0B3478,#1454A6);
-          border-bottom:2px solid var(--package-color);font-size:10px;font-weight:950;white-space:nowrap;
+
+        .package-table-wrap{
+          width:100%;
+          overflow-x:auto;
+          background:#fff;
+          scrollbar-width:thin;
+          scrollbar-color:#D6A51D #EAF1FC;
         }
-        .package-table th svg{display:inline-block;vertical-align:middle;color:#F4D46A}
-        .package-table td{padding:13px 9px;color:#334D73;border-bottom:1px solid #E1EAF6;font-size:12px;font-weight:750}
+
+        .package-table{
+          width:100%;
+          min-width:700px;
+          border-collapse:collapse;
+          text-align:center;
+        }
+
+        .package-table th{
+          padding:13px 9px;
+          color:#fff;
+          background:linear-gradient(105deg,#0B3478,#1454A6);
+          border-bottom:2px solid var(--package-color);
+          font-size:10px;
+          font-weight:950;
+          white-space:nowrap;
+        }
+
+        .package-table th svg{
+          display:inline-block;
+          vertical-align:middle;
+          color:#F4D46A;
+        }
+
+        .package-table td{
+          padding:13px 9px;
+          color:#334D73;
+          border-bottom:1px solid #E1EAF6;
+          font-size:12px;
+          font-weight:750;
+        }
+
         .package-table tbody tr:nth-child(even){background:#F5F8FE}
         .package-table tbody tr:hover{background:#FFF9E8}
-        .level-number{color:var(--package-color)!important;font-size:16px!important;font-weight:1000!important}
-        .direct-requirement{color:#173D78!important}
-        .team-income{color:#0D4A9B!important;font-size:15px!important;font-weight:1000!important}
-        .daily-payout{color:#8A6500!important;white-space:nowrap}
-        .package-total{
-          display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 18px;
-          color:#173D78;background:linear-gradient(100deg,#F4F8FF,#FFF9E8);font-weight:900;
-          border-top:1px solid #D8E3F3;font-size:12px;
-        }
-        .package-total strong{color:#0D4A9B;font-size:19px;font-weight:1000}
-        .plan-footer{margin-top:18px;padding:13px;color:#607493;text-align:center;font-size:10px;font-weight:850;letter-spacing:.8px}
-        @media(max-width:760px){.package-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-        @media(max-width:520px){
-          .new-team-plan{padding:9px;border-radius:16px}
-          .plan-hero{padding:24px 12px;border-radius:17px}
-          .plan-hero p{font-size:10px;line-height:1.6}
-          .overview-card{padding:14px 7px;border-radius:14px}
-          .overview-card strong{font-size:20px}
-          .package-header{padding:13px 11px}
-          .package-gem{width:39px;height:39px;border-radius:11px}
-          .package-header h3{font-size:13px}
-          .package-header small{font-size:9px}
-          .package-price{font-size:17px}
-          .package-total{padding:13px 11px;font-size:10px}
-          .package-total strong{font-size:17px}
-        }
-        @media(prefers-reduced-motion:reduce){.overview-card,.package-header{transition:none}}
 
+        /* Fully green row when cumulative team target is reached */
+        .package-table tbody tr.level-row-completed td{
+          background:#D1FAE5 !important;
+          color:#065F46 !important;
+          border-bottom:1px solid #86EFAC;
+        }
+
+        .package-table tbody tr.level-row-completed td:first-child{
+          border-left:4px solid #16A34A;
+        }
+
+        .package-table tbody tr.level-row-completed:hover td{
+          background:#BBF7D0 !important;
+        }
+
+        .level-number{
+          color:var(--package-color)!important;
+          font-size:16px!important;
+          font-weight:1000!important;
+        }
+
+        .package-table tbody tr.level-row-completed .level-number{
+          color:#047857!important;
+        }
+
+        .direct-requirement{color:#173D78!important}
+
+        .team-income{
+          color:#0D4A9B!important;
+          font-size:15px!important;
+          font-weight:1000!important;
+        }
+
+        .daily-payout{
+          color:#8A6500!important;
+          white-space:nowrap;
+        }
+
+        .package-table tbody tr.level-row-completed .direct-requirement,
+        .package-table tbody tr.level-row-completed .team-income,
+        .package-table tbody tr.level-row-completed .daily-payout{
+          color:#065F46!important;
+        }
+
+        .package-total{
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:10px;
+          padding:15px 18px;
+          color:#173D78;
+          background:linear-gradient(100deg,#F4F8FF,#FFF9E8);
+          font-weight:900;
+          border-top:1px solid #D8E3F3;
+          font-size:12px;
+        }
+
+        .package-total strong{
+          color:#0D4A9B;
+          font-size:19px;
+          font-weight:1000;
+        }
+
+        .plan-footer{
+          margin-top:18px;
+          padding:13px;
+          color:#607493;
+          text-align:center;
+          font-size:10px;
+          font-weight:850;
+          letter-spacing:.8px;
+        }
+
+        @media(max-width:760px){
+          .package-overview{
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:10px;
+          }
+        }
+
+        @media(max-width:520px){
+          .new-team-plan{
+            padding:5px;
+            border-radius:12px;
+          }
+
+          .plan-hero{
+            padding:15px 8px;
+            margin-bottom:10px;
+            border-radius:13px;
+          }
+
+          .plan-hero h2{
+            font-size:17px;
+            letter-spacing:.3px;
+          }
+
+          .plan-hero p{
+            margin-top:6px;
+            font-size:9px;
+            line-height:1.4;
+          }
+
+          .package-overview{
+            gap:6px;
+            margin-bottom:10px;
+          }
+
+          .overview-card{
+            padding:9px 5px;
+            border-radius:10px;
+          }
+
+          .overview-card svg{
+            width:19px;
+            height:19px;
+          }
+
+          .overview-card h3{
+            margin:5px 0 3px;
+            font-size:10px;
+          }
+
+          .overview-card strong{
+            font-size:17px;
+          }
+
+          .overview-card small{
+            margin-top:3px;
+            font-size:8px;
+          }
+
+          .plan-package{
+            margin-bottom:9px;
+            border-radius:11px;
+          }
+
+          .package-header{
+            padding:9px 7px;
+            gap:5px;
+          }
+
+          .package-header-left{
+            gap:7px;
+          }
+
+          .package-gem{
+            width:32px;
+            height:32px;
+            border-radius:8px;
+          }
+
+          .package-gem svg{
+            width:18px;
+            height:18px;
+          }
+
+          .package-header h3{
+            font-size:11px;
+            letter-spacing:0;
+          }
+
+          .package-header small{
+            margin-top:3px;
+            font-size:8px;
+          }
+
+          .package-price{
+            font-size:14px;
+          }
+
+          .package-header > div:last-child{
+            gap:5px !important;
+          }
+
+          .package-header > div:last-child > svg{
+            width:15px;
+            height:15px;
+          }
+
+          .package-table{
+            min-width:600px;
+          }
+
+          .package-table th{
+            padding:8px 4px;
+            font-size:8px;
+          }
+
+          .package-table th svg{
+            width:12px;
+            height:12px;
+          }
+
+          .package-table td{
+            padding:8px 4px;
+            font-size:9px;
+          }
+
+          .level-number{
+            font-size:12px !important;
+          }
+
+          .team-income{
+            font-size:11px !important;
+          }
+
+          .package-total{
+            padding:9px 7px;
+            gap:5px;
+            font-size:9px;
+          }
+
+          .package-total strong{
+            font-size:14px;
+          }
+
+          .plan-footer{
+            margin-top:9px;
+            padding:7px;
+            font-size:8px;
+          }
+        }
+
+        @media(prefers-reduced-motion:reduce){
+          .overview-card,.package-header{transition:none}
+        }
       `}</style>
 
       <div className="plan-hero">
@@ -762,6 +1037,7 @@ export default function Plan() {
               <span className="package-price">
                 {money(pkg.amount)}
               </span>
+
               {expanded[pkg.name]
                 ? <ChevronUp size={20} />
                 : <ChevronDown size={20} />}
@@ -778,18 +1054,22 @@ export default function Plan() {
                         <Crown size={15} />
                         <br />LEVEL
                       </th>
+
                       <th>
                         <Users size={15} />
                         <br />REQUIRED DIRECTS
                       </th>
+
                       <th>
                         <Network size={15} />
                         <br />TEAM
                       </th>
+
                       <th>
                         <Wallet size={15} />
                         <br />TEAM INCOME
                       </th>
+
                       <th>
                         <CalendarDays size={15} />
                         <br />DAILY PAYOUT
@@ -798,23 +1078,50 @@ export default function Plan() {
                   </thead>
 
                   <tbody>
-                    {pkg.levels.map((row) => (
-                      <tr key={row.level}>
-                        <td className="level-number">
-                          {row.level}
-                        </td>
-                        <td className="direct-requirement">
-                          {row.directs}
-                        </td>
-                        <td>{row.team}</td>
-                        <td className="team-income">
-                          {money(row.income)}
-                        </td>
-                        <td className="daily-payout">
-                          {row.daily} × {row.days} Days
-                        </td>
-                      </tr>
-                    ))}
+                    {pkg.levels.map((row) => {
+                      const requiredTeam =
+                        requiredTeamByLevel[row.level] || Infinity;
+
+                      const levelCompleted =
+                        myGlobalTeam >= requiredTeam;
+
+                      return (
+                        <tr
+                          key={row.level}
+                          className={
+                            levelCompleted
+                              ? "level-row-completed"
+                              : ""
+                          }
+                          title={
+                            levelCompleted
+                              ? "Global team requirement reached"
+                              : `${Math.max(
+                                  0,
+                                  requiredTeam - myGlobalTeam
+                                ).toLocaleString("en-IN")} more team members required`
+                          }
+                        >
+                          <td className="level-number">
+                            {row.level}
+                          </td>
+
+                          <td className="direct-requirement">
+                            {row.directs}
+                          </td>
+
+                          <td>{row.team}</td>
+
+                          <td className="team-income">
+                            {money(row.income)}
+                          </td>
+
+                          <td className="daily-payout">
+                            {row.daily} × {row.days} Days
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -823,6 +1130,7 @@ export default function Plan() {
                 <span>
                   {pkg.name} Package Total Team Income
                 </span>
+
                 <strong>{money(pkg.total)}</strong>
               </div>
             </>
@@ -830,21 +1138,9 @@ export default function Plan() {
         </section>
       ))}
 
-      
       <div className="plan-footer">
         ONPASSIVE GLOBAL • 25 LEVEL PACKAGE STRUCTURE
       </div>
     </div>
   );
-}
-
-function getColor(color) {
-  const colors = {
-    silver: "#dce9f2",
-    gold: "#ffd04d",
-    ruby: "#ff536d",
-    diamond: "#36d9ff"
-  };
-
-  return colors[color] || "#00d9ed";
 }

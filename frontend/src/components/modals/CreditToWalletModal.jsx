@@ -2425,7 +2425,7 @@ const CreditToWalletModal = ({ userId, onClose }) => {
     },
     {
       key: "roi",
-      title: "ROI Income",
+      title: "International Level Payouts",
       icon: <Trophy size={17} />,
       color: "#16803d",
       balance: balances.roi

@@ -1192,14 +1192,14 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       userId: targetUserId
     });
 
-    const wasAlreadyActive = targetUser.isToppedUp === true;
+ if (!targetUser) {
+  return res.status(404).json({
+    success: false,
+    message: "Target user not found."
+  });
+}
 
-    if (!targetUser) {
-      return res.status(404).json({
-        success: false,
-        message: "Target user not found."
-      });
-    }
+const wasAlreadyActive = targetUser.isToppedUp === true;
 
     if (targetUser.isBlocked) {
       return res.status(403).json({
@@ -1472,6 +1472,24 @@ router.put("/topup/:userId", authMiddleware, async (req, res) => {
       }
     );
 
+
+    // ==============================================
+// START PACKAGE TEAM COUNT — FIRST PACKAGE ONLY
+// Upgrade par count reset nahi hoga
+// ==============================================
+
+await User.updateOne(
+    {
+        userId: targetUserId,
+        packageTeamStarted: { $ne: true }
+    },
+    {
+        $set: {
+            packageTeamStarted: true,
+            packageTeamCount: 0
+        }
+    }
+);
 
     // ==========================================
 // REAL GLOBAL TEAM SYNC
@@ -2099,7 +2117,23 @@ const wasAlreadyActive = targetUser.isToppedUp === true;
         }
       }
     );
+// ==============================================
+// START PACKAGE TEAM COUNT — FIRST PACKAGE ONLY
+// Upgrade par count reset nahi hoga
+// ==============================================
 
+await User.updateOne(
+    {
+        userId: targetUserId,
+        packageTeamStarted: { $ne: true }
+    },
+    {
+        $set: {
+            packageTeamStarted: true,
+            packageTeamCount: 0
+        }
+    }
+);
     // ==========================================
 // REAL GLOBAL TEAM SYNC
 // FIRST ACTIVATION ONLY

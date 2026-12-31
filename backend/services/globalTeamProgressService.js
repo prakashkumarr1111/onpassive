@@ -86,6 +86,61 @@ async function addCount({
 
     const wasCounted = result.modifiedCount === 1;
 
+    // ==============================================
+// PACKAGE TEAM COUNT — CONTINUOUS USER COUNT
+// Only new REAL + DEMO members
+// ==============================================
+
+if (
+    wasCounted &&
+    (memberType === "REAL" || memberType === "DEMO")
+) {
+    const packageEventKey = `${memberType}:${memberId}`;
+
+    const packageCountResult = await User.updateOne(
+        {
+            userId,
+            packageTeamStarted: true,
+            processedPackageTeamEvents: {
+                $ne: packageEventKey
+            }
+        },
+        {
+            $inc: {
+                packageTeamCount: 1
+            },
+            $addToSet: {
+                processedPackageTeamEvents: packageEventKey
+            }
+        }
+    );
+
+    if (packageCountResult.modifiedCount === 1) {
+        console.log(
+            `[PACKAGE TEAM +1] User ${userId} | ${packageEventKey}`
+        );
+
+        try {
+            const PackageSubscription = require(
+                "../models/PackageSubscription"
+            );
+
+        const {
+  refreshUserPackageProgress
+} = require("./packageProgress");
+
+            await refreshUserPackageProgress(userId);
+
+        } catch (packageError) {
+            console.error(
+                "[PACKAGE PROGRESS REFRESH ERROR]",
+                userId,
+                packageError
+            );
+        }
+    }
+}
+
     // Maintain ledger as an audit record.
     // It is not responsible for deciding whether to increment.
 

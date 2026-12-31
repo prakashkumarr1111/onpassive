@@ -24,30 +24,93 @@ const router = express.Router();
 const User = require("../models/User");
 const DemoCounter = require("../models/DemoCounter");
 const FakeUser = require("../models/FakeUser");
+const DemoUser = require("../models/DemoUser");
 
 const auth = require("../middleware/authMiddleware");
 
 // Community statistics
+// router.get("/stats", auth, async (req, res) => {
+//   try {
+//     const [totalRealUsers, demo, activeDownline] = await Promise.all([
+//       User.countDocuments({}),
+//       DemoCounter.findOne({ name: "community" }).lean(),
+//       User.countDocuments({ isToppedUp: true })
+//     ]);
+
+//     const demoUsers = demo?.demoUsers || 0;
+
+//     return res.json({
+//       success: true,
+//       data: {
+//         totalRealUsers,
+//         demoUsers,
+//         totalCommunity: totalRealUsers + demoUsers,
+//         activeDownline,
+//         demoEnabled: demo?.enabled || false
+//       }
+//     });
+//   } catch (error) {
+//     console.error("Community Stats Error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch community statistics"
+//     });
+//   }
+// });
+
+
 router.get("/stats", auth, async (req, res) => {
   try {
-    const [totalRealUsers, demo, activeDownline] = await Promise.all([
+    const [
+      totalRealUsers,
+      totalActiveFakeUsers,
+      totalDemoUsers,
+      demo,
+      activeDownline
+    ] = await Promise.all([
       User.countDocuments({}),
-      DemoCounter.findOne({ name: "community" }).lean(),
-      User.countDocuments({ isToppedUp: true })
+
+      FakeUser.countDocuments({
+        isToppedUp: true,
+        topUpAmount: { $gt: 0 }
+      }),
+
+      // Count actual DEMO users created by demoUserCron
+      DemoUser.countDocuments({
+        isDemo: true
+      }),
+
+      DemoCounter.findOne({
+        name: "community"
+      }).lean(),
+
+      User.countDocuments({
+        isToppedUp: true
+      })
     ]);
 
-    const demoUsers = demo?.demoUsers || 0;
+    // DemoCounter is kept separate; it is not added again
+    // because actual DemoUser records are counted above.
+    const demoUsers = totalDemoUsers;
+
+    const totalCommunity =
+      totalRealUsers +
+      totalActiveFakeUsers +
+      totalDemoUsers;
 
     return res.json({
       success: true,
       data: {
         totalRealUsers,
+        totalActiveFakeUsers,
         demoUsers,
-        totalCommunity: totalRealUsers + demoUsers,
+        totalCommunity,
         activeDownline,
         demoEnabled: demo?.enabled || false
       }
     });
+
   } catch (error) {
     console.error("Community Stats Error:", error);
 
@@ -57,6 +120,8 @@ router.get("/stats", auth, async (req, res) => {
     });
   }
 });
+
+
 
 // Global real + demo users list
 // Is route ko abhi unchanged rakho.

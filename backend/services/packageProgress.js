@@ -125,15 +125,14 @@ async function getUserTeamCount(userId) {
     const user = await User.findOne({
         userId: Number(userId)
     })
-        .select("globalTeamCount")
-        .lean();
+    .select("packageTeamCount")
+    .lean();
 
     if (!user) {
         throw new Error(`User not found: ${userId}`);
     }
 
-    // globalTeamCount includes REAL + FAKE + DEMO.
-    return Number(user.globalTeamCount || 0);
+    return Number(user.packageTeamCount || 0);
 }
 
 
@@ -226,9 +225,8 @@ async function getQualifyingDirectCounts(userId, levels) {
 // ============================================
 
 async function updateLevelTeamProgress(subscription) {
-
-    // Combined team count:
-    // REAL + FAKE + DEMO
+    // Package team count: REAL + DEMO
+    // FAKE members package progress mein count nahi honge.
     const teamCount = await getUserTeamCount(
         subscription.userId
     );
@@ -242,30 +240,35 @@ async function updateLevelTeamProgress(subscription) {
 
     for (const level of subscription.levels) {
 
-        // Keep completed payout progress unchanged.
-        if (
+        // ========================================
+        // TEAM COUNT
+        // ========================================
+
+        // Team count continuously update hota rahega.
+        level.currentTeam = teamCount;
+
+        // Team qualification sirf ek baar trigger hogi.
+        if (!level.teamQualified) {
+            level.teamQualified =
+                teamCount >= Number(level.requiredTeam || 0);
+        }
+
+        // ========================================
+        // COMPLETED PAYOUT PROTECTION
+        // ========================================
+
+        // Payout complete hai to payout/direct progress
+        // dobara modify nahi karna.
+        const payoutCompleted =
             Number(level.payoutDaysCompleted || 0) >=
-            Number(level.payoutDays || 0)
-        ) {
+            Number(level.payoutDays || 0);
+
+        if (payoutCompleted) {
             continue;
         }
 
         // ========================================
-        // TEAM QUALIFICATION
-        // REAL + FAKE + DEMO
-        // ========================================
-
-        if (!level.teamQualified) {
-
-            level.currentTeam = teamCount;
-
-            level.teamQualified =
-                teamCount >= Number(level.requiredTeam);
-        }
-
-        // ========================================
         // DIRECT QUALIFICATION
-        // Real active package direct users only.
         // ========================================
 
         const requiredDirects = Number(
@@ -277,12 +280,9 @@ async function updateLevelTeamProgress(subscription) {
         );
 
         if (requiredDirects === 0) {
-
             level.currentDirects = 0;
             level.directsQualified = true;
-
         } else {
-
             const qualifyingCount =
                 directCounts.get(requiredPackageAmount) || 0;
 
@@ -301,7 +301,6 @@ async function updateLevelTeamProgress(subscription) {
             level.directsQualified;
 
         if (isQualified && !level.qualified) {
-
             level.qualified = true;
             level.qualifiedAt = now;
 
@@ -319,7 +318,6 @@ async function updateLevelTeamProgress(subscription) {
             !level.payoutStartedAt &&
             Number(level.payoutDaysCompleted || 0) === 0
         ) {
-
             level.payoutStartedAt = now;
 
             console.log(
@@ -362,6 +360,29 @@ async function updatePackageProgress(subscriptionId) {
     return subscription;
 }
 
+// ============================================
+// REFRESH ALL ACTIVE PACKAGES FOR ONE USER
+// ============================================
+
+async function refreshUserPackageProgress(userId) {
+
+    const subscriptions = await PackageSubscription.find({
+        userId: Number(userId),
+        status: "ACTIVE"
+    })
+    .select("_id")
+    .lean();
+
+    for (const subscription of subscriptions) {
+        await updatePackageProgress(subscription._id);
+    }
+
+    return {
+        success: true,
+        userId: Number(userId),
+        processed: subscriptions.length
+    };
+}
 
 // ============================================
 // REFRESH ALL ACTIVE SUBSCRIPTIONS
@@ -421,6 +442,7 @@ async function refreshAllPackageProgress() {
 module.exports = {
     updatePackageProgress,
     refreshAllPackageProgress,
+    refreshUserPackageProgress,
     initializeLevelProgress,
     updateLevelTeamProgress,
     getQualifyingDirectCounts,

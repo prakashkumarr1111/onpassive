@@ -222,6 +222,7 @@ const packageSubscriptionSchema = new mongoose.Schema({
     type: [levelProgressSchema],
     default: []
   },
+ 
 
   // ============================================
   // ACCOUNTING
