@@ -2765,9 +2765,69 @@ router.get("/profile", authMiddleware, async (req, res) => {
 });
 
 
- 
 
+// ==========================================
+// PACKAGE LEVEL PROGRESS API
+// ==========================================
+router.get(
+  "/package-level-progress/:userId",
+  authMiddleware,
+  async (req, res) => {
+    try {
+      // Logged-in user ID
+      const requestedUserId = Number(req.params.userId);
+      const loggedInUserId = Number(req.user?.userId);
 
+      // Validate user IDs
+      if (
+        !Number.isSafeInteger(requestedUserId) ||
+        requestedUserId <= 0 ||
+        !Number.isSafeInteger(loggedInUserId) ||
+        loggedInUserId <= 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid user ID"
+        });
+      }
+
+      // User can only access their own progress
+      if (requestedUserId !== loggedInUserId) {
+        return res.status(403).json({
+          success: false,
+          message: "Access denied"
+        });
+      }
+
+      // Fetch active package subscriptions
+      const subscriptions = await PackageSubscription.find({
+        userId: requestedUserId,
+        status: "ACTIVE"
+      })
+        .select(
+          "userId packageAmount packageName purchaseType cycleNumber status levels"
+        )
+        .lean();
+
+      return res.status(200).json({
+        success: true,
+        count: subscriptions.length,
+        subscriptions
+      });
+
+    } catch (error) {
+      console.error(
+        "Package Level Progress API Error:",
+        error
+      );
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to fetch package level progress"
+      });
+    }
+  }
+);
 
   
  

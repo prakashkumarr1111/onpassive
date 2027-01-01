@@ -148,7 +148,7 @@ const displayCount =
         
 
           <p className="mb-2 text-[11px] sm:text-base font-semibold leading-tight text-blue-100/90">
-            Total Community Members
+            Total Global Members
           </p>
 
           <h2 className="text-3xl sm:text-5xl font-black leading-none tracking-tight text-white">
