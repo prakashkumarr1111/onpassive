@@ -82,7 +82,7 @@ function startPackageDailyPayoutCron() {
   );
 
   console.log(
-    "[PACKAGE CRON] Scheduled daily at 8:56 PM IST"
+    "[PACKAGE CRON] Scheduled daily at 12:30 AM IST"
   );
 }
 

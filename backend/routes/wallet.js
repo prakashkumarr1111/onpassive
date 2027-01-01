@@ -1455,23 +1455,34 @@ router.post("/withdraw", authMiddleware, async (req, res) => {
 
     validateWalletItems(user, normalized);
 
-    // Fee and split calculation
-    const fee = Math.round(total * 10) / 100;
+   // Fee and full withdrawal calculation
+const MIN_WITHDRAWAL = 5;
 
-    const net = Math.round((total - fee) * 100) / 100;
+if (total < MIN_WITHDRAWAL) {
+  return res.status(400).json({
+    success: false,
+    message: "Minimum withdrawal amount is $5."
+  });
+}
 
-    const toWallet = Math.round((net / 2) * 100) / 100;
+const fee = Math.round(total * 10) / 100;
 
-    const toWithdrawal = Math.round((net - toWallet) * 100) / 100;
+const net = Math.round((total - fee) * 100) / 100;
 
-    const report = {
-      totalRequested: total,
-      totalFeeDeducted: fee,
-      totalNetAmount: net,
-      totalNetUSDT: toWithdrawal,
-      totalToTopupWallet: toWallet,
-      splitPercentage: 50
-    };
+// 100% net amount goes to USDT withdrawal
+const toWithdrawal = net;
+
+// No amount credited to top-up wallet
+const toWallet = 0;
+
+const report = {
+  totalRequested: total,
+  totalFeeDeducted: fee,
+  totalNetAmount: net,
+  totalNetUSDT: toWithdrawal,
+  totalToTopupWallet: 0,
+  splitPercentage: 100
+};
 
     // Dry run
     if (req.body.dryRun === true) {
@@ -1529,19 +1540,19 @@ router.post("/withdraw", authMiddleware, async (req, res) => {
     });
 
     // Wallet credit ledger
-    if (toWallet > 0) {
-      await Transaction.create({
-        userId,
-        type: "credit",
-        source: "system",
-        amount: toWallet,
-        walletBalance: updatedUser.walletBalance,
-        description:
-          `Wallet credit: $${toWallet} (50% of net withdrawal amount).`,
-        status: "success",
-        date: new Date()
-      });
-    }
+    // if (toWallet > 0) {
+    //   await Transaction.create({
+    //     userId,
+    //     type: "credit",
+    //     source: "system",
+    //     amount: toWallet,
+    //     walletBalance: updatedUser.walletBalance,
+    //     description:
+    //       `Wallet credit: $${toWallet} (50% of net withdrawal amount).`,
+    //     status: "success",
+    //     date: new Date()
+    //   });
+    // }
 
     return res.json({
       success: true,

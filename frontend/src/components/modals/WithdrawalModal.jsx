@@ -2324,10 +2324,10 @@ const WithdrawalModal = ({ userId, onClose }) => {
         );
       }
 
-      if (totalRequested < 10) {
+      if (totalRequested < 5) {
         return showMessage(
           "Minimum Withdrawal",
-          "Minimum total withdrawal amount is $10.",
+          "Minimum total withdrawal amount is $5.",
           "warning"
         );
       }
@@ -2645,9 +2645,7 @@ const WithdrawalModal = ({ userId, onClose }) => {
                   <div className="up-report-row"><span className="up-report-label">Requested amount</span><span className="up-report-value">${money(confirmData.totalRequested)}</span></div>
                   <div className="up-report-row"><span className="up-report-label">Processing fee (10%)</span><span className="up-report-value" style={{color:"#d58c78"}}>-${money(confirmData.totalFeeDeducted)}</span></div>
                   <div className="up-report-row"><span className="up-report-label">Withdrawal request (50%)</span><span className="up-report-value">${money(confirmData.expectedUSDT)}</span></div>
-                  <div className="up-report-row"><span className="up-report-label">Wallet balance (50%)</span><span className="up-report-value">${money(confirmData.expectedTopup)}</span></div>
-                  <div className="up-report-row"><span className="up-report-label">Selected sources</span><span className="up-report-value">{confirmData.sources}</span></div>
-                </div>
+                 </div>
                 <div className="up-review-actions">
                   <button type="button" onClick={() => setConfirmData(null)} disabled={loading} className="up-btn up-cancel">Edit details</button>
                   <button type="button" onClick={proceedWithdrawal} disabled={loading} className="up-btn up-submit">{loading ? <><LoaderCircle size={15}/> Processing</> : <><CheckCircle2 size={15}/> Confirm payout</>}</button>

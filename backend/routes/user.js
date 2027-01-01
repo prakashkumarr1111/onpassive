@@ -792,8 +792,78 @@ async function distributePackageCommission(
     // PART 1: DIRECT + LEVEL INCOME
     // ==========================================
 
-    let uplineId = targetUser.sponsorId;
+   
+    // ==========================================
+    // PART 1: DIRECT + LEVEL INCOME
+    // ==========================================
+
+    // DIRECT INCOME: 10%
+    let directUpline = await User.findOne({
+      userId: Number(targetUser.sponsorId)
+    }).select("userId sponsorId");
+
+    if (directUpline) {
+      const directCommission = Number(
+        ((amount * 10) / 100).toFixed(2)
+      );
+
+      const directKey =
+        `${subscriptionId}:commission:${directUpline.userId}:direct`;
+
+      try {
+        const txn = await Transaction.create({
+          userId: directUpline.userId,
+          type: "direct_income",
+          source: "direct",
+          amount: directCommission,
+          package: amount,
+          subscriptionId,
+          fromUserId: targetUser.userId,
+          idempotencyKey: directKey,
+          description:
+            `Direct Income 10% from ${targetUser.userId}`,
+          status: "completed",
+          date: new Date()
+        });
+
+        const result = await User.updateOne(
+          { userId: directUpline.userId },
+          {
+            $inc: {
+              directIncome: directCommission,
+              totalDirectIncome: directCommission
+            }
+          }
+        );
+
+        if (result.matchedCount !== 1) {
+          await Transaction.deleteOne({ _id: txn._id });
+          throw new Error("Direct commission update failed.");
+        }
+
+        credited.push({
+          transactionId: txn._id,
+          userId: directUpline.userId,
+          type: "direct_income",
+          amount: directCommission
+        });
+
+      } catch (err) {
+        if (err.code === 11000) {
+          console.log(`[DUPLICATE BLOCKED] ${directKey}`);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    // LEVEL INCOME: DIRECT SPONSOR KE UPAR SE
+    let uplineId = directUpline?.sponsorId;
     const visitedUsers = new Set();
+
+    if (directUpline) {
+      visitedUsers.add(String(directUpline.userId));
+    }
 
     for (let level = 1; level <= 25 && uplineId; level++) {
       const currentId = String(uplineId);
@@ -808,89 +878,76 @@ async function distributePackageCommission(
       if (!upline) break;
 
       const percentage =
-        level === 1 ? 10 :
+        level === 1 ? 4 :
+        level <= 4 ? 2 :
         level <= 10 ? 1 :
-        0.5;
+        level <= 20 ? 0.5 :
+        0;
 
-      const type =
-        level === 1 ? "direct_income" : "level_income";
+      if (percentage > 0) {
+        const commission = Number(
+          ((amount * percentage) / 100).toFixed(2)
+        );
 
-      const source =
-        level === 1 ? "direct" : "level";
+        const idempotencyKey =
+          `${subscriptionId}:commission:${upline.userId}:level:${level}`;
 
-      const commission = Number(
-        ((amount * percentage) / 100).toFixed(2)
-      );
+        try {
+          const txn = await Transaction.create({
+            userId: upline.userId,
+            type: "level_income",
+            source: "level",
+            amount: commission,
+            package: amount,
+            subscriptionId,
+            fromUserId: targetUser.userId,
+            idempotencyKey,
+            description:
+              `Level ${level} Income ${percentage}% from ${targetUser.userId}`,
+            status: "completed",
+            date: new Date()
+          });
 
-      const idempotencyKey =
-        `${subscriptionId}:commission:${upline.userId}:level:${level}`;
-
-      try {
-        const txn = await Transaction.create({
-          userId: upline.userId,
-          type,
-          source,
-          amount: commission,
-          package: amount,
-          subscriptionId,
-          fromUserId: targetUser.userId,
-          idempotencyKey,
-          description:
-            level === 1
-              ? `Direct Income 10% from ${targetUser.userId}`
-              : `Level ${level} Income ${percentage}% from ${targetUser.userId}`,
-          status: "completed",
-          date: new Date()
-        });
-
-        const update =
-          level === 1
-            ? {
-                $inc: {
-                  directIncome: commission,
-                  totalDirectIncome: commission
-                }
+          const result = await User.updateOne(
+            { userId: upline.userId },
+            {
+              $inc: {
+                levelIncome: commission,
+                totalLevelIncome: commission
               }
-            : {
-                $inc: {
-                  levelIncome: commission,
-                  totalLevelIncome: commission
-                }
-              };
-
-        const result = await User.updateOne(
-          { userId: upline.userId },
-          update
-        );
-
-        if (result.matchedCount !== 1) {
-          await Transaction.deleteOne({ _id: txn._id });
-          throw new Error(
-            `Commission update failed for ${upline.userId}`
+            }
           );
-        }
 
-        credited.push({
-          transactionId: txn._id,
-          userId: upline.userId,
-          type,
-          amount: commission
-        });
+          if (result.matchedCount !== 1) {
+            await Transaction.deleteOne({ _id: txn._id });
+            throw new Error(
+              `Level commission update failed for ${upline.userId}`
+            );
+          }
 
-        console.log(
-          `[COMMISSION] Level ${level} | User ${upline.userId} | $${commission}`
-        );
+          credited.push({
+            transactionId: txn._id,
+            userId: upline.userId,
+            type: "level_income",
+            amount: commission
+          });
 
-      } catch (err) {
-        if (err.code === 11000) {
-          console.log(`[DUPLICATE BLOCKED] ${idempotencyKey}`);
-        } else {
-          throw err;
+          console.log(
+            `[LEVEL INCOME] Level ${level} | User ${upline.userId} | ${percentage}% | $${commission}`
+          );
+
+        } catch (err) {
+          if (err.code === 11000) {
+            console.log(`[DUPLICATE BLOCKED] ${idempotencyKey}`);
+          } else {
+            throw err;
+          }
         }
       }
 
       uplineId = upline.sponsorId;
     }
+
 
     // ==========================================
     // PART 2: NEAREST LEADER BONUS 10%
