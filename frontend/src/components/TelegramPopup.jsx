@@ -39,7 +39,7 @@ const TelegramPopup = () => {
         .dashboard-floating-socials {
           position: fixed !important;
           left: 26px !important;
-          bottom: 118px !important;
+          bottom: 140x !important;
           z-index: 2147483647 !important;
 
           display: flex !important;
@@ -99,7 +99,7 @@ const TelegramPopup = () => {
         @media(max-width:600px) {
           .dashboard-floating-socials {
             left: 14px !important;
-            bottom: 118px !important;
+            bottom: 160px !important;
             gap: 9px !important;
           }
 
