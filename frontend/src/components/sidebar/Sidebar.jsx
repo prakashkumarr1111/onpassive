@@ -108,14 +108,14 @@ const Sidebar = ({ user, isOpen, setIsOpen }) => {
         { label: 'Change Password', icon: ShieldCheck, path: '/profile' },
       ],
     },
-    {
-      section: 'MORE',
-      items: [
-           // { label: 'Withdrawal History', icon: ScrollText, path: '/all-withdrawals' },
-        { label: 'Wallet Controls', icon: SlidersHorizontal, path: '/credit-to-wallet' },
-        // { label: 'Support Desk', icon: CircleHelp, path: '/support' },
-      ],
-    },
+    // {
+    //   section: 'MORE',
+    //   items: [
+    //        // { label: 'Withdrawal History', icon: ScrollText, path: '/all-withdrawals' },
+    //     // { label: 'Wallet Controls', icon: SlidersHorizontal, path: '/credit-to-wallet' },
+    //     // { label: 'Support Desk', icon: CircleHelp, path: '/support' },
+    //   ],
+    // },
   ];
 
   const isActive = (path) => {

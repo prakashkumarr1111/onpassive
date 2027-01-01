@@ -323,7 +323,7 @@ router.post('/usdt-bep20-transfer', authMiddleware, async (req, res) => {
 // =====================================================
 
 const LEADER_MINIMUM_RESERVE = 30;
-const MINIMUM_TRANSFER_AMOUNT = 10;
+const MINIMUM_TRANSFER_AMOUNT = 5;
 
 function isValidWholeTransferAmount(value) {
   const amount = Number(value);
@@ -476,7 +476,7 @@ router.post("/transfer", authMiddleware, async (req, res) => {
 
     if (!isValidWholeTransferAmount(amt)) {
       return res.status(400).json({
-        message: "Minimum transfer amount is $10 and decimals are not allowed."
+        message: "Minimum transfer amount is $5 and decimals are not allowed."
       });
     }
 

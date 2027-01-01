@@ -1381,10 +1381,10 @@ const WalletTransferModal = ({ onClose }) => {
   const handleTransfer = async () => {
     const amt = Number(amount);
 
-    if (!isPromoUser && (!Number.isFinite(amt) || amt < 10 || !Number.isInteger(amt))) {
+    if (!isPromoUser && (!Number.isFinite(amt) || amt < 5 || !Number.isInteger(amt))) {
       return showMessage(
         "Invalid Amount",
-        "Enter a whole-number amount of at least $10.",
+        "Transfer Amount at least $5.",
         "error"
       );
     }
@@ -1419,14 +1419,14 @@ const WalletTransferModal = ({ onClose }) => {
       if (
         !trimmedId ||
         !Number.isFinite(amt) ||
-        amt < 10 ||
+        amt < 5 ||
         !Number.isInteger(amt) ||
         !userName ||
         userName === "User not found"
       ) {
         return showMessage(
           "Invalid Details",
-          "Enter a valid recipient and a whole-number amount of at least $10.",
+          "Enter a valid recipient and a amount of at least $5.",
           "error"
         );
       }
