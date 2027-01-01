@@ -308,6 +308,13 @@ const SystemDepositHistory = () => {
       maximumFractionDigits: 8
     });
 
+    const formatTxHash = (hash) => {
+  if (!hash || typeof hash !== "string") return "Hash unavailable";
+  if (hash.length <= 18) return hash;
+
+  return `${hash.slice(0, 10)}...${hash.slice(-8)}`;
+};
+
   // Keep current page valid when refreshed data changes.
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
@@ -455,13 +462,14 @@ const SystemDepositHistory = () => {
                               rel="noopener noreferrer"
                               className="text-[#1765c1] hover:text-[#0d3f87] underline font-bold text-xs sm:text-base whitespace-nowrap"
                             >
-                              <span className="sm:hidden">
+                              {/* <span className="sm:hidden">
                                 View Tx ↗
                               </span>
 
                               <span className="hidden sm:inline">
                                 View Transaction ↗
-                              </span>
+                              </span> */}
+                              {formatTxHash(tx.txHash)} ↗
                             </a>
 
                           </td>

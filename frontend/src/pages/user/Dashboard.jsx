@@ -27,6 +27,7 @@ import SpinnerOverlay from "../../components/common/SpinnerOverlay";
 import SuccessModal from "../../components/modals/SuccessModal";
 import TelegramPopup from "../../components/TelegramPopup";
 import NewYearPopup from "../../components/NewYearPopup";
+import UserIdentityCard from "../../components/dashboard/UserIdentityCard";
  import AllWithdrawals from "./AllWithdrawals";
 
 //  import QuickActions from "../../components/dashboard/QuickActions";
@@ -457,20 +458,9 @@ useEffect(() => {
       <div className="pd-container">
         {loading && <SpinnerOverlay />}
 
-        <header className="pd-topline">
-          <div className="pd-brand">
-            <div className="pd-brand-icon"><Orbit size={20} strokeWidth={2.1} /></div>
-            <div>
-              <div className="pd-brand-name">ONPASSIVE <span>GLOBAL</span></div>
-              <div className="pd-brand-caption">GLOBAL MEMBER DASHBOARD</div>
-            </div>
-          </div>
-          <div className="pd-secure-pill">
-            <ShieldCheck size={13} />
-            <span>SECURE MEMBER AREA</span>
-          </div>
-        </header>
+      
 
+<UserIdentityCard user={user} />
     
   <NewYearPopup />
 
