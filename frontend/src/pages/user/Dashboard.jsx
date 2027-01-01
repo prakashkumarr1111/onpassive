@@ -26,6 +26,7 @@ import DailyROIPlan from "../../components/dashboard/DailyROI";
 import SpinnerOverlay from "../../components/common/SpinnerOverlay";
 import SuccessModal from "../../components/modals/SuccessModal";
 import TelegramPopup from "../../components/TelegramPopup";
+import NewYearPopup from "../../components/NewYearPopup";
  import AllWithdrawals from "./AllWithdrawals";
 
 //  import QuickActions from "../../components/dashboard/QuickActions";
@@ -471,6 +472,7 @@ useEffect(() => {
         </header>
 
     
+  <NewYearPopup />
 
   
 
@@ -512,6 +514,7 @@ useEffect(() => {
             <IncomeSummary income={income} user={user} />
           </div>
         </section>
+
 
 
 
