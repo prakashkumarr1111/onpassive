@@ -82,6 +82,7 @@ const Sidebar = ({ user, isOpen, setIsOpen }) => {
         { label: 'Withdraw', icon: ArrowUpFromLine, path: '/withdrawals' },
         { label: 'P2P Transfer', icon: Send, path: '/my-transfers' },
         { label: 'Activity', icon: Activity, path: '/transaction-details' },
+        { label: 'System Deposit History', icon: Receipt, path: '/system-deposit-history' },
       ],
     },
     {

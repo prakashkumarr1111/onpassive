@@ -1145,7 +1145,7 @@ import Notifications from "./pages/user/Notifications.jsx";
  
 import AllWithdrawals from './pages/user/AllWithdrawals.jsx';
 import UserLayout from "./components/layout/UserLayout.jsx";
- 
+ import SystemDepositHistory from "./pages/user/SystemDepositHistory.jsx";
  import GlobalTeam from './pages/user/GlobalTeam';
 // 🔹 Admin Pages
 import AdminLogin from './pages/admin/AdminLogin.jsx';
@@ -1408,6 +1408,16 @@ function AppContent() {
             </UserLayout>
         </RequireUserAuth>
     } 
+/>
+<Route
+  path="/system-deposit-history"
+  element={
+    <RequireUserAuth>
+      <UserLayout>
+        <SystemDepositHistory />
+      </UserLayout>
+    </RequireUserAuth>
+  }
 />
  
 <Route path="/community-income" element={<RequireUserAuth><UserLayout><CommunityEarning /></UserLayout></RequireUserAuth>} />

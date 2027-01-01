@@ -23,6 +23,7 @@ const {
     startPackageProgressCron,
 } = require('./cron/packageProgressCron');
  
+const startUsdtLiveMonitor = require("./cron/usdtLiveMonitor");
 
 // Package Daily Payout Cron
 const {
@@ -195,6 +196,9 @@ async function startServer() {
             startSweeper();
             console.log('✅ Sweeper Cron Started');
         }
+
+        startUsdtLiveMonitor();
+console.log("USDT Live Monitor Started");
 
         // Start Package Progress Cron
         if (typeof startPackageProgressCron === 'function') {
