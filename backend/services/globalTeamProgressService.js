@@ -24,6 +24,170 @@ function getQualifiedRealUserFilter() {
 // No MongoDB transaction/session required.
 // ======================================================
 
+// async function addCount({
+//     ancestorUserId,
+//     activatedUserId,
+//     memberType
+// }) {
+//     const userId = Number(ancestorUserId);
+//     const memberId = String(activatedUserId);
+
+//     if (!Number.isSafeInteger(userId) || userId <= 0) {
+//         throw new Error("Invalid ancestor user ID.");
+//     }
+
+//     const eventKey = `TEAM:${memberType}:${memberId}`;
+
+//     let increment = {};
+
+//     if (memberType === "REAL") {
+//         increment = {
+//             globalTeamCount: 1,
+//             realGlobalTeamCount: 1
+//         };
+//     } else if (memberType === "FAKE") {
+//         increment = {
+//             globalTeamCount: 1
+//         };
+//     } else if (memberType === "DEMO") {
+//         increment = {
+//             globalTeamCount: 1,
+//             demoTeamCount: 1
+//         };
+//     } else {
+//         throw new Error("Invalid member type.");
+//     }
+
+//     // Atomic operation on ONE User document.
+//     // The same event can increment only once.
+
+//     const result = await User.updateOne(
+//         {
+//             userId,
+//             processedTeamEvents: { $ne: eventKey }
+//         },
+//         {
+//             $inc: increment,
+//             $addToSet: {
+//                 processedTeamEvents: eventKey
+//             }
+//         }
+//     );
+
+//     if (result.matchedCount === 0) {
+//         const userExists = await User.exists({ userId });
+
+//         if (!userExists) {
+//             throw new Error(
+//                 `Real user ${userId} not found.`
+//             );
+//         }
+//     }
+
+//     const wasCounted = result.modifiedCount === 1;
+
+//     // ==============================================
+// // PACKAGE TEAM COUNT — CONTINUOUS USER COUNT
+// // Only new REAL + DEMO members
+// // ==============================================
+
+// if (
+//     wasCounted &&
+//     (memberType === "REAL" || memberType === "DEMO")
+// ) {
+//     const packageEventKey = `${memberType}:${memberId}`;
+
+//     const packageCountResult = await User.updateOne(
+//         {
+//             userId,
+//             packageTeamStarted: true,
+//             processedPackageTeamEvents: {
+//                 $ne: packageEventKey
+//             }
+//         },
+//         {
+//             $inc: {
+//                 packageTeamCount: 1
+//             },
+//             $addToSet: {
+//                 processedPackageTeamEvents: packageEventKey
+//             }
+//         }
+//     );
+
+//     if (packageCountResult.modifiedCount === 1) {
+//         console.log(
+//             `[PACKAGE TEAM +1] User ${userId} | ${packageEventKey}`
+//         );
+
+//         try {
+//             const PackageSubscription = require(
+//                 "../models/PackageSubscription"
+//             );
+
+//         const {
+//   refreshUserPackageProgress
+// } = require("./packageProgress");
+
+//             await refreshUserPackageProgress(userId);
+
+//         } catch (packageError) {
+//             console.error(
+//                 "[PACKAGE PROGRESS REFRESH ERROR]",
+//                 userId,
+//                 packageError
+//             );
+//         }
+//     }
+// }
+
+//     // Maintain ledger as an audit record.
+//     // It is not responsible for deciding whether to increment.
+
+//     if (memberType === "DEMO") {
+//         await DemoTeamLedger.updateOne(
+//             {
+//                 ancestorUserId: userId,
+//                 demoCode: memberId
+//             },
+//             {
+//                 $setOnInsert: {
+//                     ancestorUserId: userId,
+//                     demoCode: memberId,
+//                     counted: true,
+//                     countedAt: new Date()
+//                 }
+//             },
+//             { upsert: true }
+//         );
+//     } else {
+//         await TeamActivationLedger.updateOne(
+//             {
+//                 ancestorUserId: userId,
+//                 activatedUserId: Number(memberId),
+//                 memberType
+//             },
+//             {
+//                 $setOnInsert: {
+//                     ancestorUserId: userId,
+//                     activatedUserId: Number(memberId),
+//                     memberType,
+//                     activatedAt: new Date(),
+//                     counted: true,
+//                     countedAt: new Date()
+//                 }
+//             },
+//             { upsert: true }
+//         );
+//     }
+
+//     return wasCounted;
+// }
+
+// ======================================================
+// COMMON COUNT + PACKAGE FREEZE
+// ======================================================
+
 async function addCount({
     ancestorUserId,
     activatedUserId,
@@ -36,114 +200,199 @@ async function addCount({
         throw new Error("Invalid ancestor user ID.");
     }
 
-    const eventKey = `TEAM:${memberType}:${memberId}`;
-
-    let increment = {};
-
-    if (memberType === "REAL") {
-        increment = {
-            globalTeamCount: 1,
-            realGlobalTeamCount: 1
-        };
-    } else if (memberType === "FAKE") {
-        increment = {
-            globalTeamCount: 1
-        };
-    } else if (memberType === "DEMO") {
-        increment = {
-            globalTeamCount: 1,
-            demoTeamCount: 1
-        };
-    } else {
+    if (!["REAL", "FAKE", "DEMO"].includes(memberType)) {
         throw new Error("Invalid member type.");
     }
 
-    // Atomic operation on ONE User document.
-    // The same event can increment only once.
+    const eventKey = `TEAM:${memberType}:${memberId}`;
+    const queueKey = `${memberType}:${memberId}`;
+    const packageEventKey = queueKey;
+    const expiredEventKey = `EXPIRED:${eventKey}`;
+
+    const { PACKAGES, LEVELS } = require("../config/packageConfig");
+
+    const user = await User.findOne({ userId })
+        .select(
+            "topUpAmount packageTeamStarted packageTeamCount " +
+            "packageTeamFrozen pendingTeamEvents processedTeamEvents"
+        )
+        .lean();
+
+    if (!user) {
+        throw new Error(`Real user ${userId} not found.`);
+    }
+
+    // Already counted or already waiting: do not duplicate.
+  if (
+    (user.processedTeamEvents || []).includes(eventKey) ||
+    (user.processedTeamEvents || []).includes(expiredEventKey) ||
+    (user.pendingTeamEvents || []).includes(queueKey)
+) {
+    return false;
+}
+
+    const packageConfig = PACKAGES[Number(user.topUpAmount)];
+    const lastLevel = packageConfig
+        ? LEVELS.find(level => level.level === packageConfig.maxLevel)
+        : null;
+
+    const freezeTarget = lastLevel
+        ? Number(lastLevel.requiredTeam)
+        : 0;
+
+    const packageStarted = user.packageTeamStarted === true;
+    const packageCount = Number(user.packageTeamCount || 0);
+
+    const mustQueue =
+        user.packageTeamFrozen === true ||
+        (user.pendingTeamEvents || []).length > 0 ||
+        (
+            packageStarted &&
+            freezeTarget > 0 &&
+            packageCount >= freezeTarget
+        );
+
+    // Freeze reached: save event, do not increment either counter.
+    if (mustQueue) {
+        await User.updateOne(
+            {
+                userId,
+                processedTeamEvents: { $ne: eventKey },
+                pendingTeamEvents: { $ne: queueKey }
+            },
+            {
+                $set: {
+                    packageTeamFrozen: true,
+                    packageTeamFreezeTarget: freezeTarget
+                },
+                $addToSet: {
+                    pendingTeamEvents: queueKey
+                }
+            }
+        );
+
+        console.log(`[TEAM QUEUED] User ${userId} | ${queueKey}`);
+        return false;
+    }
+
+    const increment = {
+        globalTeamCount: 1
+    };
+
+    if (memberType === "REAL") {
+        increment.realGlobalTeamCount = 1;
+    } else if (memberType === "DEMO") {
+        increment.demoTeamCount = 1;
+    }
+
+    // REAL and DEMO also increment Package Team.
+    const countsPackage =
+        packageStarted &&
+        (memberType === "REAL" || memberType === "DEMO");
+
+    if (countsPackage) {
+        increment.packageTeamCount = 1;
+    }
+
+    const filter = {
+        userId,
+        processedTeamEvents: { $ne: eventKey },
+$or: [
+    { pendingTeamEvents: { $exists: false } },
+    { pendingTeamEvents: { $size: 0 } }
+],
+        packageTeamFrozen: { $ne: true }
+    };
+
+    // Prevent concurrent events from crossing the package target.
+if (packageStarted && freezeTarget > 0) {
+            filter.$expr = {
+            $lt: [
+                { $ifNull: ["$packageTeamCount", 0] },
+                freezeTarget
+            ]
+        };
+    }
 
     const result = await User.updateOne(
-        {
-            userId,
-            processedTeamEvents: { $ne: eventKey }
-        },
+        filter,
         {
             $inc: increment,
             $addToSet: {
-                processedTeamEvents: eventKey
+                processedTeamEvents: eventKey,
+                ...(countsPackage
+                    ? { processedPackageTeamEvents: packageEventKey }
+                    : {})
             }
         }
     );
 
-    if (result.matchedCount === 0) {
-        const userExists = await User.exists({ userId });
+    if (result.modifiedCount !== 1) {
+        const latest = await User.findOne({ userId })
+            .select(
+                "packageTeamCount packageTeamFrozen pendingTeamEvents " +
+                "processedTeamEvents"
+            )
+            .lean();
 
-        if (!userExists) {
-            throw new Error(
-                `Real user ${userId} not found.`
-            );
+        if (!latest) {
+            throw new Error(`Real user ${userId} not found.`);
         }
-    }
 
-    const wasCounted = result.modifiedCount === 1;
+        if ((latest.processedTeamEvents || []).includes(eventKey)) {
+            return false;
+        }
 
-    // ==============================================
-// PACKAGE TEAM COUNT — CONTINUOUS USER COUNT
-// Only new REAL + DEMO members
-// ==============================================
-
-if (
-    wasCounted &&
-    (memberType === "REAL" || memberType === "DEMO")
-) {
-    const packageEventKey = `${memberType}:${memberId}`;
-
-    const packageCountResult = await User.updateOne(
-        {
-            userId,
-            packageTeamStarted: true,
-            processedPackageTeamEvents: {
-                $ne: packageEventKey
-            }
-        },
-        {
-            $inc: {
-                packageTeamCount: 1
+        // Another simultaneous event reached the target.
+        await User.updateOne(
+            {
+                userId,
+                processedTeamEvents: { $ne: eventKey },
+                pendingTeamEvents: { $ne: queueKey }
             },
-            $addToSet: {
-                processedPackageTeamEvents: packageEventKey
+            {
+                $set: {
+                    packageTeamFrozen: true,
+                    packageTeamFreezeTarget: freezeTarget
+                },
+                $addToSet: {
+                    pendingTeamEvents: queueKey
+                }
             }
-        }
-    );
-
-    if (packageCountResult.modifiedCount === 1) {
-        console.log(
-            `[PACKAGE TEAM +1] User ${userId} | ${packageEventKey}`
         );
 
-        try {
-            const PackageSubscription = require(
-                "../models/PackageSubscription"
-            );
+        return false;
+    }
 
-        const {
-  refreshUserPackageProgress
-} = require("./packageProgress");
+    // Mark frozen exactly when this event reaches the package target.
+    if (countsPackage && freezeTarget > 0) {
+        await User.updateOne(
+            {
+                userId,
+                packageTeamCount: { $gte: freezeTarget }
+            },
+            {
+                $set: {
+                    packageTeamFrozen: true,
+                    packageTeamFreezeTarget: freezeTarget
+                }
+            }
+        );
+    }
+
+    if (countsPackage) {
+        try {
+            const {
+                refreshUserPackageProgress
+            } = require("./packageProgress");
 
             await refreshUserPackageProgress(userId);
-
-        } catch (packageError) {
-            console.error(
-                "[PACKAGE PROGRESS REFRESH ERROR]",
-                userId,
-                packageError
-            );
+        } catch (error) {
+            console.error("[PACKAGE PROGRESS REFRESH ERROR]", userId, error);
         }
     }
-}
 
-    // Maintain ledger as an audit record.
-    // It is not responsible for deciding whether to increment.
-
+    // Keep existing ledger audit behavior.
     if (memberType === "DEMO") {
         await DemoTeamLedger.updateOne(
             {
@@ -181,14 +430,321 @@ if (
         );
     }
 
-    return wasCounted;
+    return true;
 }
 
+
+// ======================================================
+// RESUME PENDING TEAM EVENTS — ONE BY ONE
+// ======================================================
+
+// async function resumePendingTeamEvents(ancestorUserId) {
+//     const userId = Number(ancestorUserId);
+
+//     if (!Number.isSafeInteger(userId) || userId <= 0) {
+//         throw new Error("Invalid user ID for pending team queue.");
+//     }
+
+//     const { PACKAGES, LEVELS } = require("../config/packageConfig");
+
+//     let processed = 0;
+
+//     while (true) {
+//         const user = await User.findOne({ userId })
+//             .select(
+//                 "topUpAmount packageTeamStarted packageTeamCount " +
+//                 "packageTeamFrozen pendingTeamEvents"
+//             )
+//             .lean();
+
+//         if (!user) {
+//             throw new Error(`Real user ${userId} not found.`);
+//         }
+
+//         const pending = Array.isArray(user.pendingTeamEvents)
+//             ? user.pendingTeamEvents
+//             : [];
+
+//        if (pending.length === 0) {
+//     await User.updateOne(
+//         {
+//             userId,
+//             $or: [
+//                 { pendingTeamEvents: { $exists: false } },
+//                 { pendingTeamEvents: { $size: 0 } }
+//             ]
+//         },
+//         {
+//             $set: {
+//                 packageTeamFrozen: false,
+//                 packageTeamFreezeTarget: 0
+//             }
+//         }
+//     );
+//     break;
+// }
+
+//         const packageConfig = PACKAGES[Number(user.topUpAmount)];
+//         const lastLevel = packageConfig
+//             ? LEVELS.find(level => level.level === packageConfig.maxLevel)
+//             : null;
+
+//         const freezeTarget = lastLevel
+//             ? Number(lastLevel.requiredTeam)
+//             : 0;
+
+//         const packageCount = Number(user.packageTeamCount || 0);
+
+//         // Still at the current package limit: keep events waiting.
+//         if (
+//             user.packageTeamStarted === true &&
+//             freezeTarget > 0 &&
+//             packageCount >= freezeTarget
+//         ) {
+//             await User.updateOne(
+//                 { userId },
+//                 {
+//                     $set: {
+//                         packageTeamFrozen: true,
+//                         packageTeamFreezeTarget: freezeTarget
+//                     }
+//                 }
+//             );
+//             break;
+//         }
+
+//         const queueKey = pending[0];
+//         const separator = queueKey.indexOf(":");
+
+//         if (separator < 1) {
+//             console.error("[INVALID PENDING TEAM EVENT]", userId, queueKey);
+
+//             // Keep invalid event for manual inspection; don't silently discard.
+//             break;
+//         }
+
+//         const memberType = queueKey.slice(0, separator);
+//         const memberId = queueKey.slice(separator + 1);
+//         const eventKey = `TEAM:${memberType}:${memberId}`;
+
+//         if (!["REAL", "FAKE", "DEMO"].includes(memberType)) {
+//             console.error("[INVALID PENDING MEMBER TYPE]", userId, queueKey);
+//             break;
+//         }
+
+//         const increment = { globalTeamCount: 1 };
+
+//         if (memberType === "REAL") {
+//             increment.realGlobalTeamCount = 1;
+//         } else if (memberType === "DEMO") {
+//             increment.demoTeamCount = 1;
+//         }
+
+//         const countsPackage =
+//             user.packageTeamStarted === true &&
+//             (memberType === "REAL" || memberType === "DEMO");
+
+//         if (countsPackage) {
+//             increment.packageTeamCount = 1;
+//         }
+
+//         const filter = {
+//             userId,
+//             pendingTeamEvents: queueKey,
+//             processedTeamEvents: { $ne: eventKey }
+//         };
+
+//         if (countsPackage && freezeTarget > 0) {
+//             filter.$expr = {
+//                 $lt: [
+//                     { $ifNull: ["$packageTeamCount", 0] },
+//                     freezeTarget
+//                 ]
+//             };
+//         }
+
+//         // Count and remove this exact queue item in ONE atomic update.
+//         const result = await User.updateOne(
+//             filter,
+//             {
+//                 $inc: increment,
+//                 $addToSet: {
+//                     processedTeamEvents: eventKey,
+//                     ...(countsPackage
+//                         ? { processedPackageTeamEvents: queueKey }
+//                         : {})
+//                 },
+//                 $pull: {
+//                     pendingTeamEvents: queueKey
+//                 }
+//             }
+//         );
+
+//         if (result.modifiedCount !== 1) {
+//             // Another worker may have processed it, or the new tier limit
+//             // was reached. Re-read before deciding what to do next.
+//             const latest = await User.findOne({ userId })
+//                 .select("packageTeamCount pendingTeamEvents")
+//                 .lean();
+
+//             if (!latest || !(latest.pendingTeamEvents || []).includes(queueKey)) {
+//                 continue;
+//             }
+
+//             break;
+//         }
+//         // Maintain ledger for resumed queue events.
+// if (memberType === "DEMO") {
+//     await DemoTeamLedger.updateOne(
+//         {
+//             ancestorUserId: userId,
+//             demoCode: memberId
+//         },
+//         {
+//             $setOnInsert: {
+//                 ancestorUserId: userId,
+//                 demoCode: memberId,
+//                 counted: true,
+//                 countedAt: new Date()
+//             }
+//         },
+//         { upsert: true }
+//     );
+// } else {
+//     await TeamActivationLedger.updateOne(
+//         {
+//             ancestorUserId: userId,
+//             activatedUserId: Number(memberId),
+//             memberType
+//         },
+//         {
+//             $setOnInsert: {
+//                 ancestorUserId: userId,
+//                 activatedUserId: Number(memberId),
+//                 memberType,
+//                 activatedAt: new Date(),
+//                 counted: true,
+//                 countedAt: new Date()
+//             }
+//         },
+//         { upsert: true }
+//     );
+// }
+//         processed++;
+
+//         console.log(
+//             `[TEAM QUEUE +1] User ${userId} | ${queueKey} | Processed ${processed}`
+//         );
+
+//         if (countsPackage) {
+//             try {
+//                 const {
+//                     refreshUserPackageProgress
+//                 } = require("./packageProgress");
+
+//                 await refreshUserPackageProgress(userId);
+//             } catch (error) {
+//                 console.error("[PACKAGE PROGRESS REFRESH ERROR]", userId, error);
+//             }
+//         }
+
+//         // Loop repeats and processes the next member individually.
+//     }
+
+//     return { success: true, processed };
+// }
 
 // ======================================================
 // REAL USER FIRST ACTIVATION
 // Count in sponsor and every real upline.
 // ======================================================
+
+// async function recordRealTeamActivation(activatedUserId) {
+//     const userId = Number(activatedUserId);
+
+//     if (!Number.isSafeInteger(userId) || userId <= 0) {
+//         throw new Error("Invalid activated real user ID.");
+//     }
+
+//     const activatedUser = await User.findOne({
+//         userId,
+//         ...getQualifiedRealUserFilter()
+//     })
+//         .select("userId sponsorId")
+//         .lean();
+
+//     if (!activatedUser) {
+//         return {
+//             success: false,
+//             reason: "REAL_USER_NOT_ACTIVE",
+//             countedAncestors: 0
+//         };
+//     }
+
+//     let currentSponsorId = activatedUser.sponsorId;
+
+//     const visited = new Set([String(userId)]);
+//     const processed = [];
+
+//     let depth = 0;
+//     const MAX_DEPTH = 100;
+
+//     while (currentSponsorId && depth < MAX_DEPTH) {
+//         const ancestorId = Number(currentSponsorId);
+//         const key = String(ancestorId);
+
+//         if (
+//             !Number.isSafeInteger(ancestorId) ||
+//             ancestorId <= 0 ||
+//             visited.has(key)
+//         ) {
+//             break;
+//         }
+
+//         visited.add(key);
+
+//         const ancestor = await User.findOne({
+//             userId: ancestorId
+//         })
+//             .select("userId sponsorId")
+//             .lean();
+
+//         if (!ancestor) {
+//             console.warn(
+//                 `[REAL TEAM] Sponsor ${ancestorId} not found.`
+//             );
+//             break;
+//         }
+
+//         const counted = await addCount({
+//             ancestorUserId: ancestorId,
+//             activatedUserId: userId,
+//             memberType: "REAL"
+//         });
+
+//         if (counted) {
+//             processed.push(ancestorId);
+//         }
+
+//         currentSponsorId = ancestor.sponsorId;
+//         depth++;
+//     }
+
+//     // // Backfill existing FakeUsers and DemoUsers.
+//     // const fakeSync = await syncFakeUsersForQualifiedUser(userId);
+//     // const demoSync = await syncDemoUsersForQualifiedUser(userId);
+
+//    console.log(
+//     `[REAL TEAM] ${userId} | Real: ${processed.length}`
+// );
+
+//     return {
+//         success: true,
+//         activatedUserId: userId,
+//         countedAncestors: processed.length,
+//         ancestors: processed
+//     };
+// }
 
 async function recordRealTeamActivation(activatedUserId) {
     const userId = Number(activatedUserId);
@@ -197,83 +753,58 @@ async function recordRealTeamActivation(activatedUserId) {
         throw new Error("Invalid activated real user ID.");
     }
 
+    // Check newly activated user
     const activatedUser = await User.findOne({
         userId,
         ...getQualifiedRealUserFilter()
     })
-        .select("userId sponsorId")
-        .lean();
+    .select("userId")
+    .lean();
 
     if (!activatedUser) {
         return {
             success: false,
             reason: "REAL_USER_NOT_ACTIVE",
-            countedAncestors: 0
+            countedUsers: 0
         };
     }
 
-    let currentSponsorId = activatedUser.sponsorId;
+    // Find ALL qualified real users
+    const qualifiedUsers = await User.find(
+        getQualifiedRealUserFilter()
+    )
+    .select("userId")
+    .lean();
 
-    const visited = new Set([String(userId)]);
-    const processed = [];
+    let counted = 0;
 
-    let depth = 0;
-    const MAX_DEPTH = 100;
+    // Count this new activation for every qualified user
+    for (const qualifiedUser of qualifiedUsers) {
 
-    while (currentSponsorId && depth < MAX_DEPTH) {
-        const ancestorId = Number(currentSponsorId);
-        const key = String(ancestorId);
-
-        if (
-            !Number.isSafeInteger(ancestorId) ||
-            ancestorId <= 0 ||
-            visited.has(key)
-        ) {
-            break;
+        // Do not count a user in their own Global Team
+        if (Number(qualifiedUser.userId) === userId) {
+            continue;
         }
 
-        visited.add(key);
-
-        const ancestor = await User.findOne({
-            userId: ancestorId
-        })
-            .select("userId sponsorId")
-            .lean();
-
-        if (!ancestor) {
-            console.warn(
-                `[REAL TEAM] Sponsor ${ancestorId} not found.`
-            );
-            break;
-        }
-
-        const counted = await addCount({
-            ancestorUserId: ancestorId,
+        const wasCounted = await addCount({
+            ancestorUserId: qualifiedUser.userId,
             activatedUserId: userId,
             memberType: "REAL"
         });
 
-        if (counted) {
-            processed.push(ancestorId);
+        if (wasCounted) {
+            counted++;
         }
-
-        currentSponsorId = ancestor.sponsorId;
-        depth++;
     }
 
-    // // Backfill existing FakeUsers and DemoUsers.
-    // const fakeSync = await syncFakeUsersForQualifiedUser(userId);
-    // const demoSync = await syncDemoUsersForQualifiedUser(userId);
-
-   console.log(
-    `[REAL TEAM] ${userId} | Real: ${processed.length}`
-);
+    console.log(
+        `[REAL GLOBAL TEAM] New User ${userId} | Counted for ${counted} qualified users`
+    );
 
     return {
         success: true,
         activatedUserId: userId,
-        countedAncestors: processed.length,
-        ancestors: processed
+        countedUsers: counted
     };
 }
 
@@ -493,7 +1024,6 @@ async function syncDemoUsersForQualifiedUser(realUserId) {
 // ======================================================
 // EXPORTS
 // ======================================================
-
 module.exports = {
     recordRealTeamActivation,
     recordFakeTeamActivation,

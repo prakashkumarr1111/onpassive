@@ -112,6 +112,30 @@ processedTeamEvents: {
   default: []
 },
 
+// ==========================================
+// PACKAGE TEAM FREEZE / PENDING QUEUE
+// ==========================================
+
+packageTeamFrozen: {
+    type: Boolean,
+    default: false
+},
+
+packageTeamFreezeTarget: {
+    type: Number,
+    default: 0
+},
+
+pendingTeamEvents: {
+    type: [String],
+    default: []
+},
+
+teamQueueProcessing: {
+    type: Boolean,
+    default: false
+},
+
 
 realGlobalTeamCount: {
   type: Number,

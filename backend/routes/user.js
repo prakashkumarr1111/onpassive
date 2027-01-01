@@ -753,6 +753,59 @@ router.get('/all-team/:userId', authMiddleware, async (req, res) => {
  
 const PackageSubscription = require("../models/PackageSubscription");
 
+
+
+// ======================================================
+// EXPIRE ALL OLD PENDING TEAM EVENTS ON PACKAGE UPGRADE
+// Old frozen events will never be counted after upgrade.
+// ======================================================
+
+async function expirePendingTeamEventsOnUpgrade(userId) {
+   const result = await User.updateOne(
+    { userId: Number(userId) },
+    [
+        {
+            $set: {
+                processedTeamEvents: {
+                    $setUnion: [
+                        { $ifNull: ["$processedTeamEvents", []] },
+                        {
+                            $map: {
+                                input: {
+                                    $ifNull: ["$pendingTeamEvents", []]
+                                },
+                                as: "queueKey",
+                                in: {
+                                    $concat: [
+                                        "EXPIRED:TEAM:",
+                                        "$$queueKey"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                pendingTeamEvents: [],
+                packageTeamFrozen: false,
+                packageTeamFreezeTarget: 0,
+                teamQueueProcessing: false
+            }
+        }
+    ],
+    { updatePipeline: true }
+);
+
+    if (result.matchedCount !== 1) {
+        throw new Error(
+            `Could not expire pending team events for user ${userId}`
+        );
+    }
+
+    console.log(
+        `[TEAM QUEUE EXPIRED] User ${userId} | Old pending events discarded`
+    );
+}
+
 // ============================================================
 // COMMON COMMISSION HELPER — BOTH ROUTES USE THIS
 // Direct Level 1 = 25%
@@ -1553,27 +1606,52 @@ await User.updateOne(
 // FIRST ACTIVATION ONLY - UPGRADE = NO +1
 // ==========================================
 
+// ==========================================
+// PACKAGE UPGRADE — EXPIRE OLD PENDING EVENTS
+// First purchase par queue expire nahi hogi.
+// ==========================================
+
 let realTeamSyncPending = false;
 
-if (!wasAlreadyActive) {
-  try {
+if (purchaseType === "UPGRADE") {
+    try {
+        await expirePendingTeamEventsOnUpgrade(targetUserId);
+
+    } catch (teamError) {
+        realTeamSyncPending = true;
+
+        console.error(
+            "[TEAM QUEUE EXPIRY FAILED]",
+            targetUserId,
+            teamError
+        );
+
+        throw teamError;
+    }
+}
+// ==========================================
+// REFRESH PACKAGE LEVEL PROGRESS
+// Upgrade ke baad existing team count apply hoga
+// ==========================================
+
+// ==========================================
+// REFRESH PACKAGE LEVEL PROGRESS
+// Do not replay old pending team events.
+// ==========================================
+
+try {
     const {
-      recordRealTeamActivation
-    } = require("../services/globalTeamProgressService");
+        refreshUserPackageProgress
+    } = require("../services/packageProgress");
 
-    await recordRealTeamActivation(targetUserId);
+    await refreshUserPackageProgress(targetUserId);
 
-  } catch (teamError) {
-    // Do not rollback a successfully completed package
-    // just because the team counter needs a retry.
-    realTeamSyncPending = true;
-
+} catch (progressError) {
     console.error(
-      "[REAL TEAM SYNC PENDING]",
-      targetUserId,
-      teamError
+        "[PACKAGE PROGRESS REFRESH PENDING]",
+        targetUserId,
+        progressError
     );
-  }
 }
     // ==========================================
     // 14. SUCCESS
@@ -1857,19 +1935,19 @@ router.put("/leader-topup/:userId", authMiddleware, async (req, res) => {
     // 5. FIND TARGET USER
     // ==========================================
 
-    const targetUser = await User.findOne({
-      userId: targetUserId
-    });
+   const targetUser = await User.findOne({
+    userId: targetUserId
+});
 
-    // Capture activation state BEFORE setting isToppedUp = true.
-const wasAlreadyActive = targetUser.isToppedUp === true;
-
-    if (!targetUser) {
-      return res.status(404).json({
+if (!targetUser) {
+    return res.status(404).json({
         success: false,
         message: "Target user not found."
-      });
-    }
+    });
+}
+
+// Capture activation state only after user exists.
+const wasAlreadyActive = targetUser.isToppedUp === true;
 
     if (targetUser.isBlocked) {
       return res.status(403).json({
@@ -2196,25 +2274,52 @@ await User.updateOne(
 // FIRST ACTIVATION ONLY
 // ==========================================
 
+// ==========================================
+// PACKAGE UPGRADE — EXPIRE OLD PENDING EVENTS
+// First purchase par queue expire nahi hogi.
+// ==========================================
+
 let realTeamSyncPending = false;
 
-if (!wasAlreadyActive) {
-  try {
+if (purchaseType === "UPGRADE") {
+    try {
+        await expirePendingTeamEventsOnUpgrade(targetUserId);
+
+    } catch (teamError) {
+        realTeamSyncPending = true;
+
+        console.error(
+            "[TEAM QUEUE EXPIRY FAILED]",
+            targetUserId,
+            teamError
+        );
+
+        throw teamError;
+    }
+}
+// ==========================================
+// REFRESH PACKAGE LEVEL PROGRESS
+// Upgrade ke baad existing team count apply hoga
+// ==========================================
+
+// ==========================================
+// REFRESH PACKAGE LEVEL PROGRESS
+// Do not replay old pending team events.
+// ==========================================
+
+try {
     const {
-      recordRealTeamActivation
-    } = require("../services/globalTeamProgressService");
+        refreshUserPackageProgress
+    } = require("../services/packageProgress");
 
-    await recordRealTeamActivation(targetUserId);
+    await refreshUserPackageProgress(targetUserId);
 
-  } catch (teamError) {
-    realTeamSyncPending = true;
-
+} catch (progressError) {
     console.error(
-      "[REAL TEAM SYNC PENDING]",
-      targetUserId,
-      teamError
+        "[PACKAGE PROGRESS REFRESH PENDING]",
+        targetUserId,
+        progressError
     );
-  }
 }
 
     // ==========================================
