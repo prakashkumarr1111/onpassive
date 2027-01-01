@@ -1534,7 +1534,7 @@ const report = {
       fee,
       netAmount: toWithdrawal,
       description:
-        `Withdrawal request: $${toWithdrawal} after 10% fee and 50/50 split.`,
+        `Withdrawal request: $${toWithdrawal} after 10% fee .`,
       status: "pending",
       date: new Date()
     });
