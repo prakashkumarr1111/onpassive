@@ -28,7 +28,7 @@ import SuccessModal from "../../components/modals/SuccessModal";
 import TelegramPopup from "../../components/TelegramPopup";
 import NewYearPopup from "../../components/NewYearPopup";
 import UserIdentityCard from "../../components/dashboard/UserIdentityCard";
- import AllWithdrawals from "./AllWithdrawals";
+  import AllWithdrawals from "./AllWithdrawals";
 
 //  import QuickActions from "../../components/dashboard/QuickActions";
 

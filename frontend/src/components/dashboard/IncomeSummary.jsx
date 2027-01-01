@@ -20,18 +20,38 @@ const IncomeSummary = ({ income = {}, user = {} }) => {
 
   const isLeader = String(user.role || "").toLowerCase() === "leader";
 
-  const roiIncome = getValidAmount(
-    income.totalPlanIncome,
-    income.roiIncome,
-    income.totalRoiIncome,
-    income.helpingPoolIncome,
-    income.totalHelpingPoolIncome,
-    user.totalPlanIncome,
-    user.totalRoiIncome,
-    user.roiIncome,
-    user.planIncome,
-    income.planIncome
-  );
+  // const roiIncome = getValidAmount(
+  //   income.totalPlanIncome,
+  //   income.roiIncome,
+  //   income.totalRoiIncome,
+  //   income.helpingPoolIncome,
+  //   income.totalHelpingPoolIncome,
+  //   user.totalPlanIncome,
+  //   user.totalRoiIncome,
+  //   user.roiIncome,
+  //   user.planIncome,
+  //   income.planIncome
+  // );
+//   const roiIncome = getValidAmount(
+//   income.totalPlanIncome,
+//   income.roiIncome,
+//   income.totalRoiIncome,
+//   income.helpingPoolIncome,
+//   income.totalHelpingPoolIncome,
+//   income.dailyIncome,
+//   income.planIncome,
+//   user.totalPlanIncome,
+//   user.totalRoiIncome,
+//   user.roiIncome,
+//   user.planIncome
+// );
+
+const roiIncome = getValidAmount(
+  user.totalRoiIncome,
+  user.roiIncome,
+  income.totalRoiIncome,
+  income.roiIncome
+);
 
   const directBaseIncome = getValidAmount(
     income.totalDirectIncome,
@@ -86,7 +106,8 @@ const IncomeSummary = ({ income = {}, user = {} }) => {
       eyebrow: "LIFETIME EARNINGS",
     },
     {
-      label: "International Level Payouts",
+label: "International Level Payouts",
+eyebrow: "PACKAGE RETURNS",
       value: roiIncome,
        icon: TrendingUp,
       className: "roi",

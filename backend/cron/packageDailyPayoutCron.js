@@ -22,7 +22,7 @@ let isRunning = false;
 function startPackageDailyPayoutCron() {
 
   cron.schedule(
-    "30 0 * * *",
+    "23 17 * * *",
     async () => {
 
       if (isRunning) {
