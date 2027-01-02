@@ -1456,12 +1456,29 @@ router.post("/withdraw", authMiddleware, async (req, res) => {
     validateWalletItems(user, normalized);
 
    // Fee and full withdrawal calculation
+// const MIN_WITHDRAWAL = 5;
+
+// if (total < MIN_WITHDRAWAL) {
+//   return res.status(400).json({
+//     success: false,
+//     message: "Minimum withdrawal amount is $5."
+//   });
+// }
+
 const MIN_WITHDRAWAL = 5;
 
 if (total < MIN_WITHDRAWAL) {
   return res.status(400).json({
     success: false,
     message: "Minimum withdrawal amount is $5."
+  });
+}
+
+// Only whole dollar withdrawal allowed
+if (!Number.isInteger(total)) {
+  return res.status(400).json({
+    success: false,
+    message: "Withdrawal amount must be a whole dollar (e.g. $5, $6, $7)."
   });
 }
 
