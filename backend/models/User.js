@@ -112,6 +112,11 @@ processedTeamEvents: {
   default: []
 },
 
+processedRegistrationTeamEvents: {
+  type: [String],
+  default: []
+},
+
 // ==========================================
 // PACKAGE TEAM FREEZE / PENDING QUEUE
 // ==========================================

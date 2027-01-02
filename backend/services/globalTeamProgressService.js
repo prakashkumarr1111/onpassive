@@ -211,13 +211,14 @@ async function addCount({
 
     const { PACKAGES, LEVELS } = require("../config/packageConfig");
 
-    const user = await User.findOne({ userId })
-        .select(
-            "topUpAmount packageTeamStarted packageTeamCount " +
-            "packageTeamFrozen pendingTeamEvents processedTeamEvents"
-        )
-        .lean();
-
+   const user = await User.findOne({ userId })
+    .select(
+        "topUpAmount packageTeamStarted packageTeamCount " +
+        "packageTeamFrozen pendingTeamEvents processedTeamEvents " +
+        "processedRegistrationTeamEvents"
+    )
+    .lean();
+ 
     if (!user) {
         throw new Error(`Real user ${userId} not found.`);
     }
@@ -275,15 +276,40 @@ async function addCount({
         return false;
     }
 
-    const increment = {
-        globalTeamCount: 1
-    };
+    // const increment = {
+    //     globalTeamCount: 1
+    // };
 
-    if (memberType === "REAL") {
-        increment.realGlobalTeamCount = 1;
-    } else if (memberType === "DEMO") {
-        increment.demoTeamCount = 1;
-    }
+    // if (memberType === "REAL") {
+    //     increment.realGlobalTeamCount = 1;
+    // } else if (memberType === "DEMO") {
+    //     increment.demoTeamCount = 1;
+    // }
+
+    // Check whether this REAL member was already counted at registration
+const registrationEventKey = `REGISTRATION:REAL:${memberId}`;
+
+const alreadyCountedAtRegistration =
+    memberType === "REAL" &&
+    (user.processedRegistrationTeamEvents || [])
+        .includes(registrationEventKey);
+
+const increment = {};
+
+// Registration par Global Team +1 ho chuka hai,
+// toh activation par globalTeamCount dobara nahi badhega.
+if (!alreadyCountedAtRegistration) {
+    increment.globalTeamCount = 1;
+}
+
+if (memberType === "REAL") {
+    increment.realGlobalTeamCount = 1;
+} else if (memberType === "DEMO") {
+    increment.globalTeamCount = 1;
+    increment.demoTeamCount = 1;
+} else if (memberType === "FAKE") {
+    increment.globalTeamCount = 1;
+}
 
     // REAL and DEMO also increment Package Team.
     const countsPackage =
@@ -659,6 +685,55 @@ if (packageStarted && freezeTarget > 0) {
 // Count in sponsor and every real upline.
 // ======================================================
 
+
+// ======================================================
+// REAL USER REGISTRATION
+// Every qualified real user gets Global Team +1.
+// New user is not counted in their own team.
+// ======================================================
+
+async function recordRealTeamRegistration(registeredUserId) {
+    const userId = Number(registeredUserId);
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+        throw new Error("Invalid registered real user ID.");
+    }
+
+    // Unique registration event
+    const eventKey = `REGISTRATION:REAL:${userId}`;
+
+    // Increment all currently qualified real users,
+    // excluding the newly registered user.
+    const result = await User.updateMany(
+        {
+            ...getQualifiedRealUserFilter(),
+            userId: { $ne: userId },
+            processedRegistrationTeamEvents: {
+                $ne: eventKey
+            }
+        },
+        {
+            $inc: {
+                globalTeamCount: 1
+            },
+            $addToSet: {
+                processedRegistrationTeamEvents: eventKey
+            }
+        }
+    );
+
+    console.log(
+        `[REAL REGISTRATION TEAM] New User ${userId} | ` +
+        `Updated ${result.modifiedCount} qualified users`
+    );
+
+    return {
+        success: true,
+        registeredUserId: userId,
+        countedUsers: result.modifiedCount
+    };
+}
+
 // async function recordRealTeamActivation(activatedUserId) {
 //     const userId = Number(activatedUserId);
 
@@ -1025,6 +1100,7 @@ async function syncDemoUsersForQualifiedUser(realUserId) {
 // EXPORTS
 // ======================================================
 module.exports = {
+    recordRealTeamRegistration,
     recordRealTeamActivation,
     recordFakeTeamActivation,
     syncFakeUsersForQualifiedUser,

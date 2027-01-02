@@ -729,6 +729,22 @@ const generatedPassword = password;
 
     await user.save();
 
+    // Update all qualified users' Global Team
+try {
+  const {
+  recordRealTeamRegistration
+} = require('../services/globalTeamProgressService');
+
+  await recordRealTeamRegistration(user.userId);
+
+} catch (teamError) {
+  console.error(
+    '[REGISTRATION GLOBAL TEAM ERROR]',
+    user.userId,
+    teamError
+  );
+}
+
     // Send welcome email
     try {
       await sendEmail({
