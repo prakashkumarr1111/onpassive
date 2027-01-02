@@ -29,7 +29,7 @@ import TelegramPopup from "../../components/TelegramPopup";
 import NewYearPopup from "../../components/NewYearPopup";
 import UserIdentityCard from "../../components/dashboard/UserIdentityCard";
   import AllWithdrawals from "./AllWithdrawals";
-
+  import JoinBaseline from "../../components/dashboard/JoinBaseline";
 //  import QuickActions from "../../components/dashboard/QuickActions";
 
 const Dashboard = ({ setModalState }) => {
@@ -568,7 +568,10 @@ useEffect(() => {
           </div>
         </section>
 
-   
+    
+
+     <JoinBaseline />
+ 
 
         <footer className="pd-footer">
           <ShieldCheck size={13} />
