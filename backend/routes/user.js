@@ -760,52 +760,134 @@ const PackageSubscription = require("../models/PackageSubscription");
 // Old frozen events will never be counted after upgrade.
 // ======================================================
 
-async function expirePendingTeamEventsOnUpgrade(userId) {
-   const result = await User.updateOne(
-    { userId: Number(userId) },
-    [
-        {
-            $set: {
-                processedTeamEvents: {
-                    $setUnion: [
-                        { $ifNull: ["$processedTeamEvents", []] },
-                        {
-                            $map: {
-                                input: {
-                                    $ifNull: ["$pendingTeamEvents", []]
-                                },
-                                as: "queueKey",
-                                in: {
-                                    $concat: [
-                                        "EXPIRED:TEAM:",
-                                        "$$queueKey"
-                                    ]
+// async function expirePendingTeamEventsOnUpgrade(userId) {
+//    const result = await User.updateOne(
+//     { userId: Number(userId) },
+//     [
+//         {
+//             $set: {
+//                 processedTeamEvents: {
+//                     $setUnion: [
+//                         { $ifNull: ["$processedTeamEvents", []] },
+//                         {
+//                             $map: {
+//                                 input: {
+//                                     $ifNull: ["$pendingTeamEvents", []]
+//                                 },
+//                                 as: "queueKey",
+//                                 in: {
+//                                     $concat: [
+//                                         "EXPIRED:TEAM:",
+//                                         "$$queueKey"
+//                                     ]
+//                                 }
+//                             }
+//                         }
+//                     ]
+//                 },
+//                 pendingTeamEvents: [],
+//                 packageTeamFrozen: false,
+//                 packageTeamFreezeTarget: 0,
+//                 teamQueueProcessing: false
+//             }
+//         }
+//     ],
+//     { updatePipeline: true }
+// );
+
+//     if (result.matchedCount !== 1) {
+//         throw new Error(
+//             `Could not expire pending team events for user ${userId}`
+//         );
+//     }
+
+//     console.log(
+//         `[TEAM QUEUE EXPIRED] User ${userId} | Old pending events discarded`
+//     );
+// }
+
+// ======================================================
+// EXPIRE OLD TEAM EVENTS AND UNFREEZE BOTH COUNTERS
+// PACKAGE UPGRADE ONLY
+// ======================================================
+
+async function expirePendingTeamEventsOnUpgrade(userId, newPackageAmount) {
+    const PACKAGE_TEAM_TARGETS = {
+        15: 1423,
+        35: 17423,
+        75: 57423,
+        200: 175423
+    };
+
+    const newTarget = PACKAGE_TEAM_TARGETS[Number(newPackageAmount)];
+
+    if (!newTarget) {
+        throw new Error(
+            `Invalid package target for amount ${newPackageAmount}`
+        );
+    }
+
+    const result = await User.updateOne(
+        { userId: Number(userId) },
+        [
+            {
+                $set: {
+                    processedTeamEvents: {
+                        $setUnion: [
+                            { $ifNull: ["$processedTeamEvents", []] },
+                            {
+                                $map: {
+                                    input: {
+                                        $ifNull: ["$pendingTeamEvents", []]
+                                    },
+                                    as: "queueKey",
+                                    in: {
+                                        $concat: [
+                                            "EXPIRED:TEAM:",
+                                            "$$queueKey"
+                                        ]
+                                    }
                                 }
                             }
-                        }
-                    ]
-                },
-                pendingTeamEvents: [],
-                packageTeamFrozen: false,
-                packageTeamFreezeTarget: 0,
-                teamQueueProcessing: false
+                        ]
+                    },
+
+                    // Old pending events will not be replayed.
+                    pendingTeamEvents: [],
+
+                    // Both counters resume for the new target.
+                    globalTeamFrozen: false,
+                    globalTeamFreezeTarget: newTarget,
+
+                    packageTeamFrozen: false,
+                    packageTeamFreezeTarget: newTarget,
+
+                    // Preserve existing counter values.
+                    globalTeamCount: {
+                        $ifNull: ["$globalTeamCount", 0]
+                    },
+
+                    packageTeamCount: {
+                        $ifNull: ["$packageTeamCount", 0]
+                    },
+
+                    teamQueueProcessing: false
+                }
             }
-        }
-    ],
-    { updatePipeline: true }
-);
+        ],
+        { updatePipeline: true }
+    );
 
     if (result.matchedCount !== 1) {
         throw new Error(
-            `Could not expire pending team events for user ${userId}`
+            `Could not update team freeze state for user ${userId}`
         );
     }
 
     console.log(
-        `[TEAM QUEUE EXPIRED] User ${userId} | Old pending events discarded`
+        `[TEAM UPGRADE] User ${userId} | New target ${newTarget} | Old pending events expired`
     );
 }
-
 // ============================================================
 // COMMON COMMISSION HELPER — BOTH ROUTES USE THIS
 // Direct Level 1 = 25%
@@ -1615,7 +1697,7 @@ let realTeamSyncPending = false;
 
 if (purchaseType === "UPGRADE") {
     try {
-        await expirePendingTeamEventsOnUpgrade(targetUserId);
+await expirePendingTeamEventsOnUpgrade(targetUserId, amount);
 
     } catch (teamError) {
         realTeamSyncPending = true;
@@ -2280,11 +2362,9 @@ await User.updateOne(
 // ==========================================
 
 let realTeamSyncPending = false;
-
 if (purchaseType === "UPGRADE") {
     try {
-        await expirePendingTeamEventsOnUpgrade(targetUserId);
-
+await expirePendingTeamEventsOnUpgrade(targetUserId, amount);
     } catch (teamError) {
         realTeamSyncPending = true;
 

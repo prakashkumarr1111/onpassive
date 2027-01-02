@@ -91,6 +91,19 @@ transactionResetTokenExpiry: Date,
       min: 0
     },
 
+    // ==========================================
+// GLOBAL TEAM FREEZE
+// ==========================================
+globalTeamFrozen: {
+    type: Boolean,
+    default: false
+},
+
+globalTeamFreezeTarget: {
+    type: Number,
+    default: 0
+},
+
     // Separate package team counting
 packageTeamStarted: {
     type: Boolean,

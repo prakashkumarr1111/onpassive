@@ -1,4 +1,3 @@
-
 const User = require("../models/User");
 const FakeUser = require("../models/FakeUser");
 const DemoUser = require("../models/DemoUser");
@@ -188,6 +187,11 @@ function getQualifiedRealUserFilter() {
 // COMMON COUNT + PACKAGE FREEZE
 // ======================================================
 
+// ======================================================
+// COMMON COUNT + INDEPENDENT GLOBAL / PACKAGE FREEZE
+// ATOMIC UPDATE — SAFE FOR SIMULTANEOUS EVENTS
+// ======================================================
+
 async function addCount({
     ancestorUserId,
     activatedUserId,
@@ -205,34 +209,24 @@ async function addCount({
     }
 
     const eventKey = `TEAM:${memberType}:${memberId}`;
-    const queueKey = `${memberType}:${memberId}`;
-    const packageEventKey = queueKey;
+    const packageEventKey = `${memberType}:${memberId}`;
     const expiredEventKey = `EXPIRED:${eventKey}`;
+    const registrationEventKey = `REGISTRATION:REAL:${memberId}`;
 
     const { PACKAGES, LEVELS } = require("../config/packageConfig");
 
-   const user = await User.findOne({ userId })
-    .select(
-        "topUpAmount packageTeamStarted packageTeamCount " +
-        "packageTeamFrozen pendingTeamEvents processedTeamEvents " +
-        "processedRegistrationTeamEvents"
-    )
-    .lean();
- 
+    // Package target is read from the user's current package.
+    const user = await User.findOne({ userId })
+        .select("topUpAmount")
+        .lean();
+
     if (!user) {
         throw new Error(`Real user ${userId} not found.`);
     }
 
-    // Already counted or already waiting: do not duplicate.
-  if (
-    (user.processedTeamEvents || []).includes(eventKey) ||
-    (user.processedTeamEvents || []).includes(expiredEventKey) ||
-    (user.pendingTeamEvents || []).includes(queueKey)
-) {
-    return false;
-}
+    const currentTopUpAmount = Number(user.topUpAmount || 0);
+    const packageConfig = PACKAGES[currentTopUpAmount];
 
-    const packageConfig = PACKAGES[Number(user.topUpAmount)];
     const lastLevel = packageConfig
         ? LEVELS.find(level => level.level === packageConfig.maxLevel)
         : null;
@@ -241,172 +235,227 @@ async function addCount({
         ? Number(lastLevel.requiredTeam)
         : 0;
 
-    const packageStarted = user.packageTeamStarted === true;
-    const packageCount = Number(user.packageTeamCount || 0);
-
-    const mustQueue =
-        user.packageTeamFrozen === true ||
-        (user.pendingTeamEvents || []).length > 0 ||
-        (
-            packageStarted &&
-            freezeTarget > 0 &&
-            packageCount >= freezeTarget
-        );
-
-    // Freeze reached: save event, do not increment either counter.
-    if (mustQueue) {
-        await User.updateOne(
+    // Global Team increment condition.
+    // Package Team freeze does not affect Global Team.
+    const globalEligible = {
+        $and: [
+            { $ne: [{ $ifNull: ["$globalTeamFrozen", false] }, true] },
             {
-                userId,
-                processedTeamEvents: { $ne: eventKey },
-                pendingTeamEvents: { $ne: queueKey }
+                $or: [
+                    { $lte: [freezeTarget, 0] },
+                    {
+                        $lt: [
+                            { $ifNull: ["$globalTeamCount", 0] },
+                            freezeTarget
+                        ]
+                    }
+                ]
             },
-            {
-                $set: {
-                    packageTeamFrozen: true,
-                    packageTeamFreezeTarget: freezeTarget
-                },
-                $addToSet: {
-                    pendingTeamEvents: queueKey
-                }
-            }
-        );
-
-        console.log(`[TEAM QUEUED] User ${userId} | ${queueKey}`);
-        return false;
-    }
-
-    // const increment = {
-    //     globalTeamCount: 1
-    // };
-
-    // if (memberType === "REAL") {
-    //     increment.realGlobalTeamCount = 1;
-    // } else if (memberType === "DEMO") {
-    //     increment.demoTeamCount = 1;
-    // }
-
-    // Check whether this REAL member was already counted at registration
-const registrationEventKey = `REGISTRATION:REAL:${memberId}`;
-
-const alreadyCountedAtRegistration =
-    memberType === "REAL" &&
-    (user.processedRegistrationTeamEvents || [])
-        .includes(registrationEventKey);
-
-const increment = {};
-
-// Registration par Global Team +1 ho chuka hai,
-// toh activation par globalTeamCount dobara nahi badhega.
-if (!alreadyCountedAtRegistration) {
-    increment.globalTeamCount = 1;
-}
-
-if (memberType === "REAL") {
-    increment.realGlobalTeamCount = 1;
-} else if (memberType === "DEMO") {
-    increment.globalTeamCount = 1;
-    increment.demoTeamCount = 1;
-} else if (memberType === "FAKE") {
-    increment.globalTeamCount = 1;
-}
-
-    // REAL and DEMO also increment Package Team.
-    const countsPackage =
-        packageStarted &&
-        (memberType === "REAL" || memberType === "DEMO");
-
-    if (countsPackage) {
-        increment.packageTeamCount = 1;
-    }
-
-    const filter = {
-        userId,
-        processedTeamEvents: { $ne: eventKey },
-$or: [
-    { pendingTeamEvents: { $exists: false } },
-    { pendingTeamEvents: { $size: 0 } }
-],
-        packageTeamFrozen: { $ne: true }
+            ...(memberType === "REAL"
+                ? [{
+                    $not: [{
+                        $in: [
+                            registrationEventKey,
+                            {
+                                $ifNull: [
+                                    "$processedRegistrationTeamEvents",
+                                    []
+                                ]
+                            }
+                        ]
+                    }]
+                }]
+                : [])
+        ]
     };
 
-    // Prevent concurrent events from crossing the package target.
-if (packageStarted && freezeTarget > 0) {
-            filter.$expr = {
-            $lt: [
-                { $ifNull: ["$packageTeamCount", 0] },
-                freezeTarget
-            ]
-        };
-    }
-
-    const result = await User.updateOne(
-        filter,
-        {
-            $inc: increment,
-            $addToSet: {
-                processedTeamEvents: eventKey,
-                ...(countsPackage
-                    ? { processedPackageTeamEvents: packageEventKey }
-                    : {})
+    // Package Team increment condition.
+    // Global Team freeze does not affect Package Team.
+    const packageEligible = {
+        $and: [
+            { $eq: [{ $ifNull: ["$packageTeamStarted", false] }, true] },
+            {
+                $ne: [
+                    { $ifNull: ["$packageTeamFrozen", false] },
+                    true
+                ]
+            },
+            {
+                $or: [
+                    { $lte: [freezeTarget, 0] },
+                    {
+                        $lt: [
+                            { $ifNull: ["$packageTeamCount", 0] },
+                            freezeTarget
+                        ]
+                    }
+                ]
             }
+        ]
+    };
+
+    const globalIncrement = {
+        $cond: [globalEligible, 1, 0]
+    };
+
+    const packageIncrement = {
+        $cond: [packageEligible, 1, 0]
+    };
+
+    const newGlobalCount = {
+        $add: [
+            { $ifNull: ["$globalTeamCount", 0] },
+            globalIncrement
+        ]
+    };
+
+    const newPackageCount = {
+        $add: [
+            { $ifNull: ["$packageTeamCount", 0] },
+            packageIncrement
+        ]
+    };
+
+    // Atomic update: counter changes and event marking happen together.
+    const result = await User.updateOne(
+        {
+            userId,
+            topUpAmount: user.topUpAmount,
+            processedTeamEvents: {
+                $nin: [eventKey, expiredEventKey]
+            }
+        },
+        [
+            {
+                $set: {
+                    globalTeamCount: newGlobalCount,
+
+                    globalTeamFrozen: {
+                        $or: [
+                            {
+                                $eq: [
+                                    { $ifNull: ["$globalTeamFrozen", false] },
+                                    true
+                                ]
+                            },
+                            {
+                                $and: [
+                                    { $gt: [freezeTarget, 0] },
+                                    { $gte: [newGlobalCount, freezeTarget] }
+                                ]
+                            }
+                        ]
+                    },
+
+                    globalTeamFreezeTarget: freezeTarget,
+
+                    packageTeamCount: newPackageCount,
+
+                    packageTeamFrozen: {
+                        $or: [
+                            {
+                                $eq: [
+                                    { $ifNull: ["$packageTeamFrozen", false] },
+                                    true
+                                ]
+                            },
+                            {
+                                $and: [
+                                    {
+                                        $eq: [
+                                            { $ifNull: ["$packageTeamStarted", false] },
+                                            true
+                                        ]
+                                    },
+                                    { $gt: [freezeTarget, 0] },
+                                    { $gte: [newPackageCount, freezeTarget] }
+                                ]
+                            }
+                        ]
+                    },
+
+                    packageTeamFreezeTarget: {
+                        $cond: [
+                            {
+                                $eq: [
+                                    { $ifNull: ["$packageTeamStarted", false] },
+                                    true
+                                ]
+                            },
+                            freezeTarget,
+                            0
+                        ]
+                    },
+
+                    // Keep existing REAL / DEMO breakdown counters.
+                    ...(memberType === "REAL"
+                        ? {
+                            realGlobalTeamCount: {
+                                $add: [
+                                    { $ifNull: ["$realGlobalTeamCount", 0] },
+                                    1
+                                ]
+                            }
+                        }
+                        : {}),
+
+                    ...(memberType === "DEMO"
+                        ? {
+                            demoTeamCount: {
+                                $add: [
+                                    { $ifNull: ["$demoTeamCount", 0] },
+                                    1
+                                ]
+                            }
+                        }
+                        : {}),
+
+                    processedTeamEvents: {
+                        $setUnion: [
+                            { $ifNull: ["$processedTeamEvents", []] },
+                            [eventKey]
+                        ]
+                    },
+
+                    processedPackageTeamEvents: {
+                        $setUnion: [
+                            { $ifNull: ["$processedPackageTeamEvents", []] },
+                            {
+                                $cond: [
+                                    packageEligible,
+                                    [packageEventKey],
+                                    []
+                                ]
+                            }
+                        ]
+                    },
+
+                    // Remove this event from the pending queue.
+                    pendingTeamEvents: {
+                        $filter: {
+                            input: {
+                                $ifNull: ["$pendingTeamEvents", []]
+                            },
+                            as: "item",
+                            cond: {
+                                $ne: ["$$item", packageEventKey]
+                            }
+                        }
+                    }
+                }
+            }
+              ],
+        {
+            updatePipeline: true
         }
     );
 
     if (result.modifiedCount !== 1) {
-        const latest = await User.findOne({ userId })
-            .select(
-                "packageTeamCount packageTeamFrozen pendingTeamEvents " +
-                "processedTeamEvents"
-            )
-            .lean();
-
-        if (!latest) {
-            throw new Error(`Real user ${userId} not found.`);
-        }
-
-        if ((latest.processedTeamEvents || []).includes(eventKey)) {
-            return false;
-        }
-
-        // Another simultaneous event reached the target.
-        await User.updateOne(
-            {
-                userId,
-                processedTeamEvents: { $ne: eventKey },
-                pendingTeamEvents: { $ne: queueKey }
-            },
-            {
-                $set: {
-                    packageTeamFrozen: true,
-                    packageTeamFreezeTarget: freezeTarget
-                },
-                $addToSet: {
-                    pendingTeamEvents: queueKey
-                }
-            }
-        );
-
         return false;
     }
 
-    // Mark frozen exactly when this event reaches the package target.
-    if (countsPackage && freezeTarget > 0) {
-        await User.updateOne(
-            {
-                userId,
-                packageTeamCount: { $gte: freezeTarget }
-            },
-            {
-                $set: {
-                    packageTeamFrozen: true,
-                    packageTeamFreezeTarget: freezeTarget
-                }
-            }
-        );
-    }
-
-    if (countsPackage) {
+    // Refresh package progress for REAL / DEMO events.
+    if (memberType === "REAL" || memberType === "DEMO") {
         try {
             const {
                 refreshUserPackageProgress
@@ -414,7 +463,11 @@ if (packageStarted && freezeTarget > 0) {
 
             await refreshUserPackageProgress(userId);
         } catch (error) {
-            console.error("[PACKAGE PROGRESS REFRESH ERROR]", userId, error);
+            console.error(
+                "[PACKAGE PROGRESS REFRESH ERROR]",
+                userId,
+                error
+            );
         }
     }
 
@@ -458,7 +511,6 @@ if (packageStarted && freezeTarget > 0) {
 
     return true;
 }
-
 
 // ======================================================
 // RESUME PENDING TEAM EVENTS — ONE BY ONE
@@ -692,6 +744,188 @@ if (packageStarted && freezeTarget > 0) {
 // New user is not counted in their own team.
 // ======================================================
 
+// async function recordRealTeamRegistration(registeredUserId) {
+//     const userId = Number(registeredUserId);
+
+//     if (!Number.isSafeInteger(userId) || userId <= 0) {
+//         throw new Error("Invalid registered real user ID.");
+//     }
+
+//     // Unique registration event
+//     const eventKey = `REGISTRATION:REAL:${userId}`;
+
+//     // Increment all currently qualified real users,
+//     // excluding the newly registered user.
+//     const result = await User.updateMany(
+//         {
+//             ...getQualifiedRealUserFilter(),
+//             userId: { $ne: userId },
+//             processedRegistrationTeamEvents: {
+//                 $ne: eventKey
+//             }
+//         },
+//         {
+//             $inc: {
+//                 globalTeamCount: 1
+//             },
+//             $addToSet: {
+//                 processedRegistrationTeamEvents: eventKey
+//             }
+//         }
+//     );
+
+//     console.log(
+//         `[REAL REGISTRATION TEAM] New User ${userId} | ` +
+//         `Updated ${result.modifiedCount} qualified users`
+//     );
+
+//     return {
+//         success: true,
+//         registeredUserId: userId,
+//         countedUsers: result.modifiedCount
+//     };
+// }
+
+// async function recordRealTeamRegistration(registeredUserId) {
+//     const userId = Number(registeredUserId);
+
+//     if (!Number.isSafeInteger(userId) || userId <= 0) {
+//         throw new Error("Invalid registered real user ID.");
+//     }
+
+//     const eventKey = `REGISTRATION:REAL:${userId}`;
+ 
+//     const { PACKAGES, LEVELS } = require("../config/packageConfig");
+
+//     const qualifiedUsers = await User.find({
+//         ...getQualifiedRealUserFilter(),
+//         userId: { $ne: userId },
+//         processedRegistrationTeamEvents: { $ne: eventKey }
+//     })
+//     .select(
+//         "userId topUpAmount globalTeamCount globalTeamFrozen"
+//     )
+//     .lean();
+
+//     let countedUsers = 0;
+//     let skippedUsers = 0;
+
+//     for (const user of qualifiedUsers) {
+//         const packageConfig = PACKAGES[Number(user.topUpAmount)];
+
+//         const lastLevel = packageConfig
+//             ? LEVELS.find(
+//                 level => level.level === packageConfig.maxLevel
+//             )
+//             : null;
+
+//         const target = lastLevel
+//             ? Number(lastLevel.requiredTeam)
+//             : 0;
+
+//         const globalCount = Number(user.globalTeamCount || 0);
+
+//         const canCount =
+//             user.globalTeamFrozen !== true &&
+//             (target <= 0 || globalCount < target);
+
+//         if (canCount) {
+//             const result = await User.updateOne(
+//                 {
+//                     userId: user.userId,
+//                     ...getQualifiedRealUserFilter(),
+//                     processedRegistrationTeamEvents: {
+//                         $ne: eventKey
+//                     },
+//                     globalTeamFrozen: { $ne: true },
+//                     ...(target > 0
+//                         ? {
+//                             $expr: {
+//                                 $lt: [
+//                                     { $ifNull: ["$globalTeamCount", 0] },
+//                                     target
+//                                 ]
+//                             }
+//                         }
+//                         : {})
+//                 },
+//                 {
+//                     $inc: {
+//                         globalTeamCount: 1
+//                     },
+//                     $addToSet: {
+//                         processedRegistrationTeamEvents: eventKey
+//                     }
+//                 }
+//             );
+
+//             if (result.modifiedCount === 1) {
+//                 countedUsers++;
+
+//                 // Freeze exactly when the target is reached.
+//                 if (
+//                     target > 0 &&
+//                     globalCount + 1 >= target
+//                 ) {
+//                     await User.updateOne(
+//                         {
+//                             userId: user.userId,
+//                             globalTeamCount: { $gte: target }
+//                         },
+//                         {
+//                             $set: {
+//                                 globalTeamFrozen: true,
+//                                 globalTeamFreezeTarget: target
+//                             }
+//                         }
+//                     );
+//                 }
+
+//                 continue;
+//             }
+//         }
+
+//         // Frozen or target reached: permanently skip this event.
+//         const skipped = await User.updateOne(
+//             {
+//                 userId: user.userId,
+//                 processedRegistrationTeamEvents: {
+//                     $ne: eventKey
+//                 }
+//             },
+//             {
+//                 $addToSet: {
+//                     processedRegistrationTeamEvents: eventKey,
+//                  },
+//                 $set: {
+//                     ...(target > 0 && globalCount >= target
+//                         ? {
+//                             globalTeamFrozen: true,
+//                             globalTeamFreezeTarget: target
+//                         }
+//                         : {})
+//                 }
+//             }
+//         );
+
+//         if (skipped.modifiedCount === 1) {
+//             skippedUsers++;
+//         }
+//     }
+
+//     console.log(
+//         `[REAL REGISTRATION TEAM] New User ${userId} | ` +
+//         `Counted: ${countedUsers} | Skipped: ${skippedUsers}`
+//     );
+
+//     return {
+//         success: true,
+//         registeredUserId: userId,
+//         countedUsers,
+//         skippedUsers
+//     };
+// }
+
 async function recordRealTeamRegistration(registeredUserId) {
     const userId = Number(registeredUserId);
 
@@ -699,40 +933,194 @@ async function recordRealTeamRegistration(registeredUserId) {
         throw new Error("Invalid registered real user ID.");
     }
 
-    // Unique registration event
     const eventKey = `REGISTRATION:REAL:${userId}`;
 
-    // Increment all currently qualified real users,
-    // excluding the newly registered user.
-    const result = await User.updateMany(
-        {
-            ...getQualifiedRealUserFilter(),
-            userId: { $ne: userId },
-            processedRegistrationTeamEvents: {
-                $ne: eventKey
-            }
+    const { PACKAGES, LEVELS } = require("../config/packageConfig");
+
+    const qualifiedUsers = await User.find({
+        ...getQualifiedRealUserFilter(),
+        userId: { $ne: userId },
+        processedRegistrationTeamEvents: { $ne: eventKey }
+    })
+    .select("userId topUpAmount")
+    .lean();
+
+    let countedUsers = 0;
+    let skippedUsers = 0;
+
+    for (const user of qualifiedUsers) {
+        const packageConfig = PACKAGES[Number(user.topUpAmount)];
+
+        const lastLevel = packageConfig
+            ? LEVELS.find(
+                level => level.level === packageConfig.maxLevel
+            )
+            : null;
+
+        const target = lastLevel
+            ? Number(lastLevel.requiredTeam)
+            : 0;
+
+        // Atomic update:
+        // Count + event marker + freeze flag in one operation.
+      
+const result = await User.updateOne(
+    {
+        userId: user.userId,
+        ...getQualifiedRealUserFilter(),
+
+        processedRegistrationTeamEvents: {
+            $ne: eventKey
         },
+
+        globalTeamFrozen: { $ne: true },
+
+        ...(target > 0
+            ? {
+                $expr: {
+                    $lt: [
+                        { $ifNull: ["$globalTeamCount", 0] },
+                        target
+                    ]
+                }
+            }
+            : {})
+    },
+    [
         {
-            $inc: {
-                globalTeamCount: 1
-            },
-            $addToSet: {
-                processedRegistrationTeamEvents: eventKey
+            $set: {
+                globalTeamCount: {
+                    $add: [
+                        { $ifNull: ["$globalTeamCount", 0] },
+                        1
+                    ]
+                },
+
+                globalTeamFrozen: {
+                    $cond: [
+                        {
+                            $and: [
+                                { $gt: [target, 0] },
+                                {
+                                    $gte: [
+                                        {
+                                            $add: [
+                                                {
+                                                    $ifNull: [
+                                                        "$globalTeamCount",
+                                                        0
+                                                    ]
+                                                },
+                                                1
+                                            ]
+                                        },
+                                        target
+                                    ]
+                                }
+                            ]
+                        },
+                        true,
+                        { $ifNull: ["$globalTeamFrozen", false] }
+                    ]
+                },
+
+                globalTeamFreezeTarget: {
+                    $cond: [
+                        { $gt: [target, 0] },
+                        target,
+                        {
+                            $ifNull: [
+                                "$globalTeamFreezeTarget",
+                                0
+                            ]
+                        }
+                    ]
+                },
+
+                processedRegistrationTeamEvents: {
+                    $setUnion: [
+                        {
+                            $ifNull: [
+                                "$processedRegistrationTeamEvents",
+                                []
+                            ]
+                        },
+                        [eventKey]
+                    ]
+                }
             }
         }
-    );
+    ],
+    {
+        updatePipeline: true
+    }
+);
+
+
+        if (result.modifiedCount === 1) {
+            countedUsers++;
+            continue;
+        }
+
+        // Already frozen or target reached:
+        // Permanently mark registration event so it cannot replay
+        // after a future package upgrade.
+       
+const skipped = await User.updateOne(
+    {
+        userId: user.userId,
+        processedRegistrationTeamEvents: {
+            $ne: eventKey
+        },
+        $or: [
+            { globalTeamFrozen: true },
+            ...(target > 0
+                ? [{
+                    $expr: {
+                        $gte: [
+                            { $ifNull: ["$globalTeamCount", 0] },
+                            target
+                        ]
+                    }
+                }]
+                : [])
+        ]
+    },
+    {
+        $addToSet: {
+            processedRegistrationTeamEvents: eventKey
+        },
+        ...(target > 0
+            ? {
+                $set: {
+                    globalTeamFrozen: true,
+                    globalTeamFreezeTarget: target
+                }
+            }
+            : {})
+    }
+);
+
+if (skipped.modifiedCount === 1) {
+    skippedUsers++;
+}
+
+ 
+    }
 
     console.log(
         `[REAL REGISTRATION TEAM] New User ${userId} | ` +
-        `Updated ${result.modifiedCount} qualified users`
+        `Counted: ${countedUsers} | Skipped: ${skippedUsers}`
     );
 
     return {
         success: true,
         registeredUserId: userId,
-        countedUsers: result.modifiedCount
+        countedUsers,
+        skippedUsers
     };
 }
+
 
 // async function recordRealTeamActivation(activatedUserId) {
 //     const userId = Number(activatedUserId);
